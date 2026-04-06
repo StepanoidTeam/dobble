@@ -17,6 +17,12 @@
 - Collections of DOM elements (arrays, NodeLists): prefix with `$$` (e.g., `$$modeCards`, `$$gameCardRings`) — mirrors the DevTools `$$()` convention
 - CSS classes in JS: `kebab-case` strings
 
+### Web Components
+
+- Tag naming: if the component wraps a standard HTML element, prefix with that element name (e.g., `<button-ability>`, `<input-color>`). Otherwise use a descriptive `kebab-case` name (e.g., `<dobble-card>`, `<dobble-player>`)
+- Class naming: `PascalCase` matching the tag — `ButtonAbility`, `DobbleCard`
+- Files live in `components/`
+
 ### Module structure
 
 - Pure utility functions → free-standing `export function` in a `utils`-style module
