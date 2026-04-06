@@ -1,14 +1,17 @@
 // ===== Spin Wheel Module =====
+import { renderEmojiHtml } from './helpers/ui-utils.js';
+
+const EMOJI_SET_KEY = 'classicSet';
 
 // ===== Sector Config =====
 const SECTORS = [
   { color: '#ff6b6b', emoji: '💎', value: 500, label: '+500' },
   { color: '#ffd93d', emoji: '🪙', value: 200, label: '+200' },
-  { color: '#6bcb77', emoji: '💎', value: 150, label: '+150' },
+  { color: '#6bcb77', emoji: '🟣', value: 150, label: '+150' },
   { color: '#4d96ff', emoji: '🎁', value: 50, label: '+50' },
-  { color: '#ff8fb1', emoji: '🔑', value: 1, label: '+1' },
+  { color: '#ff8fb1', emoji: '🗝️', value: 1, label: '+1' },
   { color: '#ffa62b', emoji: '⭐', value: 50, label: '+50' },
-  { color: '#845ec2', emoji: '🎁', value: 100, label: '+100' },
+  { color: '#845ec2', emoji: '💩', value: 100, label: '+100' },
   { color: '#ff922b', emoji: '😺', value: 1, label: '+1' },
 ];
 
@@ -133,7 +136,7 @@ function buildWheel(sectors) {
         <path d="${wedgePath}" fill="${sector.color}" stroke="rgba(255,255,255,0.35)" stroke-width="0.5" />
       </svg>
       <div class="spin-wheel-sector-label">
-        <span class="spin-wheel-label-emoji">${sector.emoji}</span>
+        ${renderEmojiHtml(sector.emoji, EMOJI_SET_KEY, 'spin-wheel-label-emoji')}
         <span class="spin-wheel-label-value">${sector.label}</span>
       </div>
     `;
@@ -192,7 +195,11 @@ function spin() {
 
 // ===== Show Result =====
 function showResult(sector) {
-  $spinResultEmoji.textContent = sector.emoji;
+  $spinResultEmoji.innerHTML = renderEmojiHtml(
+    sector.emoji,
+    EMOJI_SET_KEY,
+    'spin-wheel-label-emoji',
+  );
   $spinResultText.textContent = sector.label;
   $spinResult.hidden = false;
 

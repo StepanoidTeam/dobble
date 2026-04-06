@@ -101,6 +101,14 @@
   font-size: clamp(24px, 5vw, 38px);
   line-height: 1;
   filter: drop-shadow(1px 2px 2px rgba(0, 0, 0, 0.4));
+
+  /* img size inherits from font-size via 1em, same as cards */
+  & img {
+    width: 1em;
+    height: 1em;
+    object-fit: contain;
+    display: block;
+  }
 }
 
 .spin-wheel-label-value {
@@ -171,6 +179,12 @@
 .spin-result-emoji {
   font-size: 64px;
   line-height: 1;
+
+  & img {
+    width: 72px;
+    height: auto;
+    filter: drop-shadow(1px 2px 4px rgba(0, 0, 0, 0.4));
+  }
 }
 
 .spin-result-text {

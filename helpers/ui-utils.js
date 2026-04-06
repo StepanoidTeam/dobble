@@ -5,10 +5,20 @@ import { getEmojiImageUrl } from '../emojis/emoji-images.js';
 // ===== Avatar Rendering =====
 export function renderAvatarHtml(emoji, useCustomImages = false) {
   if (useCustomImages && emoji) {
-    const url = getEmojiImageUrl(emoji, 'classic');
+    const url = getEmojiImageUrl(emoji, 'classicSet');
     if (url) return `<img class="avatar-img" src="${url}" alt="${emoji}">`;
   }
   return `<span class="avatar-emoji">${emoji || '👤'}</span>`;
+}
+
+// ===== Generic Emoji → HTML =====
+// Returns an <img> with PNG fallback to native text.
+// Parent element should set font-size; img uses 1em × 1em.
+export function renderEmojiHtml(emoji, setKey, className = '') {
+  const cls = className ? ` class="${className}"` : '';
+  const url = getEmojiImageUrl(emoji, setKey);
+  if (!url) return `<span${cls}>${emoji}</span>`;
+  return `<span${cls}><img src="${url}" alt="${emoji}" draggable="false" onerror="this.parentElement.textContent='${emoji}'"></span>`;
 }
 
 export function roundUiNumber(value) {
