@@ -29,17 +29,20 @@ export const SYMBOLS_PER_CARD_MAX_FALLBACK = 8; // n=7, for 57 symbols
 // ===== Emoji Sets =====
 export const EMOJI_SETS = [
   {
-    key: 'classic',
+    key: 'classicSet',
+    imageFolder: 'classic',
     label: `${EMOJIS_CLASSIC.at(0)}Классический`,
     symbols: EMOJIS_CLASSIC,
   },
   {
-    key: 'base',
+    key: 'claudeSet',
+    imageFolder: 'classic',
     label: `${EMOJIS_CLAUDE.at(0)}Базовый`,
     symbols: EMOJIS_CLAUDE,
   },
   {
-    key: 'insects',
+    key: 'insectsSet',
+    imageFolder: 'insects',
     label: `${EMOJIS_INSECTS.at(0)}Насекомые`,
     symbols: EMOJIS_INSECTS,
   },
