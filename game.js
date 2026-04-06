@@ -53,7 +53,7 @@ import {
   revealBufferOverDeck,
   CARD_FLY_DURATION_MS,
 } from './helpers/card-animations.js';
-import { Tornado, Acid, Freeze } from './abilities/index.js';
+import { ABILITIES } from './abilities/index.js';
 import { EMOJIS_CLASSIC } from './emojis/emojis-classic.js';
 
 import './helpers/app-version.js';
@@ -62,6 +62,7 @@ import './firebase/auth.js';
 import './components/input-range.js';
 import './components/card.js';
 import './components/player.js';
+import './components/button-ability.js';
 
 const FEEDBACK_CORRECT = 'correct';
 const FEEDBACK_WRONG = 'wrong';
@@ -114,15 +115,9 @@ const Game = {
   selectedMode: 'classic',
   mpLastRenderedRound: -1,
   abilitySelected: null,
-  abilityTornadoCooldown: false,
-  abilityAcidCooldown: false,
-  abilityFreezeCooldown: false,
   _abilityListener: null,
   _abilityQueue: [],
   _abilityPlaying: false,
-  $abilityTornadoProgress: null,
-  $abilityAcidProgress: null,
-  $abilityFreezeProgress: null,
 
   init() {
     this.loadEmojiSetPreference();
@@ -134,7 +129,6 @@ const Game = {
     this.bindEvents();
     AudioManager.init();
     this.createFlashOverlay();
-    this.cacheAbilityProgress();
     initI18n(() => this.onLangApplied());
     this.renderPreviewCard();
     this.startPreviewCycle();
@@ -150,25 +144,8 @@ const Game = {
     }
   },
 
-  cacheAbilityProgress() {
-    this.$abilityTornadoProgress = $abilityTornado.querySelector(
-      '.ability-progress circle',
-    );
-    if (this.$abilityTornadoProgress) {
-      this.$abilityTornadoProgress.style.strokeDashoffset = '150.8';
-    }
-    this.$abilityAcidProgress = $abilityAcid.querySelector(
-      '.ability-progress circle',
-    );
-    if (this.$abilityAcidProgress) {
-      this.$abilityAcidProgress.style.strokeDashoffset = '150.8';
-    }
-    this.$abilityFreezeProgress = $abilityFreeze.querySelector(
-      '.ability-progress circle',
-    );
-    if (this.$abilityFreezeProgress) {
-      this.$abilityFreezeProgress.style.strokeDashoffset = '150.8';
-    }
+  getAbilityBtn(key) {
+    return $abilitiesPanel.querySelector(`[data-ability="${key}"]`);
   },
 
   populateEmojiSetOptions() {
@@ -393,11 +370,10 @@ const Game = {
     });
 
     // ===== Ability Events =====
-    $abilityTornado.addEventListener('click', () =>
-      this.abilitySelectTornado(),
-    );
-    $abilityAcid.addEventListener('click', () => this.abilitySelectAcid());
-    $abilityFreeze.addEventListener('click', () => this.abilitySelectFreeze());
+    $abilitiesPanel.addEventListener('click', (e) => {
+      const $btn = e.target.closest('button-ability');
+      if ($btn) this.abilityToggleSelect($btn.key);
+    });
     $mpPlayersList.addEventListener('click', (e) => {
       if (!this.abilitySelected) return;
       const $row = e.target.closest('.mp-player-row');
@@ -1541,22 +1517,7 @@ const Game = {
     this.mpRenderPlayersList(roomData);
 
     $abilitiesPanel.hidden = false;
-    this.abilitySelected = null;
-    this.abilityTornadoCooldown = false;
-    this.abilityAcidCooldown = false;
-    this.abilityFreezeCooldown = false;
-    $abilityTornado.classList.remove(
-      'ability-btn--selected',
-      'ability-btn--cooldown',
-    );
-    $abilityAcid.classList.remove(
-      'ability-btn--selected',
-      'ability-btn--cooldown',
-    );
-    $abilityFreeze.classList.remove(
-      'ability-btn--selected',
-      'ability-btn--cooldown',
-    );
+    this.abilityResetAll();
 
     // Jump straight into the game — no countdown
     this.isPlaying = true;
@@ -1613,22 +1574,7 @@ const Game = {
 
     // Show abilities panel
     $abilitiesPanel.hidden = false;
-    this.abilitySelected = null;
-    this.abilityTornadoCooldown = false;
-    this.abilityAcidCooldown = false;
-    this.abilityFreezeCooldown = false;
-    $abilityTornado.classList.remove(
-      'ability-btn--selected',
-      'ability-btn--cooldown',
-    );
-    $abilityAcid.classList.remove(
-      'ability-btn--selected',
-      'ability-btn--cooldown',
-    );
-    $abilityFreeze.classList.remove(
-      'ability-btn--selected',
-      'ability-btn--cooldown',
-    );
+    this.abilityResetAll();
 
     // Show countdown then start
     this.mpShowCountdown(() => {
@@ -2101,60 +2047,18 @@ const Game = {
   },
 
   // ===== Abilities =====
-  abilitySelectTornado() {
-    if (this.abilityTornadoCooldown) return;
+  abilityToggleSelect(key) {
+    const $btn = this.getAbilityBtn(key);
+    if (!$btn || $btn.onCooldown) return;
 
-    if (this.abilitySelected === 'tornado') {
-      // Deselect
+    if (this.abilitySelected === key) {
       this.abilityCancelSelection();
       return;
     }
 
     this.abilityCancelSelection();
-    this.abilitySelected = 'tornado';
-    $abilityTornado.classList.add('ability-btn--selected');
-
-    // Mark other players as targetable
-    const currentUid = auth?.currentUser?.uid;
-    $mpPlayersList.querySelectorAll('.mp-player-row').forEach(($row) => {
-      if ($row.dataset.uid !== currentUid) {
-        $row.classList.add('ability-targetable');
-      }
-    });
-  },
-
-  abilitySelectAcid() {
-    if (this.abilityAcidCooldown) return;
-
-    if (this.abilitySelected === 'acid') {
-      this.abilityCancelSelection();
-      return;
-    }
-
-    this.abilityCancelSelection();
-    this.abilitySelected = 'acid';
-    $abilityAcid.classList.add('ability-btn--selected');
-
-    // Mark other players as targetable
-    const currentUid = auth?.currentUser?.uid;
-    $mpPlayersList.querySelectorAll('.mp-player-row').forEach(($row) => {
-      if ($row.dataset.uid !== currentUid) {
-        $row.classList.add('ability-targetable');
-      }
-    });
-  },
-
-  abilitySelectFreeze() {
-    if (this.abilityFreezeCooldown) return;
-
-    if (this.abilitySelected === 'freeze') {
-      this.abilityCancelSelection();
-      return;
-    }
-
-    this.abilityCancelSelection();
-    this.abilitySelected = 'freeze';
-    $abilityFreeze.classList.add('ability-btn--selected');
+    this.abilitySelected = key;
+    $btn.select();
 
     // Mark other players as targetable
     const currentUid = auth?.currentUser?.uid;
@@ -2167,11 +2071,18 @@ const Game = {
 
   abilityCancelSelection() {
     this.abilitySelected = null;
-    $abilityTornado.classList.remove('ability-btn--selected');
-    $abilityAcid.classList.remove('ability-btn--selected');
-    $abilityFreeze.classList.remove('ability-btn--selected');
+    $abilitiesPanel.querySelectorAll('button-ability').forEach(($btn) => {
+      $btn.deselect();
+    });
     $mpPlayersList.querySelectorAll('.mp-player-row').forEach(($row) => {
       $row.classList.remove('ability-targetable');
+    });
+  },
+
+  abilityResetAll() {
+    this.abilitySelected = null;
+    $abilitiesPanel.querySelectorAll('button-ability').forEach(($btn) => {
+      $btn.reset();
     });
   },
 
@@ -2180,110 +2091,32 @@ const Game = {
     const currentUid = auth?.currentUser?.uid;
     if (targetUid === currentUid) return;
 
-    const ability = this.abilitySelected;
+    const key = this.abilitySelected;
+    const ability = ABILITIES[key];
+    if (!ability) return;
+
+    const $btn = this.getAbilityBtn(key);
     this.abilityCancelSelection();
 
-    if (ability === 'tornado') {
-      this.abilityTornadoCooldown = true;
-      $abilityTornado.classList.add('ability-btn--cooldown');
-      this.startAbilityCooldownProgress(
-        this.$abilityTornadoProgress,
-        Tornado.COOLDOWN_MS,
-      );
+    $btn.startCooldown(ability.COOLDOWN_MS);
 
-      // Send ability via Firebase
-      const abilityRef = ref(
-        rtdb,
-        `rooms/${Multiplayer.roomCode}/abilities/${targetUid}`,
-      );
-      await set(abilityRef, {
-        type: 'tornado',
-        from: currentUid,
-        timestamp: Date.now(),
-      });
+    // Send ability via Firebase
+    const abilityRef = ref(
+      rtdb,
+      `rooms/${Multiplayer.roomCode}/abilities/${targetUid}`,
+    );
+    await set(abilityRef, {
+      type: key,
+      from: currentUid,
+      timestamp: Date.now(),
+    });
 
-      console.log('🌪️ Tornado ability sent to', targetUid);
+    console.log(`${ability.ICON} ${ability.KEY} ability sent to`, targetUid);
 
-      // Remove after a short delay so the listener picks it up
-      setTimeout(() => {
-        remove(abilityRef);
-      }, 2000);
-
-      // Cooldown timer
-      setTimeout(() => {
-        this.abilityTornadoCooldown = false;
-        $abilityTornado.classList.remove('ability-btn--cooldown');
-        if (this.$abilityTornadoProgress) {
-          this.$abilityTornadoProgress.style.strokeDashoffset = '150.8';
-        }
-      }, Tornado.COOLDOWN_MS);
-    }
-
-    if (ability === 'acid') {
-      this.abilityAcidCooldown = true;
-      $abilityAcid.classList.add('ability-btn--cooldown');
-      this.startAbilityCooldownProgress(
-        this.$abilityAcidProgress,
-        Acid.COOLDOWN_MS,
-      );
-
-      const abilityRef = ref(
-        rtdb,
-        `rooms/${Multiplayer.roomCode}/abilities/${targetUid}`,
-      );
-      await set(abilityRef, {
-        type: 'acid',
-        from: currentUid,
-        timestamp: Date.now(),
-      });
-
-      console.log('🫟 Acid ability sent to', targetUid);
-
-      setTimeout(() => {
-        remove(abilityRef);
-      }, 2000);
-
-      setTimeout(() => {
-        this.abilityAcidCooldown = false;
-        $abilityAcid.classList.remove('ability-btn--cooldown');
-        if (this.$abilityAcidProgress) {
-          this.$abilityAcidProgress.style.strokeDashoffset = '150.8';
-        }
-      }, Acid.COOLDOWN_MS);
-    }
-
-    if (ability === 'freeze') {
-      this.abilityFreezeCooldown = true;
-      $abilityFreeze.classList.add('ability-btn--cooldown');
-      this.startAbilityCooldownProgress(
-        this.$abilityFreezeProgress,
-        Freeze.COOLDOWN_MS,
-      );
-
-      const abilityRef = ref(
-        rtdb,
-        `rooms/${Multiplayer.roomCode}/abilities/${targetUid}`,
-      );
-      await set(abilityRef, {
-        type: 'freeze',
-        from: currentUid,
-        timestamp: Date.now(),
-      });
-
-      console.log('❄️ Freeze ability sent to', targetUid);
-
-      setTimeout(() => {
-        remove(abilityRef);
-      }, 2000);
-
-      setTimeout(() => {
-        this.abilityFreezeCooldown = false;
-        $abilityFreeze.classList.remove('ability-btn--cooldown');
-        if (this.$abilityFreezeProgress) {
-          this.$abilityFreezeProgress.style.strokeDashoffset = '150.8';
-        }
-      }, Freeze.COOLDOWN_MS);
-    }
+    // Remove after a short delay so the listener picks it up
+    setTimeout(() => {
+      remove(abilityRef);
+    }, 2000);
   },
 
   mpListenAbilities() {
@@ -2313,8 +2146,7 @@ const Game = {
   },
 
   abilityEnqueue(type) {
-    const abilities = { tornado: Tornado, acid: Acid, freeze: Freeze };
-    const ability = abilities[type];
+    const ability = ABILITIES[type];
     if (!ability) return;
 
     this._abilityQueue.push(ability);
@@ -2343,27 +2175,6 @@ const Game = {
       this._abilityPlaying = false;
       this.abilityProcessQueue();
     }, ability.DURATION_MS);
-  },
-
-  startAbilityCooldownProgress($progressEl, durationMs) {
-    if (!$progressEl) return;
-
-    const startTime = Date.now();
-    const totalDash = 150.8; // full circle
-
-    const animate = () => {
-      const elapsed = Date.now() - startTime;
-      const progress = Math.min(elapsed / durationMs, 1);
-      const dashOffset = totalDash * (1 - progress); // from 150.8 to 0
-
-      $progressEl.style.strokeDashoffset = dashOffset;
-
-      if (progress < 1) {
-        requestAnimationFrame(animate);
-      }
-    };
-
-    requestAnimationFrame(animate);
   },
 };
 
