@@ -46,7 +46,7 @@
           <p class="game-subtitle" data-i18n="game.subtitle">
             Найди совпадение!
           </p>
-          <div id="$appVersion" class="app-version">app version here</div>
+          <div id="$appVersion" class="app-version"></div>
         </div>
       </div>
 
@@ -195,6 +195,7 @@
               class="settings-input room-code-input"
               maxlength="5"
               placeholder="CODE"
+              data-i18n-placeholder="mp.codePlaceholder"
             />
             <button id="$btnJoinRoom" class="btn-primary" data-i18n="mp.join">
               Войти
@@ -253,7 +254,7 @@
 
       <!-- Let's Play overlay -->
       <div class="lobby-letsplay-overlay" id="$lobbyLetsPlay" hidden>
-        <span class="lobby-letsplay-text">LET'S PLAY!</span>
+        <span class="lobby-letsplay-text" data-i18n="mp.letsPlay">LET'S PLAY!</span>
       </div>
 
       <button id="$btnLeaveLobby" class="btn-secondary" data-i18n="mp.leave">
@@ -303,7 +304,12 @@
     <!-- Game Screen -->
     <div id="$screenGame" class="screen" hidden>
       <header class="flex-row items-center justify-between w-full">
-        <button id="$btnGameMenu" class="icon-btn" aria-label="Menu">
+        <button
+          id="$btnGameMenu"
+          class="icon-btn"
+          aria-label="Menu"
+          data-i18n-aria-label="menu.title"
+        >
           <svg viewBox="0 0 24 24" fill="white" width="28" height="28">
             <path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z" />
           </svg>
@@ -316,7 +322,11 @@
       </header>
 
       <!-- HUD Panel — left side -->
-      <div class="hud-panel" aria-label="Игровая статистика">
+      <div
+        class="hud-panel"
+        aria-label="Игровая статистика"
+        data-i18n-aria-label="game.stats"
+      >
         <div class="hud-item flex-col items-center">
           <span class="hud-icon" aria-hidden="true">⭐</span>
           <span class="hud-value" id="$currentScore">0</span>
@@ -528,6 +538,7 @@
               class="settings-input"
               maxlength="20"
               placeholder="Anonymous"
+              data-i18n-placeholder="player.anonymous"
             />
           </div>
 

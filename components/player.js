@@ -3,6 +3,7 @@
 // Usage: <dobble-player class="mp-player-row"></dobble-player>
 // Call .update({ avatar, name, score, useCustomImages }) to populate.
 
+import { t } from '../helpers/i18n.js';
 import { renderAvatarHtml } from '../helpers/ui-utils.js';
 
 class DobblePlayer extends HTMLElement {
@@ -34,7 +35,7 @@ class DobblePlayer extends HTMLElement {
   update({ avatar, name, score, useCustomImages } = {}) {
     this._ensureBuilt();
     this._$avatar.innerHTML = renderAvatarHtml(avatar || '', useCustomImages);
-    this._$name.textContent = name || 'Anonymous';
+    this._$name.textContent = name || t('player.anonymous');
     this._$score.textContent = score ?? 0;
   }
 }

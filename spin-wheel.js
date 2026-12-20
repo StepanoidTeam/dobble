@@ -1,4 +1,5 @@
 // ===== Spin Wheel Module =====
+import { initI18n } from './helpers/i18n.js';
 import { renderEmojiHtml } from './helpers/ui-utils.js';
 
 const EMOJI_SET_KEY = 'classicSet';
@@ -210,6 +211,7 @@ function showResult(sector) {
 
 // ===== Init =====
 function init() {
+  initI18n();
   buildWheel(SECTORS);
   bindEvents();
   console.log('🎰 spin wheel ready');

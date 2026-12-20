@@ -97,5 +97,12 @@
   "mp.results": "Results",
   "spinWheel.pageTitle": "Spin Wheel — Dobble",
   "spinWheel.title": "DAILY SPIN BONUS!",
-  "spinWheel.spin": "SPIN!"
+  "spinWheel.spin": "SPIN!",
+  "emojiSet.classicSet": "Classic",
+  "emojiSet.claudeSet": "Basic",
+  "emojiSet.insectsSet": "Insects",
+  "game.stats": "Game statistics",
+  "game.go": "GO!",
+  "mp.letsPlay": "LET'S PLAY!",
+  "player.anonymous": "Guest"
 }

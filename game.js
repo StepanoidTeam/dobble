@@ -123,7 +123,6 @@ const Game = {
     this.loadEmojiSetPreference();
     this.loadTimerPreference();
     SettingsOptionsManager.init(this);
-    this.populateEmojiSetOptions();
     this.populateLangOptions();
     this.syncSettingsControls();
     this.bindEvents();
@@ -155,7 +154,8 @@ const Game = {
     EMOJI_SETS.forEach((setConfig) => {
       const $option = document.createElement('option');
       $option.value = setConfig.key;
-      $option.textContent = setConfig.label;
+      const label = t(`emojiSet.${setConfig.key}`);
+      $option.textContent = `${setConfig.symbols[0]}${label}`;
       $emojiSetSelect.appendChild($option);
     });
 
@@ -175,6 +175,8 @@ const Game = {
   },
 
   onLangApplied() {
+    this.populateEmojiSetOptions();
+    this.updateSymbolsPerCardDisplay(this.getEffectiveOrder());
     this.updateTimerDisplay(this.getTimePerCardSeconds());
     this.updateRotationDisplay(this.iconRotationDegrees);
     if ($langSelect) $langSelect.value = getLang();
@@ -1380,7 +1382,7 @@ const Game = {
       $row.innerHTML = `
         <span class="lobby-player-avatar">${avatarHtml}</span>
         ${isHost ? '<span class="lobby-player-crown">👑</span>' : ''}
-        <span class="lobby-player-name">${playerData.displayName || 'Anonymous'}</span>
+        <span class="lobby-player-name">${playerData.displayName || t('player.anonymous')}</span>
         <span class="lobby-player-status ${statusClass}">${statusEmoji} ${statusText}</span>
       `;
 
@@ -1610,7 +1612,7 @@ const Game = {
     const $number = $countdownNumber;
     $overlay.hidden = false;
 
-    const steps = ['3', '2', '1', 'GO!'];
+    const steps = ['3', '2', '1', t('game.go')];
     let index = 0;
 
     const showNext = () => {
@@ -2004,7 +2006,7 @@ const Game = {
       $row.innerHTML = `
         <span class="mp-result-place">${placeIcon}</span>
         <span class="mp-result-avatar">${avatarHtml}</span>
-        <span class="mp-result-name">${data.displayName || 'Anonymous'}</span>
+        <span class="mp-result-name">${data.displayName || t('player.anonymous')}</span>
         <span class="mp-result-cards">
           <span class="mp-result-cards-icon">🃏</span>
           ${data.cardsWon || 0}

@@ -1,6 +1,7 @@
 const LANG_STORAGE_KEY = 'dobble_lang';
 const DEFAULT_LANG = 'ru';
 const SUPPORTED_LANGS = [
+  { key: 'uk', label: '🇺🇦 Українська' },
   { key: 'ru', label: '🇷🇺 Русский' },
   { key: 'en', label: '🇬🇧 English' },
 ];
@@ -18,8 +19,15 @@ function applyTranslations() {
     const key = $el.dataset.i18n;
     if (translations[key]) {
       $el.textContent = translations[key];
+      if ($el.hasAttribute('data-text')) $el.dataset.text = translations[key];
     }
   });
+  for (const attr of ['placeholder', 'aria-label']) {
+    document.querySelectorAll(`[data-i18n-${attr}]`).forEach(($el) => {
+      const key = $el.getAttribute(`data-i18n-${attr}`);
+      if (translations[key]) $el.setAttribute(attr, translations[key]);
+    });
+  }
   document.documentElement.lang = currentLang;
 }
 
@@ -52,9 +60,7 @@ export async function setLang(lang, onApplied) {
 
 export async function initI18n(onApplied) {
   const saved = localStorage.getItem(LANG_STORAGE_KEY);
-  const lang =
-    saved && SUPPORTED_LANGS.find((l) => l.key === saved)
-      ? saved
-      : DEFAULT_LANG;
+  const preferred = navigator.language.split('-')[0] === 'uk' ? 'uk' : DEFAULT_LANG;
+  const lang = SUPPORTED_LANGS.some((l) => l.key === saved) ? saved : preferred;
   await setLang(lang, onApplied);
 }

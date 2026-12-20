@@ -97,5 +97,12 @@
   "mp.results": "Результаты",
   "spinWheel.pageTitle": "Рулетка — Доббл",
   "spinWheel.title": "БОНУС ДНЯ!",
-  "spinWheel.spin": "КРУТИТЬ!"
+  "spinWheel.spin": "КРУТИТЬ!",
+  "emojiSet.classicSet": "Классический",
+  "emojiSet.claudeSet": "Базовый",
+  "emojiSet.insectsSet": "Насекомые",
+  "game.stats": "Игровая статистика",
+  "game.go": "СТАРТ!",
+  "mp.letsPlay": "ИГРАЕМ!",
+  "player.anonymous": "Гость"
 }

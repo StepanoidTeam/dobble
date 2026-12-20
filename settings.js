@@ -31,19 +31,16 @@ export const EMOJI_SETS = [
   {
     key: 'classicSet',
     imageFolder: 'classic',
-    label: `${EMOJIS_CLASSIC.at(0)}Классический`,
     symbols: EMOJIS_CLASSIC,
   },
   {
     key: 'claudeSet',
     imageFolder: 'classic',
-    label: `${EMOJIS_CLAUDE.at(0)}Базовый`,
     symbols: EMOJIS_CLAUDE,
   },
   {
     key: 'insectsSet',
     imageFolder: 'insects',
-    label: `${EMOJIS_INSECTS.at(0)}Насекомые`,
     symbols: EMOJIS_INSECTS,
   },
 ];
