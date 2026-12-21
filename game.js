@@ -51,9 +51,9 @@ import {
   flyCardOffScreen,
   shakeCard,
   revealBufferOverDeck,
-  CARD_FLY_DURATION_MS,
 } from './helpers/card-animations.js';
 import { ABILITIES } from './abilities/index.js';
+import { AbilityPlayback, renderAbilityNotice } from './abilities/playback.js';
 import { EMOJIS_CLASSIC } from './emojis/emojis-classic.js';
 
 import './helpers/app-version.js';
@@ -66,7 +66,6 @@ import './components/button-ability.js';
 
 const FEEDBACK_CORRECT = 'correct';
 const FEEDBACK_WRONG = 'wrong';
-const CARD_TRANSITION_DURATION_MS = 250;
 const MP_WRONG_PENALTY_MS = 2000;
 const MP_ROOM_CODE_KEY = 'dobble_mp_room';
 
@@ -116,8 +115,14 @@ const Game = {
   mpLastRenderedRound: -1,
   abilitySelected: null,
   _abilityListener: null,
-  _abilityQueue: [],
-  _abilityPlaying: false,
+  mpPlayers: {},
+  mpSession: 0,
+  mpTransition: null,
+  mpPenalty: null,
+  effects: new AbilityPlayback(
+    () => Game.$player.$circle,
+    (current) => renderAbilityNotice($abilityNotice, current),
+  ),
 
   init() {
     this.loadEmojiSetPreference();
@@ -854,7 +859,12 @@ const Game = {
         ? flyCardDown($flyingCard, this.$player)
         : flyCardOffScreen($flyingCard);
 
+    const session = this.mpSession;
     return animation.finished.then(() => {
+      if (session !== this.mpSession) {
+        animation.cancel();
+        return;
+      }
       onSwapRoles();
       this.assignCardRoles();
       animation.cancel();
@@ -1059,7 +1069,7 @@ const Game = {
     this.mpToggleHud(false);
     $mpPlayersPanel.hidden = true;
     $abilitiesPanel.hidden = true;
-    this.mpStopAbilitiesListener();
+    this.mpStopGameEffects();
     $screenGameMenu.hidden = true;
 
     // Leave multiplayer room if in one
@@ -1497,6 +1507,7 @@ const Game = {
   },
 
   mpRejoinGame(roomData) {
+    this.mpSession++;
     this.mpLastRenderedRound = -1;
     this.mpLastPopupRound = -1;
     this.mpLastPlayerCard = null;
@@ -1534,7 +1545,7 @@ const Game = {
       if (data.status === 'finished') {
         this.mpRenderPlayersList(data);
         this.mpShowRoundPopup(data);
-        this.mpRenderCards(data).then(() => this.mpGameOver(data));
+        this.mpFinishAfterTransition(data);
         return;
       }
       this.mpRenderPlayersList(data);
@@ -1551,6 +1562,7 @@ const Game = {
     if (this._mpStartingGame) return;
     this._mpStartingGame = true;
 
+    this.mpSession++;
     this.mpLastRenderedRound = -1;
     this.mpLastPopupRound = -1;
     this.mpLastPlayerCard = null;
@@ -1596,7 +1608,7 @@ const Game = {
         if (data.status === 'finished') {
           this.mpRenderPlayersList(data);
           this.mpShowRoundPopup(data);
-          this.mpRenderCards(data).then(() => this.mpGameOver(data));
+          this.mpFinishAfterTransition(data);
           return;
         }
         this.mpRenderPlayersList(data);
@@ -1644,6 +1656,7 @@ const Game = {
 
   mpRenderPlayersList(roomData) {
     if (!roomData?.players) return;
+    this.mpPlayers = roomData.players;
 
     const currentUid = auth?.currentUser?.uid;
     const players = roomData.players;
@@ -1691,9 +1704,16 @@ const Game = {
         $row.hidden = true;
       }
     });
+    this.abilityUpdateTargets();
   },
 
-  mpRenderCards(roomData) {
+  async mpRenderCards(roomData) {
+    // Serialize room updates so overlapping flights cannot reuse the same buffer.
+    const session = this.mpSession;
+    while (this.mpTransition) {
+      await this.mpTransition;
+      if (session !== this.mpSession) return;
+    }
     const cards = Multiplayer.getCurrentCards(roomData);
     if (!cards) return;
 
@@ -1707,7 +1727,7 @@ const Game = {
     $cardsRemaining.textContent = `${cards.currentRound} / ${cards.totalRounds}`;
 
     // Skip re-render if same round already drawn (avoids flicker from intermediate DB updates)
-    if (cards.currentRound === this.mpLastRenderedRound) return;
+    if (cards.currentRound <= this.mpLastRenderedRound) return;
 
     const isFirstRender = this.mpLastRenderedRound === -1;
     const playerCardChanged =
@@ -1759,7 +1779,7 @@ const Game = {
 
     if (isFirstRender) {
       renderNewCards();
-      return Promise.resolve();
+      return;
     } else {
       const onSymbolClick = (symbol, $el) => this.mpTapSymbol(symbol, $el);
       const flyDirection = playerCardChanged ? 'down' : 'up';
@@ -1777,7 +1797,7 @@ const Game = {
         });
       }
 
-      return this.transitionCards({
+      this.mpTransition = this.transitionCards({
         flyDirection,
         onSwapRoles: () => {
           if (playerCardChanged) {
@@ -1789,6 +1809,7 @@ const Game = {
             this.$player = prevDeck;
             this.$deck = prevBuffer;
             this.$buffer = prevPlayer;
+            this.effects.attach();
 
             // Pre-render new player card on the now-buffer element (hidden)
             if (cards.isPlayerDone) {
@@ -1809,6 +1830,11 @@ const Game = {
           }
         },
       });
+      try {
+        await this.mpTransition;
+      } finally {
+        if (session === this.mpSession) this.mpTransition = null;
+      }
     }
   },
 
@@ -1905,35 +1931,51 @@ const Game = {
   },
 
   async mpTapSymbol(symbol, $el) {
-    if (this.isInputLocked) return;
+    if (
+      !this.isPlaying || this.isInputLocked || this.mpTransition ||
+      this.mpPenalty || this.effects.locksInput
+    ) return;
+
+    const session = this.mpSession;
+    const round = this.mpLastRenderedRound;
     this.isInputLocked = true;
+    try {
+      const claimed = await Multiplayer.claimRound(symbol);
+      if (session !== this.mpSession || !this.isPlaying) return;
+      // A lost race for an old card is not a mistake on the new card.
+      if (!claimed && round !== this.mpLastRenderedRound) return;
 
-    const claimed = await Multiplayer.claimRound(symbol);
+      const result = claimed ? FEEDBACK_CORRECT : FEEDBACK_WRONG;
+      $el.classList.add(result);
+      this.flash(result);
+      this.showFeedbackIcon(result);
+      AudioManager.play(result);
+      if (claimed) return;
 
-    if (claimed) {
-      $el.classList.add(FEEDBACK_CORRECT);
-      this.flash(FEEDBACK_CORRECT);
-      this.showFeedbackIcon(FEEDBACK_CORRECT);
-      AudioManager.play(FEEDBACK_CORRECT);
-      setTimeout(() => {
-        this.isInputLocked = false;
-      }, CARD_TRANSITION_DURATION_MS);
-    } else {
-      $el.classList.add(FEEDBACK_WRONG);
-      this.flash(FEEDBACK_WRONG);
-      this.showFeedbackIcon(FEEDBACK_WRONG);
-      AudioManager.play(FEEDBACK_WRONG);
       Multiplayer.reportWrongTap();
-
       shakeCard($el);
-
-      // Penalty: lock input + grayscale on player's card
-      this.$player.$circle.classList.add('card-penalty');
-      setTimeout(() => {
-        this.$player.$circle.classList.remove('card-penalty');
-        this.isInputLocked = false;
-      }, MP_WRONG_PENALTY_MS);
+      const $circle = this.$player.$circle;
+      $circle.classList.add('card-penalty');
+      this.mpPenalty = {
+        $circle,
+        timer: setTimeout(() => this.mpClearPenalty(), MP_WRONG_PENALTY_MS),
+      };
+    } finally {
+      if (session === this.mpSession) this.isInputLocked = false;
     }
+  },
+
+  mpClearPenalty() {
+    if (!this.mpPenalty) return;
+    clearTimeout(this.mpPenalty.timer);
+    this.mpPenalty.$circle.classList.remove('card-penalty');
+    this.mpPenalty = null;
+  },
+
+  async mpFinishAfterTransition(roomData) {
+    const session = this.mpSession;
+    await this.mpRenderCards(roomData);
+    if (session === this.mpSession && this.isPlaying) this.mpGameOver(roomData);
   },
 
   mpGameOver(roomData) {
@@ -1941,7 +1983,7 @@ const Game = {
     this.mpToggleHud(false);
     $mpPlayersPanel.hidden = true;
     $abilitiesPanel.hidden = true;
-    this.mpStopAbilitiesListener();
+    this.mpStopGameEffects();
     localStorage.removeItem(MP_ROOM_CODE_KEY);
     Multiplayer.cleanup();
 
@@ -2061,14 +2103,22 @@ const Game = {
     this.abilityCancelSelection();
     this.abilitySelected = key;
     $btn.select();
+    this.abilityUpdateTargets();
+  },
 
-    // Mark other players as targetable
-    const currentUid = auth?.currentUser?.uid;
+  abilityUpdateTargets() {
+    const uid = auth?.currentUser?.uid;
+    let hasTarget = false;
     $mpPlayersList.querySelectorAll('.mp-player-row').forEach(($row) => {
-      if ($row.dataset.uid !== currentUid) {
-        $row.classList.add('ability-targetable');
-      }
+      const target = $row.dataset.uid;
+      const enabled = !!(
+        this.abilitySelected && !$row.hidden && target !== uid &&
+        this.mpPlayers[target]?.connected
+      );
+      $row.classList.toggle('ability-targetable', enabled);
+      if (enabled) hasTarget = true;
     });
+    $abilityHint.hidden = !hasTarget;
   },
 
   abilityCancelSelection() {
@@ -2076,13 +2126,11 @@ const Game = {
     $abilitiesPanel.querySelectorAll('button-ability').forEach(($btn) => {
       $btn.deselect();
     });
-    $mpPlayersList.querySelectorAll('.mp-player-row').forEach(($row) => {
-      $row.classList.remove('ability-targetable');
-    });
+    this.abilityUpdateTargets();
   },
 
   abilityResetAll() {
-    this.abilitySelected = null;
+    this.abilityCancelSelection();
     $abilitiesPanel.querySelectorAll('button-ability').forEach(($btn) => {
       $btn.reset();
     });
@@ -2091,7 +2139,11 @@ const Game = {
   async abilityUseOnPlayer(targetUid) {
     if (!this.abilitySelected || !targetUid) return;
     const currentUid = auth?.currentUser?.uid;
-    if (targetUid === currentUid) return;
+    if (
+      !currentUid ||
+      targetUid === currentUid ||
+      !this.mpPlayers[targetUid]?.connected
+    ) return;
 
     const key = this.abilitySelected;
     const ability = ABILITIES[key];
@@ -2134,49 +2186,26 @@ const Game = {
       const data = snapshot.val();
       if (!data) return;
 
-      this.abilityEnqueue(data.type);
+      const player = this.mpPlayers[data.from];
+      this.effects.enqueue(data.type, {
+        uid: data.from,
+        name: player?.displayName || t('player.anonymous'),
+        avatar: player?.avatar,
+      });
     });
   },
 
-  mpStopAbilitiesListener() {
+  mpStopGameEffects() {
+    this.mpSession++;
+    this.mpTransition = null;
+    this.mpClearPenalty();
+    this.effects.reset();
+    this.abilityCancelSelection();
+    this.mpPlayers = {};
     if (this._abilityListener) {
       this._abilityListener();
       this._abilityListener = null;
     }
-    this._abilityQueue = [];
-    this._abilityPlaying = false;
-  },
-
-  abilityEnqueue(type) {
-    const ability = ABILITIES[type];
-    if (!ability) return;
-
-    this._abilityQueue.push(ability);
-    this.abilityProcessQueue();
-  },
-
-  abilityProcessQueue() {
-    if (this._abilityPlaying || this._abilityQueue.length === 0) return;
-
-    this._abilityPlaying = true;
-    const ability = this._abilityQueue.shift();
-
-    console.log(`${ability.ICON} ${ability.KEY} ability received!`);
-
-    // Lock input for abilities that freeze the player
-    if (ability.LOCKS_INPUT) {
-      this.isInputLocked = true;
-    }
-
-    ability.animate(this.$player.$circle);
-
-    setTimeout(() => {
-      if (ability.LOCKS_INPUT) {
-        this.isInputLocked = false;
-      }
-      this._abilityPlaying = false;
-      this.abilityProcessQueue();
-    }, ability.DURATION_MS);
   },
 };
 

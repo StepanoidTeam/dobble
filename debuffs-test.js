@@ -1,0 +1,70 @@
+import './components/card.js';
+import { AbilityPlayback, renderAbilityNotice } from './abilities/playback.js';
+import { initI18n, t } from './helpers/i18n.js';
+import { buildDeck, findCommonSymbol } from './helpers/deck.js';
+import { Random } from './helpers/seeded-random.js';
+import { EMOJIS_CLASSIC } from './emojis/emojis-classic.js';
+
+const { deck } = buildDeck(EMOJIS_CLASSIC, 8);
+let match;
+let frame;
+const effects = new AbilityPlayback(() => $hand.$circle, showEffect);
+
+function showQueue() {
+  const count = effects.queue.length;
+  $queued.hidden = count === 0;
+  $queued.textContent = '+' + count;
+  $queued.setAttribute('aria-label', t('test.queued') + ' ' + count);
+}
+
+function showEffect(current) {
+  cancelAnimationFrame(frame);
+  $hint.hidden = !!current;
+  $reset.hidden = !current;
+  $time.textContent = '';
+  renderAbilityNotice($notice, current);
+  showQueue();
+  for (const $btn of $effects.children) {
+    $btn.classList.toggle('active', $btn.dataset.effect === current?.ability.KEY);
+  }
+  if (!current) return;
+
+  const end = performance.now() + current.ability.DURATION_MS;
+  function tick() {
+    const remaining = Math.max(0, end - performance.now());
+    $time.textContent = t('timer.seconds', { value: (remaining / 1000).toFixed(1) });
+    if (remaining) frame = requestAnimationFrame(tick);
+  }
+  tick();
+}
+
+function checkSymbol(symbol, $el) {
+  if (effects.locksInput) return;
+  $el.classList.remove('correct', 'wrong');
+  $el.classList.add(match === symbol ? 'correct' : 'wrong');
+  $el.addEventListener('animationend', () => {
+    $el.classList.remove('correct', 'wrong');
+  }, { once: true });
+}
+
+function deal() {
+  effects.reset();
+  const [top, bottom] = Random.shuffle(deck);
+  match = findCommonSymbol(top, bottom);
+  const options = { emojiSetKey: 'classicSet' };
+  $deck.setEmojis(top, true, checkSymbol, options);
+  $hand.setEmojis(bottom, true, checkSymbol, options);
+  $deck.playAnimation('card-enter');
+  $hand.playAnimation('card-enter');
+}
+
+await initI18n();
+$effects.addEventListener('click', (event) => {
+  const $btn = event.target.closest('[data-effect]');
+  if (!$btn) return;
+  effects.enqueue($btn.dataset.effect, { name: t('test.me'), avatar: '🐼' });
+  showQueue();
+});
+$reset.addEventListener('click', () => effects.reset());
+$deal.addEventListener('click', deal);
+deal();

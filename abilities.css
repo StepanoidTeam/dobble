@@ -12,18 +12,118 @@
 /* ===== Targeting State ===== */
 .mp-player-row.ability-targetable {
   cursor: pointer;
-  animation: target-glow 600ms ease-in-out infinite alternate;
+  touch-action: manipulation;
+  border-color: #fff6ac;
+  background: #64278f;
+  box-shadow: 0 0 0 2px var(--accent), 0 0 12px #ffbd26;
+  animation: target-glow 650ms ease-in-out infinite alternate;
 }
 
-.mp-player-row.ability-targetable:hover {
-  background: rgba(245, 197, 24, 0.15);
+.mp-player-row.ability-targetable:active {
+  background: var(--accent-dark);
+  scale: 0.95;
 }
 
 @keyframes target-glow {
-  from {
-    box-shadow: 0 0 4px rgba(245, 197, 24, 0.3);
-  }
   to {
-    box-shadow: 0 0 10px rgba(245, 197, 24, 0.6);
+    box-shadow: 0 0 0 3px #ffec6a, 0 0 18px 4px #ffa600cc;
+    background: #994f90;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mp-player-row.ability-targetable {
+    animation: none;
+  }
+}
+
+/* Fit up to five opponents on one line, even with long display names. */
+.mp-players-panel .mp-players-list {
+  flex-wrap: nowrap;
+  min-width: 0;
+  gap: 8px;
+
+  .mp-player-row {
+    min-width: 0;
+    max-width: 98px;
+  }
+}
+
+@media (max-width: 520px) {
+  .mp-players-list:has(:nth-child(3 of .mp-player-row:not([hidden]))) {
+    .mp-player-row {
+      padding: 4px 3px;
+    }
+
+    .mp-player-top {
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .mp-player-avatar {
+      width: 26px;
+      height: 26px;
+      font-size: 21px;
+    }
+
+    .mp-player-score {
+      font-size: 14px;
+    }
+  }
+}
+
+/* Reserve the space between the local score and ability buttons. */
+.screen:has(.mp-players-panel:not([hidden])) {
+  .game-area {
+    padding-bottom: calc(68px + env(safe-area-inset-bottom));
+  }
+
+  .mp-current-player {
+    max-width: 84px;
+  }
+}
+
+.ability-messages {
+  position: absolute;
+  bottom: calc(10px + env(safe-area-inset-bottom));
+  left: 100px;
+  right: 70px;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.ability-messages [data-i18n] {
+  padding: 4px 10px;
+  border-radius: 16px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #38144a;
+  background: #ffe778;
+  box-shadow: 0 2px 6px #38144a80;
+}
+
+.ability-notice {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 4px 10px;
+  font-size: 18px;
+  line-height: 1.15;
+  border: 1px solid #deabff;
+  border-radius: 18px;
+  background: #30124ef2;
+  box-shadow: 0 3px 8px #250c41a6;
+  white-space: nowrap;
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 13px;
+    font-weight: 700;
   }
 }

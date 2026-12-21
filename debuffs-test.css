@@ -1,0 +1,131 @@
+.lab {
+  width: min(100%, 480px);
+  min-width: 0;
+  min-height: 0;
+  justify-self: center;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  padding: max(8px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+}
+
+.lab-heading,
+.lab-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lab-heading h1 {
+  flex: 1;
+  font-size: clamp(17px, 5vw, 23px);
+  font-weight: 850;
+  text-shadow: 0 2px 3px #351450;
+}
+
+.lab button {
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+.lab .btn-secondary {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 42px;
+  font-size: 13px;
+  padding: 6px 10px;
+}
+
+.lab .game-area {
+  container-type: size;
+  padding: 0;
+  gap: 0;
+  overflow: visible;
+}
+
+.lab .card-container {
+  --card-size: min(48cqh, 94cqw);
+  width: var(--card-size);
+  height: var(--card-size);
+}
+
+.lab-controls {
+  background: #2c114de8;
+  box-shadow: 0 5px 20px #25053b66, inset 0 1px #f1d2ff38;
+  border: 1px solid #c787ff80;
+  padding: 0 9px 10px;
+  border-radius: 24px;
+  z-index: 1;
+}
+
+.lab-status {
+  height: 54px;
+  padding: 0 2px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-status p {
+  margin: auto;
+  text-wrap: balance;
+}
+
+#\$time {
+  color: #ffde64;
+}
+
+#\$reset {
+  margin-left: auto;
+}
+
+.lab-buttons {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.lab-buttons button {
+  --tone: #b691ff;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 9px 2px;
+  color: white;
+  font-size: 14px;
+  font-weight: 750;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--tone) 60%, transparent);
+  background: linear-gradient(color-mix(in srgb, var(--tone) 30%, #301750), #361958);
+  box-shadow: inset 0 -3px #19093280, inset 0 2px #ffffff29;
+}
+
+.lab-buttons [data-effect="acid"] { --tone: #b2fb67; }
+.lab-buttons [data-effect="freeze"] { --tone: #75ecff; }
+
+.lab-buttons svg {
+  width: 34px;
+  height: 34px;
+  stroke: var(--tone);
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  stroke-width: 3.2;
+  fill: none;
+  filter: drop-shadow(0 2px 2px #18082b80);
+}
+
+.lab-buttons .active {
+  box-shadow: inset 0 0 0 2px var(--tone), 0 0 10px color-mix(in srgb, var(--tone) 40%, transparent);
+}
+
+.lab-buttons button:active { scale: 0.95; }
+
+@media (max-height: 540px) {
+  .lab { width: min(100%, 800px); }
+  .lab .game-area { flex-direction: row; }
+  .lab .card-container { --card-size: min(94cqh, 46cqw); }
+  .lab-buttons button { display: flex; align-items: center; justify-content: center; }
+  .lab-buttons svg { width: 24px; height: 24px; }
+  .lab-status { height: 46px; }
+}

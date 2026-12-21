@@ -104,5 +104,15 @@
   "game.stats": "Game statistics",
   "game.go": "GO!",
   "mp.letsPlay": "LET'S PLAY!",
-  "player.anonymous": "Guest"
+  "player.anonymous": "Guest",
+  "mp.chooseTarget": "Choose a player",
+  "test.title": "Debuff test",
+  "test.deal": "Deal again",
+  "test.hint": "Tap an effect to use it on yourself",
+  "ability.tornado": "Tornado",
+  "ability.acid": "Acid",
+  "ability.freeze": "Freeze",
+  "test.reset": "Reset",
+  "test.queued": "Queued",
+  "test.me": "Me"
 }

@@ -104,5 +104,15 @@
   "game.stats": "Игровая статистика",
   "game.go": "СТАРТ!",
   "mp.letsPlay": "ИГРАЕМ!",
-  "player.anonymous": "Гость"
+  "player.anonymous": "Гость",
+  "mp.chooseTarget": "Выбери игрока",
+  "test.title": "Тест дебаффов",
+  "test.deal": "Сдать заново",
+  "test.hint": "Нажми на эффект, чтобы применить его к себе",
+  "ability.tornado": "Торнадо",
+  "ability.acid": "Кислота",
+  "ability.freeze": "Мороз",
+  "test.reset": "Сбросить",
+  "test.queued": "В очереди",
+  "test.me": "Я"
 }
