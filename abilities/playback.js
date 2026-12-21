@@ -1,9 +1,14 @@
 import { ABILITIES } from './index.js';
 
+import { t } from '../helpers/i18n.js';
+
+export const IMMUNITY_MS = 1500;
+
 // Shared by multiplayer and the offline animation test page.
 export class AbilityPlayback {
   queue = [];
   current = null;
+  immune = false;
   animations = [];
 
   constructor(getCircle, onChange) {
@@ -16,12 +21,22 @@ export class AbilityPlayback {
   }
 
   enqueue(type, sender) {
-    if (!Object.hasOwn(ABILITIES, type)) return;
+    if (this.immune || !Object.hasOwn(ABILITIES, type)) return;
     this.queue.push({ ability: ABILITIES[type], sender });
     if (!this.current) this.advance();
   }
 
+  finish() {
+    clearTimeout(this.timer);
+    this.cancelAnimations();
+    this.current = null;
+    this.immune = true;
+    this.onChange(null, true);
+    this.timer = setTimeout(() => this.advance(), IMMUNITY_MS);
+  }
+
   advance() {
+    this.immune = false;
     this.cancelAnimations();
     this.current = this.queue.shift() ?? null;
     this.onChange(this.current);
@@ -30,7 +45,7 @@ export class AbilityPlayback {
     const { ability } = this.current;
     this.startedAt = performance.now();
     this.attach();
-    this.timer = setTimeout(() => this.advance(), ability.DURATION_MS);
+    this.timer = setTimeout(() => this.finish(), ability.DURATION_MS);
   }
 
   // After a win the same DOM card becomes the buffer. Move the effect
@@ -46,8 +61,7 @@ export class AbilityPlayback {
     entry.active = () => this.current === entry;
     this.detach = entry.ability.animate($circle, entry, () => {
       if (!entry.active()) return;
-      clearTimeout(this.timer);
-      this.advance();
+      this.finish();
     });
     this.animations = list().filter((animation) => !existing.has(animation));
     const elapsed = performance.now() - this.startedAt;
@@ -64,15 +78,23 @@ export class AbilityPlayback {
   reset() {
     clearTimeout(this.timer);
     this.queue.length = 0;
+    this.immune = false;
     this.cancelAnimations();
     this.current = null;
     this.onChange(null);
   }
 }
 
-export function renderAbilityNotice($notice, current) {
-  $notice.hidden = !current;
+export function renderAbilityNotice($notice, current, immune) {
+  $notice.hidden = !current && !immune;
+  $notice.classList.toggle('immune', !!immune);
   $notice.replaceChildren();
+  if (immune) {
+    const $label = document.createElement('span');
+    $label.textContent = t('ability.immunity');
+    $notice.append('✨', $label);
+    return;
+  }
   if (!current) return;
 
   const { ability, sender } = current;

@@ -129,3 +129,8 @@
   .lab-buttons svg { width: 24px; height: 24px; }
   .lab-status { height: 46px; }
 }
+
+.lab-buttons button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

@@ -115,5 +115,6 @@
   "test.reset": "Reset",
   "test.queued": "Queued",
   "test.me": "Me",
-  "ability.breakIce": "Break the ice"
+  "ability.breakIce": "Break the ice",
+  "ability.immunity": "Immune"
 }

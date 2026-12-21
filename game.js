@@ -121,7 +121,7 @@ const Game = {
   mpPenalty: null,
   effects: new AbilityPlayback(
     () => Game.$player.$circle,
-    (current) => renderAbilityNotice($abilityNotice, current),
+    (current, immune) => renderAbilityNotice($abilityNotice, current, immune),
   ),
 
   init() {

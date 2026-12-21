@@ -1,5 +1,5 @@
 import './components/card.js';
-import { AbilityPlayback, renderAbilityNotice } from './abilities/playback.js';
+import { AbilityPlayback, IMMUNITY_MS, renderAbilityNotice } from './abilities/playback.js';
 import { initI18n, t } from './helpers/i18n.js';
 import { buildDeck, findCommonSymbol } from './helpers/deck.js';
 import { Random } from './helpers/seeded-random.js';
@@ -17,19 +17,20 @@ function showQueue() {
   $queued.setAttribute('aria-label', t('test.queued') + ' ' + count);
 }
 
-function showEffect(current) {
+function showEffect(current, immune) {
   cancelAnimationFrame(frame);
-  $hint.hidden = !!current;
-  $reset.hidden = !current;
+  $hint.hidden = !!current || !!immune;
+  $reset.hidden = !current && !immune;
   $time.textContent = '';
-  renderAbilityNotice($notice, current);
+  renderAbilityNotice($notice, current, immune);
   showQueue();
   for (const $btn of $effects.children) {
+    $btn.disabled = !!immune;
     $btn.classList.toggle('active', $btn.dataset.effect === current?.ability.KEY);
   }
-  if (!current) return;
+  if (!current && !immune) return;
 
-  const end = performance.now() + current.ability.DURATION_MS;
+  const end = performance.now() + (immune ? IMMUNITY_MS : current.ability.DURATION_MS);
   function tick() {
     const remaining = Math.max(0, end - performance.now());
     $time.textContent = t('timer.seconds', { value: (remaining / 1000).toFixed(1) });
