@@ -117,5 +117,7 @@
   "test.me": "Me",
   "ability.breakIce": "Break the ice",
   "ability.immunity": "Immune",
-  "ability.hint": "Hint"
+  "ability.hint": "Hint",
+  "ability.shield": "Shield",
+  "mp.chooseGuard": "You or a friend"
 }

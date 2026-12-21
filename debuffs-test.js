@@ -1,12 +1,19 @@
 import './components/card.js';
 import { AbilityPlayback, IMMUNITY_MS, renderAbilityNotice } from './abilities/playback.js';
-import { showHint } from './abilities/support.js';
+import { Guard, SUPPORT, showHint } from './abilities/support.js';
 import { initI18n, t } from './helpers/i18n.js';
 import { buildDeck, findCommonSymbol } from './helpers/deck.js';
 import { Random } from './helpers/seeded-random.js';
 import { EMOJIS_CLASSIC } from './emojis/emojis-classic.js';
 
 const { deck } = buildDeck(EMOJIS_CLASSIC, 8);
+const guard = new Guard((key) => {
+  for (const $btn of $labSupport.children) {
+    $btn.setAttribute('aria-pressed', String($btn.dataset.support === key));
+  }
+  if (key) $hand.dataset.guard = SUPPORT[key].ICON;
+  else delete $hand.dataset.guard;
+});
 let match;
 let frame;
 const effects = new AbilityPlayback(() => $hand.$circle, showEffect);
@@ -53,6 +60,7 @@ let removeHint;
 let hintTimer;
 function reset() {
   effects.reset();
+  guard.set(null);
   clearTimeout(hintTimer);
   removeHint?.();
 }
@@ -72,11 +80,19 @@ await initI18n();
 $effects.addEventListener('click', (event) => {
   const $btn = event.target.closest('[data-effect]');
   if (!$btn) return;
+  const defense = guard.intercept();
+  if (defense) {
+    $hand.animate([{ filter: 'drop-shadow(0 0 24px #70ffd2)' }, { filter: 'none' }], 600);
+    return;
+  }
   effects.enqueue($btn.dataset.effect, { name: t('test.me'), avatar: '🐼' });
   showQueue();
 });
 $labSupport.addEventListener('click', (event) => {
   const key = event.target.closest('[data-support]')?.dataset.support;
+  if (SUPPORT[key]?.guard) {
+    guard.set(guard.key === key ? null : key);
+  }
   if (key === 'hint') {
     clearTimeout(hintTimer);
     removeHint?.();

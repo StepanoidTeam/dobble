@@ -1,4 +1,5 @@
 export const SUPPORT = {
+  shield: { ICON: '🛡️', COOLDOWN_MS: 15000, guard: true },
   hint: { ICON: '💡', COOLDOWN_MS: 12000 },
 };
 
@@ -14,4 +15,25 @@ export function showHint($deck, $hand) {
   return () => {
     for (const $el of [$match, $other]) $el.classList.remove('friend-hint');
   };
+}
+
+// One charge per recipient. A later guard replaces the previous one.
+export class Guard {
+  key = null;
+
+  constructor(onChange) {
+    this.onChange = onChange;
+  }
+
+  set(key) {
+    this.key = key;
+    this.onChange(key);
+  }
+
+  intercept() {
+    if (!this.key) return null;
+    const key = this.key;
+    this.set(null);
+    return key;
+  }
 }

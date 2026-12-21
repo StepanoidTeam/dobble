@@ -263,3 +263,39 @@
     height: 46px;
   }
 }
+
+.mp-current-player.ability-targetable {
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 0 0 0 2px #76ffd0;
+  border-color: white;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mp-current-player.ability-targetable {
+    animation: support-glow 650ms ease-in-out infinite alternate;
+  }
+}
+
+[data-guard]::after {
+  content: attr(data-guard);
+  position: absolute;
+  right: -7px;
+  top: -9px;
+  z-index: 4;
+  background: #0b564d;
+  border: 2px solid #76ffd0;
+  border-radius: 50%;
+  padding: 4px;
+  font-size: 19px;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.ability-messages {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.ability-messages [data-i18n] {
+  text-align: center;
+}

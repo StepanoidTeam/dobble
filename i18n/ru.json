@@ -117,5 +117,7 @@
   "test.me": "Я",
   "ability.breakIce": "Разбей лёд",
   "ability.immunity": "Иммунитет",
-  "ability.hint": "Подсказка"
+  "ability.hint": "Подсказка",
+  "ability.shield": "Щит",
+  "mp.chooseGuard": "Себе или другу"
 }

@@ -53,7 +53,7 @@ import {
   shakeCard,
   revealBufferOverDeck,
 } from './helpers/card-animations.js';
-import { SUPPORT, showHint } from './abilities/support.js';
+import { Guard, SUPPORT, showHint } from './abilities/support.js';
 import { ABILITIES } from './abilities/index.js';
 import { AbilityPlayback, renderAbilityNotice } from './abilities/playback.js';
 import { EMOJIS_CLASSIC } from './emojis/emojis-classic.js';
@@ -121,6 +121,10 @@ const Game = {
   mpSession: 0,
   mpTransition: null,
   mpPenalty: null,
+  guard: new Guard((key) => {
+    if (key) $mpCurrentPlayer.dataset.guard = SUPPORT[key].ICON;
+    else delete $mpCurrentPlayer.dataset.guard;
+  }),
   effects: new AbilityPlayback(
     () => Game.$player.$circle,
     (current, immune) => renderAbilityNotice($abilityNotice, current, immune),
@@ -382,6 +386,11 @@ const Game = {
     $screenGame.addEventListener('click', (e) => {
       const $btn = e.target.closest('button-ability');
       if ($btn) this.abilityToggleSelect($btn.key);
+    });
+    $mpCurrentPlayer.addEventListener('click', () => {
+      if (SUPPORT[this.abilitySelected]?.guard) {
+        this.abilityUseOnPlayer(auth.currentUser?.uid);
+      }
     });
     $mpPlayersList.addEventListener('click', (e) => {
       if (!this.abilitySelected) return;
@@ -2122,8 +2131,11 @@ const Game = {
       $row.classList.toggle('ability-targetable', enabled);
       if (enabled) hasTarget = true;
     });
-    $mpPlayersList.classList.toggle('support-targets', this.abilitySelected === 'hint');
-    $abilityHint.hidden = !hasTarget;
+    const support = SUPPORT[this.abilitySelected];
+    $mpPlayersList.classList.toggle('support-targets', !!support);
+    $mpCurrentPlayer.classList.toggle('ability-targetable', !!support?.guard);
+    $abilityHint.hidden = !hasTarget && !support?.guard;
+    $abilityHint.textContent = t(support?.guard ? 'mp.chooseGuard' : 'mp.chooseTarget');
   },
 
   abilityCancelSelection() {
@@ -2146,7 +2158,7 @@ const Game = {
     const currentUid = auth?.currentUser?.uid;
     if (
       !currentUid ||
-      targetUid === currentUid ||
+      (targetUid === currentUid && !SUPPORT[this.abilitySelected]?.guard) ||
       !this.mpPlayers[targetUid]?.connected
     ) return;
 
@@ -2159,6 +2171,10 @@ const Game = {
 
     $btn.startCooldown(ability.COOLDOWN_MS);
 
+    if (targetUid === currentUid) {
+      this.guard.set(key);
+      return;
+    }
     try {
       await this.mpSendAbility(targetUid, key);
     } catch (err) {
@@ -2208,24 +2224,43 @@ const Game = {
       avatar: player.avatar,
     };
 
+    if (SUPPORT[data.type]?.guard) {
+      this.guard.set(data.type);
+      this.showSupportNotice(SUPPORT[data.type], sender);
+      return;
+    }
+
     if (data.type === 'hint') {
       const session = this.mpSession;
       if (this.mpTransition) await this.mpTransition;
       if (session !== this.mpSession || data.round !== this.mpLastRenderedRound) return;
       this.clearFriendHint();
       this.removeHint = showHint(this.$deck, this.$player);
-      renderAbilityNotice($supportNotice, { ability: SUPPORT.hint, sender });
+      this.showSupportNotice(SUPPORT.hint, sender);
       this.hintTimer = setTimeout(() => this.clearFriendHint(), 2200);
       return;
     }
+    if (!Object.hasOwn(ABILITIES, data.type) || this.effects.immune) return;
+    const guard = this.guard.intercept();
+    if (guard) {
+      this.showSupportNotice(SUPPORT[guard], sender);
+      return;
+    }
     this.effects.enqueue(data.type, sender);
+  },
+
+  showSupportNotice(ability, sender) {
+    clearTimeout(this.supportTimer);
+    renderAbilityNotice($supportNotice, { ability, sender });
+    this.supportTimer = setTimeout(() => {
+      $supportNotice.hidden = true;
+    }, 2200);
   },
 
   clearFriendHint() {
     clearTimeout(this.hintTimer);
     this.removeHint?.();
     this.removeHint = null;
-    $supportNotice.hidden = true;
   },
 
   mpStopGameEffects() {
@@ -2233,7 +2268,10 @@ const Game = {
     this.mpTransition = null;
     this.mpClearPenalty();
     this.effects.reset();
+    this.guard.set(null);
     this.clearFriendHint();
+    clearTimeout(this.supportTimer);
+    $supportNotice.hidden = true;
     this.abilityCancelSelection();
     this.mpPlayers = {};
     if (this._abilityListener) {
