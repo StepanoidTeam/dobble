@@ -2243,7 +2243,10 @@ const Game = {
     if (!Object.hasOwn(ABILITIES, data.type) || this.effects.immune) return;
     const guard = this.guard.intercept(data.reflected);
     if (guard) {
-      this.showSupportNotice(SUPPORT[guard], sender);
+      this.showSupportNotice(
+        { ICON: ABILITIES[data.type].ICON + ' ' + SUPPORT[guard].ICON },
+        sender,
+      );
       if (guard === 'mirror' && player.connected) {
         try {
           await this.mpSendAbility(data.from, data.type, true);

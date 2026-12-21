@@ -1,5 +1,4 @@
 import { ABILITIES } from './index.js';
-
 import { t } from '../helpers/i18n.js';
 
 export const IMMUNITY_MS = 1500;
@@ -37,7 +36,6 @@ export class AbilityPlayback {
 
   advance() {
     this.immune = false;
-    this.cancelAnimations();
     this.current = this.queue.shift() ?? null;
     this.onChange(this.current);
     if (!this.current) return;
@@ -58,7 +56,7 @@ export class AbilityPlayback {
     const existing = new Set(list());
     const entry = this.current;
     entry.elapsed = performance.now() - this.startedAt;
-    entry.active = () => this.current === entry;
+    entry.active = () => this.current === entry && performance.now() - this.startedAt < entry.ability.DURATION_MS;
     this.detach = entry.ability.animate($circle, entry, () => {
       if (!entry.active()) return;
       this.finish();
@@ -79,7 +77,6 @@ export class AbilityPlayback {
     clearTimeout(this.timer);
     this.queue.length = 0;
     this.immune = false;
-    this.cancelAnimations();
     this.current = null;
     this.onChange(null);
   }

@@ -74,10 +74,6 @@
 
 /* Reserve the space between the local score and ability buttons. */
 .screen:has(.mp-players-panel:not([hidden])) {
-  .game-area {
-    padding-bottom: calc(68px + env(safe-area-inset-bottom));
-  }
-
   .mp-current-player {
     max-width: 84px;
   }
@@ -89,6 +85,7 @@
   left: 100px;
   right: 70px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   gap: 4px;
   z-index: 2;
@@ -96,6 +93,7 @@
 }
 
 .ability-messages [data-i18n] {
+  text-align: center;
   padding: 4px 10px;
   border-radius: 16px;
   font-size: 13px;
@@ -148,6 +146,9 @@
 }
 
 .ice-shell {
+  width: 85%;
+  height: 85%;
+  appearance: none;
   pointer-events: auto;
   touch-action: manipulation;
   cursor: pointer;
@@ -290,12 +291,4 @@
   font-size: 19px;
   line-height: 1;
   pointer-events: none;
-}
-
-.ability-messages {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.ability-messages [data-i18n] {
-  text-align: center;
 }
