@@ -1,4 +1,5 @@
 export const SUPPORT = {
+  mirror: { ICON: '🪞', COOLDOWN_MS: 20000, guard: true },
   shield: { ICON: '🛡️', COOLDOWN_MS: 15000, guard: true },
   hint: { ICON: '💡', COOLDOWN_MS: 12000 },
 };
@@ -30,10 +31,11 @@ export class Guard {
     this.onChange(key);
   }
 
-  intercept() {
+  intercept(reflected = false) {
     if (!this.key) return null;
     const key = this.key;
     this.set(null);
-    return key;
+    // A returned attack can be blocked, but never bounced back again.
+    return reflected ? 'shield' : key;
   }
 }

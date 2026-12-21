@@ -119,5 +119,6 @@
   "ability.immunity": "Immune",
   "ability.hint": "Hint",
   "ability.shield": "Shield",
-  "mp.chooseGuard": "You or a friend"
+  "mp.chooseGuard": "You or a friend",
+  "ability.mirror": "Reflect"
 }

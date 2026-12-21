@@ -119,5 +119,6 @@
   "ability.immunity": "Иммунитет",
   "ability.hint": "Подсказка",
   "ability.shield": "Щит",
-  "mp.chooseGuard": "Себе или другу"
+  "mp.chooseGuard": "Себе или другу",
+  "ability.mirror": "Отражение"
 }

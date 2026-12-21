@@ -16,6 +16,11 @@ const guard = new Guard((key) => {
 });
 let match;
 let frame;
+// Use the top card as the attacker in the local reflection preview.
+const reflected = new AbilityPlayback(() => $deck.$circle, (current, immune) => {
+  $deck.classList.toggle('reflected', !!current);
+  $reset.hidden = !(current || immune || effects.current || effects.immune);
+});
 const effects = new AbilityPlayback(() => $hand.$circle, showEffect);
 
 function showQueue() {
@@ -28,7 +33,7 @@ function showQueue() {
 function showEffect(current, immune) {
   cancelAnimationFrame(frame);
   $hint.hidden = !!current || !!immune;
-  $reset.hidden = !current && !immune;
+  $reset.hidden = !current && !immune && !reflected.current && !reflected.immune;
   $time.textContent = '';
   renderAbilityNotice($notice, current, immune);
   showQueue();
@@ -60,6 +65,7 @@ let removeHint;
 let hintTimer;
 function reset() {
   effects.reset();
+  reflected.reset();
   guard.set(null);
   clearTimeout(hintTimer);
   removeHint?.();
@@ -81,6 +87,10 @@ $effects.addEventListener('click', (event) => {
   const $btn = event.target.closest('[data-effect]');
   if (!$btn) return;
   const defense = guard.intercept();
+  if (defense === 'mirror') {
+    reflected.enqueue($btn.dataset.effect, { name: t('test.me'), avatar: '🪞' });
+    return;
+  }
   if (defense) {
     $hand.animate([{ filter: 'drop-shadow(0 0 24px #70ffd2)' }, { filter: 'none' }], 600);
     return;

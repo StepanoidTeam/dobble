@@ -162,3 +162,17 @@
   right: 8%;
   font-size: 24px;
 }
+
+.lab .reflected::before {
+  content: '🪞 ↩';
+  position: absolute;
+  top: 8%;
+  left: 5%;
+  z-index: 4;
+  background: #281049;
+  border: 2px solid #9bffda;
+  border-radius: 20px;
+  padding: 4px 9px;
+  font-size: 17px;
+  pointer-events: none;
+}

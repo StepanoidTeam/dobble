@@ -2241,11 +2241,19 @@ const Game = {
       return;
     }
     if (!Object.hasOwn(ABILITIES, data.type) || this.effects.immune) return;
-    const guard = this.guard.intercept();
+    const guard = this.guard.intercept(data.reflected);
     if (guard) {
       this.showSupportNotice(SUPPORT[guard], sender);
+      if (guard === 'mirror' && player.connected) {
+        try {
+          await this.mpSendAbility(data.from, data.type, true);
+        } catch (err) {
+          console.warn('Unable to return debuff', err);
+        }
+      }
       return;
     }
+    if (data.reflected) sender.name = '↩ ' + sender.name;
     this.effects.enqueue(data.type, sender);
   },
 
