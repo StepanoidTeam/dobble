@@ -1,0 +1,75 @@
+main { max-width: 520px; }
+#random { width: 52px; font-size: 26px; }
+.stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 18px;
+  padding: 20px 0 10px;
+}
+#portrait {
+  position: relative;
+  width: min(52%, 29dvh);
+  border-radius: 50%;
+  border: 4px solid white;
+  flex: none;
+  box-shadow: 0 0 0 5px #ac70ef, 0 0 40px #9246ff, 0 10px 20px #1c0b36b0;
+}
+svg { display: block; width: 100%; height: auto; }
+.compare { display: grid; justify-items: center; gap: 16px; }
+.sample, .attack {
+  padding: 6px 9px;
+  background: #210e3bc4;
+  border-radius: 14px;
+  border: 1px solid #bd86e273;
+  font-size: 12px;
+  font-weight: 650;
+  text-align: center;
+}
+.sample div, .attack { display: flex; align-items: center; gap: 6px; }
+.sample div { font-size: 20px; color: var(--gold); margin-bottom: 3px; }
+#mini { width: 40px; }
+#tiny { width: 20px; }
+.attack { white-space: nowrap; }
+nav { gap: 4px; }
+nav button { border-radius: 12px; }
+#choices {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 14px;
+}
+#choices button {
+  position: relative;
+  aspect-ratio: 1;
+  padding: 7%;
+  border-radius: 20px;
+}
+#choices button[aria-pressed="true"] {
+  border: 2px solid var(--gold);
+  background: #76468a;
+}
+#choices button[aria-pressed="true"]::after {
+  content: '✓';
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  display: grid;
+  place-content: center;
+  width: 21px;
+  height: 21px;
+  color: #311444;
+  background: var(--gold);
+  border-radius: 50%;
+  font-weight: 900;
+}
+#save { flex: 2; }
+#undo { flex: 1; }
+.actions button { min-height: 48px; }
+p { text-align: center; font-size: 12px; }
+@media (max-width: 360px) {
+  .stage { gap: 10px; }
+  nav button { font-size: 11px; }
+  #choices { gap: 6px; }
+}

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Мой аватар · Dobble</title>
+    <link rel="icon" href="./images/favicon.png" />
+    <link rel="stylesheet" href="./fonts.css" />
+    <link rel="stylesheet" href="./lab-tools.css" />
+    <link rel="stylesheet" href="./avatar-test.css" />
+    <script type="module" src="./avatar-test.js"></script>
+  </head>
+  <body>
+    <main>
+      <div class="heading">
+        <div><small>DOBBLE / МАСТЕРСКАЯ</small><h1>Мой аватар</h1></div>
+        <button id="random" aria-label="Случайный аватар">🎲</button>
+      </div>
+      <div class="stage">
+        <div id="portrait"></div>
+        <div class="compare">
+          <div class="sample"><div><span id="mini"></span>12</div>Игрок</div>
+          <div class="attack"><span id="tiny"></span>Игрок → ❄️</div>
+        </div>
+      </div>
+      <section>
+        <nav id="parts" aria-label="Части аватара"></nav>
+        <div id="choices"></div>
+      </section>
+      <div class="actions">
+        <button id="undo">Назад</button>
+        <button id="save" class="primary">Скачать PNG ↓</button>
+      </div>
+      <p>Тестовый аватар хранится только в этом браузере. Игровой профиль останется прежним.</p>
+    </main>
+  </body>
+</html>
