@@ -76,6 +76,7 @@ export class AbilityPlayback {
   reset() {
     clearTimeout(this.timer);
     this.queue.length = 0;
+    this.cancelAnimations();
     this.immune = false;
     this.current = null;
     this.onChange(null);
