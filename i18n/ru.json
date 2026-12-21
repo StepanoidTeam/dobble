@@ -114,5 +114,6 @@
   "ability.freeze": "Мороз",
   "test.reset": "Сбросить",
   "test.queued": "В очереди",
-  "test.me": "Я"
+  "test.me": "Я",
+  "ability.breakIce": "Разбей лёд"
 }

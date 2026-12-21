@@ -41,13 +41,22 @@ export class AbilityPlayback {
     const $circle = this.getCircle();
     const list = () => $circle.getAnimations({ subtree: true });
     const existing = new Set(list());
-    this.current.ability.animate($circle);
+    const entry = this.current;
+    entry.elapsed = performance.now() - this.startedAt;
+    entry.active = () => this.current === entry;
+    this.detach = entry.ability.animate($circle, entry, () => {
+      if (!entry.active()) return;
+      clearTimeout(this.timer);
+      this.advance();
+    });
     this.animations = list().filter((animation) => !existing.has(animation));
     const elapsed = performance.now() - this.startedAt;
     for (const animation of this.animations) animation.currentTime = elapsed;
   }
 
   cancelAnimations() {
+    this.detach?.();
+    this.detach = null;
     for (const animation of this.animations) animation.cancel();
     this.animations = [];
   }

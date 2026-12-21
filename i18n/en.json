@@ -114,5 +114,6 @@
   "ability.freeze": "Freeze",
   "test.reset": "Reset",
   "test.queued": "Queued",
-  "test.me": "Me"
+  "test.me": "Me",
+  "ability.breakIce": "Break the ice"
 }
