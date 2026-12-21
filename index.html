@@ -12,9 +12,20 @@
       content="black-translucent"
     />
     <title data-i18n="game.title">Dobble</title>
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style.css?v=5a28e5c" />
     <link rel="shortcut icon" href="./images/favicon.png" type="image/x-icon" />
-    <script src="./game.js" type="module" defer></script>
+    <script type="importmap">
+      {
+        "imports": {
+          "./abilities/playback.js": "./abilities/playback.js?v=5a28e5c",
+          "./abilities/index.js": "./abilities/index.js?v=5a28e5c",
+          "./abilities/freeze.js": "./abilities/freeze.js?v=5a28e5c",
+          "./helpers/i18n.js": "./helpers/i18n.js?v=5a28e5c",
+          "./components/button-ability.js": "./components/button-ability.js?v=5a28e5c"
+        }
+      }
+    </script>
+    <script src="./game.js?v=5a28e5c" type="module" defer></script>
   </head>
   <body>
     <!-- ===== background layer ===== -->

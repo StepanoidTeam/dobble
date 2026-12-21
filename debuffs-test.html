@@ -5,9 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title data-i18n="test.title">Тест дебаффов</title>
     <link rel="icon" href="./images/favicon.png" />
-    <link rel="stylesheet" href="./style.css" />
-    <link rel="stylesheet" href="./debuffs-test.css" />
-    <script type="module" src="./debuffs-test.js"></script>
+    <link rel="stylesheet" href="./style.css?v=5a28e5c" />
+    <link rel="stylesheet" href="./debuffs-test.css?v=5a28e5c" />
+    <script type="importmap">
+      {
+        "imports": {
+          "./abilities/playback.js": "./abilities/playback.js?v=5a28e5c",
+          "./abilities/index.js": "./abilities/index.js?v=5a28e5c",
+          "./abilities/freeze.js": "./abilities/freeze.js?v=5a28e5c",
+          "./helpers/i18n.js": "./helpers/i18n.js?v=5a28e5c"
+        }
+      }
+    </script>
+    <script type="module" src="./debuffs-test.js?v=5a28e5c"></script>
   </head>
   <body>
     <div class="bg-layer" aria-hidden="true">

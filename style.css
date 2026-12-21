@@ -9,7 +9,7 @@
 @import './game-over.css';
 @import './leaderboard.css';
 @import './lobby.css';
-@import './abilities.css';
+@import './abilities.css?v=5a28e5c';
 @import './components/ability-btn.css';
 @import './components/buttons.css';
 @import './background.css';
