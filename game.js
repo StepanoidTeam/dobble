@@ -38,6 +38,7 @@ import {
   remove,
   set,
   rtdbOnValue,
+  push,
 } from './firebase/firebase-rtdb.js';
 import { launchConfetti, stopConfetti } from './helpers/confetti.js';
 import {
@@ -52,6 +53,7 @@ import {
   shakeCard,
   revealBufferOverDeck,
 } from './helpers/card-animations.js';
+import { SUPPORT, showHint } from './abilities/support.js';
 import { ABILITIES } from './abilities/index.js';
 import { AbilityPlayback, renderAbilityNotice } from './abilities/playback.js';
 import { EMOJIS_CLASSIC } from './emojis/emojis-classic.js';
@@ -149,7 +151,7 @@ const Game = {
   },
 
   getAbilityBtn(key) {
-    return $abilitiesPanel.querySelector(`[data-ability="${key}"]`);
+    return $screenGame.querySelector(`[data-ability="${key}"]`);
   },
 
   populateEmojiSetOptions() {
@@ -377,7 +379,7 @@ const Game = {
     });
 
     // ===== Ability Events =====
-    $abilitiesPanel.addEventListener('click', (e) => {
+    $screenGame.addEventListener('click', (e) => {
       const $btn = e.target.closest('button-ability');
       if ($btn) this.abilityToggleSelect($btn.key);
     });
@@ -1464,6 +1466,7 @@ const Game = {
     $timerBar.hidden = isMultiplayer;
     $mpPlayersPanel.hidden = !isMultiplayer;
     $mpCurrentPlayer.hidden = !isMultiplayer;
+    $supportPanel.hidden = !isMultiplayer;
   },
 
   async mpTryRejoin() {
@@ -1729,6 +1732,7 @@ const Game = {
     // Skip re-render if same round already drawn (avoids flicker from intermediate DB updates)
     if (cards.currentRound <= this.mpLastRenderedRound) return;
 
+    this.clearFriendHint();
     const isFirstRender = this.mpLastRenderedRound === -1;
     const playerCardChanged =
       !this.mpLastPlayerCard ||
@@ -2118,12 +2122,13 @@ const Game = {
       $row.classList.toggle('ability-targetable', enabled);
       if (enabled) hasTarget = true;
     });
+    $mpPlayersList.classList.toggle('support-targets', this.abilitySelected === 'hint');
     $abilityHint.hidden = !hasTarget;
   },
 
   abilityCancelSelection() {
     this.abilitySelected = null;
-    $abilitiesPanel.querySelectorAll('button-ability').forEach(($btn) => {
+    $screenGame.querySelectorAll('button-ability').forEach(($btn) => {
       $btn.deselect();
     });
     this.abilityUpdateTargets();
@@ -2131,7 +2136,7 @@ const Game = {
 
   abilityResetAll() {
     this.abilityCancelSelection();
-    $abilitiesPanel.querySelectorAll('button-ability').forEach(($btn) => {
+    $screenGame.querySelectorAll('button-ability').forEach(($btn) => {
       $btn.reset();
     });
   },
@@ -2146,7 +2151,7 @@ const Game = {
     ) return;
 
     const key = this.abilitySelected;
-    const ability = ABILITIES[key];
+    const ability = SUPPORT[key] || ABILITIES[key];
     if (!ability) return;
 
     const $btn = this.getAbilityBtn(key);
@@ -2154,45 +2159,73 @@ const Game = {
 
     $btn.startCooldown(ability.COOLDOWN_MS);
 
-    // Send ability via Firebase
-    const abilityRef = ref(
-      rtdb,
-      `rooms/${Multiplayer.roomCode}/abilities/${targetUid}`,
-    );
-    await set(abilityRef, {
-      type: key,
-      from: currentUid,
-      timestamp: Date.now(),
+    try {
+      await this.mpSendAbility(targetUid, key);
+    } catch (err) {
+      $btn.reset();
+      console.warn('Ability could not be sent', err);
+    }
+  },
+
+  async mpSendAbility(targetUid, type, reflected = false) {
+    const from = auth.currentUser?.uid;
+    if (!from || !Multiplayer.roomCode || from === targetUid) return;
+    // Separate IDs prevent simultaneous attacks and hints from erasing each other.
+    const inbox = ref(rtdb, `rooms/${Multiplayer.roomCode}/abilities/${targetUid}`);
+    const eventRef = push(inbox);
+    await set(eventRef, {
+      type, from, reflected, timestamp: Date.now(), round: this.mpLastRenderedRound,
     });
-
-    console.log(`${ability.ICON} ${ability.KEY} ability sent to`, targetUid);
-
-    // Remove after a short delay so the listener picks it up
-    setTimeout(() => {
-      remove(abilityRef);
-    }, 2000);
+    console.log('🎮 Ability sent', type, targetUid);
+    setTimeout(() => remove(eventRef).catch(console.warn), 2000);
   },
 
   mpListenAbilities() {
-    const uid = auth?.currentUser?.uid;
+    const uid = auth.currentUser?.uid;
     if (!uid || !Multiplayer.roomCode) return;
-
-    const abilityRef = ref(
-      rtdb,
-      `rooms/${Multiplayer.roomCode}/abilities/${uid}`,
-    );
-
-    this._abilityListener = rtdbOnValue(abilityRef, (snapshot) => {
-      const data = snapshot.val();
-      if (!data) return;
-
-      const player = this.mpPlayers[data.from];
-      this.effects.enqueue(data.type, {
-        uid: data.from,
-        name: player?.displayName || t('player.anonymous'),
-        avatar: player?.avatar,
-      });
+    const inbox = ref(rtdb, `rooms/${Multiplayer.roomCode}/abilities/${uid}`);
+    let seen = new Set();
+    this._abilityListener = rtdbOnValue(inbox, (snapshot) => {
+      const data = snapshot.val() || {};
+      const events = Object.entries(data).filter(([, value]) => value?.type);
+      // Accept the previous single-event format during rollout.
+      if (typeof data.type === 'string') events.push([data.from + ':' + data.timestamp, data]);
+      const next = new Set();
+      for (const [id, event] of events) {
+        next.add(id);
+        if (!seen.has(id)) this.mpReceiveAbility(event);
+      }
+      seen = next;
     });
+  },
+
+  async mpReceiveAbility(data) {
+    const player = this.mpPlayers[data.from];
+    if (!player || data.from === auth.currentUser?.uid) return;
+    const sender = {
+      uid: data.from,
+      name: player.displayName || t('player.anonymous'),
+      avatar: player.avatar,
+    };
+
+    if (data.type === 'hint') {
+      const session = this.mpSession;
+      if (this.mpTransition) await this.mpTransition;
+      if (session !== this.mpSession || data.round !== this.mpLastRenderedRound) return;
+      this.clearFriendHint();
+      this.removeHint = showHint(this.$deck, this.$player);
+      renderAbilityNotice($supportNotice, { ability: SUPPORT.hint, sender });
+      this.hintTimer = setTimeout(() => this.clearFriendHint(), 2200);
+      return;
+    }
+    this.effects.enqueue(data.type, sender);
+  },
+
+  clearFriendHint() {
+    clearTimeout(this.hintTimer);
+    this.removeHint?.();
+    this.removeHint = null;
+    $supportNotice.hidden = true;
   },
 
   mpStopGameEffects() {
@@ -2200,6 +2233,7 @@ const Game = {
     this.mpTransition = null;
     this.mpClearPenalty();
     this.effects.reset();
+    this.clearFriendHint();
     this.abilityCancelSelection();
     this.mpPlayers = {};
     if (this._abilityListener) {

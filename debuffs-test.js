@@ -1,5 +1,6 @@
 import './components/card.js';
 import { AbilityPlayback, IMMUNITY_MS, renderAbilityNotice } from './abilities/playback.js';
+import { showHint } from './abilities/support.js';
 import { initI18n, t } from './helpers/i18n.js';
 import { buildDeck, findCommonSymbol } from './helpers/deck.js';
 import { Random } from './helpers/seeded-random.js';
@@ -48,8 +49,16 @@ function checkSymbol(symbol, $el) {
   }, { once: true });
 }
 
-function deal() {
+let removeHint;
+let hintTimer;
+function reset() {
   effects.reset();
+  clearTimeout(hintTimer);
+  removeHint?.();
+}
+
+function deal() {
+  reset();
   const [top, bottom] = Random.shuffle(deck);
   match = findCommonSymbol(top, bottom);
   const options = { emojiSetKey: 'classicSet' };
@@ -66,6 +75,15 @@ $effects.addEventListener('click', (event) => {
   effects.enqueue($btn.dataset.effect, { name: t('test.me'), avatar: '🐼' });
   showQueue();
 });
-$reset.addEventListener('click', () => effects.reset());
+$labSupport.addEventListener('click', (event) => {
+  const key = event.target.closest('[data-support]')?.dataset.support;
+  if (key === 'hint') {
+    clearTimeout(hintTimer);
+    removeHint?.();
+    removeHint = showHint($deck, $hand);
+    hintTimer = setTimeout(removeHint, 2200);
+  }
+});
+$reset.addEventListener('click', reset);
 $deal.addEventListener('click', deal);
 deal();

@@ -207,3 +207,59 @@
   background: #075547;
   color: #bcffe8;
 }
+
+.support-panel {
+  right: auto;
+  left: 10px;
+  bottom: calc(96px + env(safe-area-inset-bottom));
+}
+
+.support-panel button-ability,
+.support-notice {
+  border-color: #71fcd5;
+  background: #163d48ec;
+}
+
+.support-panel button-ability.selected,
+.support-targets .ability-targetable {
+  animation: support-glow 650ms ease-in-out infinite alternate;
+  background: #10695c;
+  box-shadow: 0 0 0 2px #76ffd0;
+}
+
+@keyframes support-glow {
+  to { box-shadow: 0 0 0 3px #8affd5, 0 0 14px 5px #23fda9aa; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .support-panel button-ability.selected,
+  .support-targets .ability-targetable { animation: none; }
+}
+
+.emoji-item.friend-hint {
+  z-index: 2;
+  border-radius: 50%;
+  outline: 0.07em solid #00b687;
+  background: #97ffcfb8;
+  box-shadow: 0 0 0 0.1em white, 0 0 0.38em 0.15em #00eb96;
+}
+
+.screen:has(.mp-players-panel:not([hidden])) {
+  .game-area {
+    container-type: size;
+    min-height: 0;
+    padding-top: 86px;
+    padding-bottom: calc(80px + env(safe-area-inset-bottom));
+  }
+
+  .card-container {
+    --card-size: min(46cqh, calc((100cqw - 112px) / 0.85), 460px);
+    height: var(--card-size);
+    width: var(--card-size);
+  }
+
+  button-ability {
+    width: 46px;
+    height: 46px;
+  }
+}

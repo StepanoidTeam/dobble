@@ -134,3 +134,20 @@
   opacity: 0.5;
   cursor: default;
 }
+
+.lab-support {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.lab-support button {
+  flex: 1;
+  border: 1px solid #74e9c794;
+  color: #bbffed;
+  background: #14515b;
+  padding: 8px 2px;
+  font-size: clamp(11px, 3vw, 14px);
+  font-weight: 650;
+  border-radius: 12px;
+}

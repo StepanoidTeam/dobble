@@ -116,5 +116,6 @@
   "test.queued": "В очереди",
   "test.me": "Я",
   "ability.breakIce": "Разбей лёд",
-  "ability.immunity": "Иммунитет"
+  "ability.immunity": "Иммунитет",
+  "ability.hint": "Подсказка"
 }

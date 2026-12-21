@@ -14,6 +14,13 @@ class ButtonAbility extends HTMLElement {
   _ensureBuilt() {
     if (this._built) return;
     this._built = true;
+    this.setAttribute('role', 'button');
+    this.tabIndex = 0;
+    this.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      if (!event.repeat && !this.onCooldown) this.click();
+    });
     this._selected = false;
     this._onCooldown = false;
     this._cooldownRaf = null;

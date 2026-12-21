@@ -116,5 +116,6 @@
   "test.queued": "Queued",
   "test.me": "Me",
   "ability.breakIce": "Break the ice",
-  "ability.immunity": "Immune"
+  "ability.immunity": "Immune",
+  "ability.hint": "Hint"
 }
