@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Отбор колод · Dobble</title>
+    <link rel="icon" href="./images/favicon.png" />
+    <link rel="stylesheet" href="./fonts.css" />
+    <link rel="stylesheet" href="./lab-tools.css" />
+    <link rel="stylesheet" href="./decks-test.css" />
+    <script type="module" src="./decks-test.js"></script>
+  </head>
+  <body>
+    <main>
+      <div class="heading">
+        <div><small>DOBBLE / КОЛОДЫ</small><h1>Отбор символов</h1></div>
+        <img src="./images/favicon.png" width="46" height="46" alt="" />
+      </div>
+      <p>Нажми на символ, чтобы убрать его или вернуть. Выбор сохраняется в этом браузере.</p>
+      <nav id="categories"></nav>
+      <section class="summary">
+        <div class="counts"><strong id="count"></strong><span id="target"></span></div>
+        <div class="track"><div id="bar"></div></div>
+        <div class="actions">
+          <button id="all">Все</button><button id="none">Очистить</button>
+          <button class="primary" id="copy">Скопировать</button>
+        </div>
+      </section>
+      <div id="groups"></div>
+      <p>На 8 символов в карте нужно 57 разных эмодзи, на 6 — 31, на 4 — 13. Если вместо символа виден квадрат или несколько картинок, сними выделение.</p>
+      <dialog id="exportDialog">
+        <h2>Выбранные символы</h2>
+        <textarea readonly id="exportText"></textarea>
+        <form method="dialog"><button class="primary">Готово</button></form>
+      </dialog>
+    </main>
+  </body>
+</html>
