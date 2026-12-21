@@ -1,5 +1,6 @@
 /* ===== Game Screen ===== */
-#\$screenGame {
+#\$screenGame,
+#\$screenTutorial {
   justify-content: flex-start;
   gap: 10px;
 

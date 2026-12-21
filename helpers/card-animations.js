@@ -115,3 +115,26 @@ export function revealBufferOverDeck($buffer, $deck) {
   $buffer.style.visibility = 'visible';
   $buffer.playAnimation('card-enter');
 }
+
+/**
+ * Apply role classes after roles were rotated between the three cards.
+ * Clears the inline overrides left by revealBufferOverDeck.
+ */
+export function assignCardRoles({ $deck, $buffer, $player }) {
+  for (const $card of [$deck, $buffer, $player]) {
+    $card.classList.remove(
+      'card-deck',
+      'card-buffer',
+      'card-player',
+      'card-flying',
+    );
+    $card.style.visibility = '';
+    $card.style.top = '';
+    $card.style.left = '';
+    $card.style.width = '';
+    $card.style.height = '';
+  }
+  $deck.classList.add('card-deck');
+  $buffer.classList.add('card-buffer');
+  $player.classList.add('card-player');
+}

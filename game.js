@@ -52,8 +52,18 @@ import {
   flyCardOffScreen,
   shakeCard,
   revealBufferOverDeck,
+  assignCardRoles,
 } from './helpers/card-animations.js';
 import { Guard, SUPPORT, showHint } from './abilities/support.js';
+import {
+  FEEDBACK_CORRECT,
+  FEEDBACK_WRONG,
+  flashOverlay,
+  hudBump,
+  showFeedbackIcon,
+  showScorePopup,
+} from './helpers/feedback.js';
+import { Tutorial } from './tutorial.js';
 import { ABILITIES } from './abilities/index.js';
 import { AbilityPlayback, renderAbilityNotice } from './abilities/playback.js';
 import { EMOJIS_CLASSIC } from './emojis/emojis-classic.js';
@@ -66,8 +76,6 @@ import './components/card.js';
 import './components/player.js';
 import './components/button-ability.js';
 
-const FEEDBACK_CORRECT = 'correct';
-const FEEDBACK_WRONG = 'wrong';
 const MP_WRONG_PENALTY_MS = 2000;
 const MP_ROOM_CODE_KEY = 'dobble_mp_room';
 
@@ -139,6 +147,11 @@ const Game = {
     this.bindEvents();
     AudioManager.init();
     this.createFlashOverlay();
+    Tutorial.init({
+      $flashOverlay: this.$flashOverlay,
+      onExit: () => this.closeTutorial($screenStart),
+      onPlay: () => this.closeTutorial($screenPlayType),
+    });
     initI18n(() => this.onLangApplied());
     this.renderPreviewCard();
     this.startPreviewCycle();
@@ -323,11 +336,8 @@ const Game = {
       .addEventListener('change', (e) => {
         this.selectedMode = e.target.value;
       });
-    $btnHowTo.addEventListener('click', () => this.showScreen($screenHowTo));
+    $btnHowTo.addEventListener('click', () => this.openTutorial());
     $btnOpenSettings.addEventListener('click', () => this.openSettings());
-    $btnBackHowTo.addEventListener('click', () =>
-      this.showScreen($screenStart),
-    );
     $btnGameMenu.addEventListener('click', () => this.openGameMenu());
     $btnCloseSettings.addEventListener('click', () => this.closeSettings());
     // Settings tab switching
@@ -464,6 +474,16 @@ const Game = {
     this.selectedMode = mode;
     const $radio = $screenModeSelect.querySelector(`input[value="${mode}"]`);
     if ($radio) $radio.checked = true;
+  },
+
+  openTutorial() {
+    this.showScreen($screenTutorial);
+    Tutorial.start(this.getLayoutOptions());
+  },
+
+  closeTutorial($nextScreen) {
+    Tutorial.stop();
+    this.showScreen($nextScreen);
   },
 
   openSettings(returnTo) {
@@ -644,33 +664,11 @@ const Game = {
   },
 
   hudBump($el) {
-    $el.animate([{ scale: 1 }, { scale: 1.35, offset: 0.3 }, { scale: 1 }], {
-      duration: 350,
-      easing: 'ease-out',
-    });
+    hudBump($el);
   },
 
   showScorePopup(points) {
-    const $popup = document.createElement('div');
-    $popup.classList.add(
-      'score-popup',
-      points >= 0 ? 'score-positive' : 'score-negative',
-    );
-    $popup.textContent = points >= 0 ? `+${points}` : `${points}`;
-
-    const $gameArea = document.querySelector('.game-area');
-    $gameArea.appendChild($popup);
-
-    $popup
-      .animate(
-        [
-          { opacity: 1, translate: '-50% -50%', scale: 0.6 },
-          { opacity: 1, scale: 1.15, offset: 0.2 },
-          { opacity: 0, translate: '-50% -180%', scale: 1 },
-        ],
-        { duration: 900, easing: 'ease-out', fill: 'forwards' },
-      )
-      .finished.then(() => $popup.remove());
+    showScorePopup($screenGame.querySelector('.game-area'), points);
   },
 
   updateElapsedTime() {
@@ -679,45 +677,11 @@ const Game = {
   },
 
   flash(feedbackType) {
-    const color =
-      feedbackType === FEEDBACK_CORRECT
-        ? 'rgba(76, 175, 80, 0.3)'
-        : 'rgba(244, 67, 54, 0.3)';
-    const bg = `radial-gradient(circle, ${color}, transparent 70%)`;
-    this.$flashOverlay.style.background = bg;
-    this.$flashOverlay.animate([{ opacity: 1 }, { opacity: 0 }], {
-      duration: 400,
-      easing: 'ease-out',
-    });
+    flashOverlay(this.$flashOverlay, feedbackType);
   },
 
   showFeedbackIcon(feedbackType) {
-    const $icon = $feedbackIcon;
-
-    const iconImgs = {
-      [FEEDBACK_CORRECT]: 'icon-correct',
-      [FEEDBACK_WRONG]: 'icon-wrong',
-    };
-
-    const $img = document.querySelector(`.${iconImgs[feedbackType]}`);
-
-    $img.hidden = false;
-    $icon.hidden = false;
-
-    clearTimeout(this._feedbackTimer);
-    $img.animate(
-      [
-        { opacity: 0, scale: 0.3 },
-        { opacity: 1, scale: 1.2, offset: 0.4 },
-        { scale: 0.95, offset: 0.7 },
-        { opacity: 1, scale: 1 },
-      ],
-      { duration: 450, easing: 'ease-out' },
-    );
-    this._feedbackTimer = setTimeout(() => {
-      $icon.hidden = true;
-      $img.hidden = true;
-    }, 500);
+    showFeedbackIcon($feedbackIcon, feedbackType);
   },
 
   showScreen($screenEl) {
@@ -805,35 +769,7 @@ const Game = {
   },
 
   assignCardRoles() {
-    $cardA.classList.remove(
-      'card-deck',
-      'card-buffer',
-      'card-player',
-      'card-flying',
-    );
-    $cardB.classList.remove(
-      'card-deck',
-      'card-buffer',
-      'card-player',
-      'card-flying',
-    );
-    $cardC.classList.remove(
-      'card-deck',
-      'card-buffer',
-      'card-player',
-      'card-flying',
-    );
-    // Clear inline overrides from transition
-    for (const $c of [$cardA, $cardB, $cardC]) {
-      $c.style.visibility = '';
-      $c.style.top = '';
-      $c.style.left = '';
-      $c.style.width = '';
-      $c.style.height = '';
-    }
-    this.$deck.classList.add('card-deck');
-    this.$buffer.classList.add('card-buffer');
-    this.$player.classList.add('card-player');
+    assignCardRoles(this);
   },
 
   renderCards() {

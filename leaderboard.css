@@ -23,7 +23,6 @@
   display: grid;
   grid-template-columns: auto 1fr auto auto;
 
-  /* todo(vmyshko): this duplicates styles from .howto-content */
   background: #4a2272b8;
   border: 3px solid #cf98ff;
   box-shadow:
