@@ -22,7 +22,19 @@ const THEMED_IMAGES = {
   },
 };
 
+// Claude shares ready-made art with the themed decks rather than duplicating PNGs.
+const CLAUDE_SHARED_IMAGES = {
+  animals: new Set(['🦊', '🦁']),
+  insects: new Set(['🦋', '🐝']),
+  plants: new Set(['🌸', '🌻', '🍄', '🌺', '🍇', '🍓', '🌴', '🍋', '🌽', '🍒', '🌾', '🍑']),
+};
+
 export function getEmojiImageUrl(emoji, setKey) {
+  if (setKey === 'claudeSet') {
+    for (const [folder, symbols] of Object.entries(CLAUDE_SHARED_IMAGES)) {
+      if (symbols.has(emoji)) return `./images/emojis/${folder}/${encodeURIComponent(emoji)}.png`;
+    }
+  }
   const themed = THEMED_IMAGES[setKey];
   if (themed) {
     if (themed.symbols.has(emoji)) {

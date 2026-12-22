@@ -52,3 +52,20 @@ test('themed decks map every symbol to a custom PNG and retain native fallback',
   assert.ok(plants.symbols.every(symbol => getEmojiImageUrl(symbol, 'plantsSet')?.includes('/plants/')));
   assert.equal(getEmojiImageUrl('not an emoji', 'animalsSet'), null);
 });
+
+test('classic and Claude each have 57 existing custom PNGs', () => {
+  for (const key of ['classicSet', 'claudeSet']) {
+    const { symbols } = EMOJI_SETS.find(set => set.key === key);
+    assert.equal(symbols.length, 57);
+    const urls = symbols.map(symbol => getEmojiImageUrl(symbol, key));
+    assert.equal(new Set(urls).size, 57);
+    for (const url of urls) {
+      assert.ok(url, key + ' has a PNG URL for every symbol');
+      assert.ok(existsSync(new URL('.' + decodeURIComponent(url), import.meta.url)), url);
+    }
+  }
+  assert.match(getEmojiImageUrl('🌻', 'claudeSet'), /\/plants\//);
+  assert.match(getEmojiImageUrl('🦋', 'claudeSet'), /\/insects\//);
+  assert.match(getEmojiImageUrl('🦊', 'claudeSet'), /\/animals\//);
+  assert.match(getEmojiImageUrl('🐙', 'claudeSet'), /\/classic\//);
+});
