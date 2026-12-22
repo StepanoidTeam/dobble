@@ -149,7 +149,10 @@ const Game = {
   }, () => Game.$player),
   effects: new AbilityPlayback(
     () => Game.$player.$circle,
-    (current, immune) => renderAbilityNotice($abilityNotice, current, immune),
+    (current, immune) => {
+      renderAbilityNotice($abilityNotice, current, immune);
+      Game.mpReportDebuff();
+    },
     (type, sender) => Game.mpTryGuard(type, sender),
   ),
 
@@ -1799,6 +1802,7 @@ const Game = {
         $row.classList.toggle('mp-player-row--disconnected', !data.connected);
         $row.hidden = false;
         $row.update(playerData);
+        $row.showDebuff(this.mpGetDebuff(data));
       }
     });
 
@@ -2363,6 +2367,9 @@ const Game = {
     const uid = auth.currentUser?.uid;
     if (!this.mpCanUseAbilities() || !uid) return;
     this._abilityListener?.();
+    // Page reload: the debuff has gone, but the others may still see it
+    this.mpReportedDebuff = undefined;
+    this.mpReportDebuff();
     const inbox = ref(rtdb, `rooms/${Multiplayer.roomCode}/abilities/${uid}`);
     let seen = new Set();
     this._abilityListener = rtdbOnValue(inbox, (snapshot) => {
@@ -2433,6 +2440,40 @@ const Game = {
     if (this.mpTryGuard(data.type, sender)) return;
     if (data.reflected) sender.name = '↩ ' + sender.name;
     this.effects.enqueue(data.type, sender);
+    this.mpReportDebuff();
+  },
+
+  // Everyone sees my current debuff on my button. The clocks of the players
+  // differ, so the others count its time from the moment they hear about it.
+  mpReportDebuff() {
+    if (!this.mpCanUseAbilities()) return;
+    const { current, queue } = this.effects;
+    if (current) current.id ??= Date.now();
+    const debuff = current && {
+      id: current.id,
+      type: current.type,
+      queue: queue.length,
+      match: this.mpMatchStartedAt ?? null,
+    };
+    const state = JSON.stringify(debuff);
+    if (state === this.mpReportedDebuff) return;
+    this.mpReportedDebuff = state;
+    Multiplayer.reportDebuff(debuff).catch((err) => {
+      console.warn('Unable to report the debuff', err);
+    });
+  },
+
+  mpGetDebuff({ debuff, connected }) {
+    if (!connected || !debuff || !Object.hasOwn(ABILITIES, debuff.type)) return null;
+    if (debuff.match !== (this.mpMatchStartedAt ?? null)) return null;
+    const { ICON, DURATION_MS } = ABILITIES[debuff.type];
+    return {
+      id: debuff.id,
+      icon: ICON,
+      label: t(`ability.${debuff.type}`),
+      durationMs: DURATION_MS,
+      queue: debuff.queue,
+    };
   },
 
   // Returns true if my guard has stopped the attack

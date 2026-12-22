@@ -145,6 +145,74 @@ footer {
   flex-shrink: 0;
 }
 
+/* The debuff the player has now: its time goes around the avatar */
+.mp-player-face {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.mp-player-debuff {
+  position: absolute;
+  inset: -3px;
+  pointer-events: none;
+
+  &[hidden] {
+    display: none;
+  }
+
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    rotate: -90deg;
+    overflow: visible;
+  }
+
+  circle {
+    fill: none;
+    stroke-width: 3.5;
+  }
+
+  .debuff-track {
+    fill: #140824e6;
+    stroke: #140824;
+  }
+
+  .debuff-time {
+    stroke: #ff5d73;
+  }
+
+  .debuff-icon {
+    position: absolute;
+    inset: 17%;
+
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+  }
+
+  .debuff-queue {
+    position: absolute;
+    right: -5px;
+    top: -4px;
+    padding: 1px 4px;
+    border-radius: 9px;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1.2;
+    color: white;
+    background: #d42a4c;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+}
+
 /* ===== Current Player Panel (bottom left) ===== */
 .mp-current-player {
   position: absolute;

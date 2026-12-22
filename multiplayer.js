@@ -434,6 +434,13 @@ export const Multiplayer = {
     };
   },
 
+  // ===== Tell everyone which debuff I have now (null — none) =====
+  async reportDebuff(debuff) {
+    const uid = auth.currentUser?.uid;
+    if (!uid || !this.roomCode) return;
+    await set(ref(rtdb, `rooms/${this.roomCode}/players/${uid}/debuff`), debuff);
+  },
+
   // ===== Report Wrong Tap =====
   async reportWrongTap() {
     const uid = auth.currentUser?.uid;
