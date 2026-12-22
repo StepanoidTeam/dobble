@@ -1,12 +1,16 @@
-// ===== Rain: big drops land on the symbols, puddles wash the paint off =====
+// ===== Rain: big drops soak into the card and dissolve the symbols, swipes dry it =====
 
+import { t } from '../../helpers/i18n.js';
 import { Random } from '../../helpers/seeded-random.js';
 import {
   animateInOut,
   createImage,
+  createLabel,
   createLayer,
   getEmojis,
+  getSegmentDistance,
   getSymbolElement,
+  listenSwipes,
   placeAt,
   randomBetween,
   syncAnimations,
@@ -20,8 +24,12 @@ const EXTRA_DROPS = 3; // fall past the symbols
 const DROP_INTERVAL_MS = 280;
 const FALL_MS = 420;
 const SPLASH_MS = 160;
-const SPREAD_MS = 1100;
+const SOAK_MS = 650;
+const DISSOLVE_MS = 900;
 const DRY_MS = 900;
+const WIPE_MS = 260;
+const WIPE_RADIUS = 14; // % of the card
+const DRY = 'blur(0em) saturate(1)';
 
 function createBlobRadius() {
   const side = () => Math.round(randomBetween(40, 60));
@@ -64,7 +72,12 @@ function addDrop($layer, { x, y, size, start }) {
       { ...above, offset: 0 },
       { ...above, offset: at(start), easing: 'ease-in' },
       { opacity: 1, offset: at(start + FALL_MS * 0.3) },
-      { top: `${y}%`, opacity: 1, transform: 'scale(0.85, 1.15)', offset: at(hit) },
+      {
+        top: `${y}%`,
+        opacity: 1,
+        transform: 'scale(0.85, 1.15)',
+        offset: at(hit),
+      },
       {
         top: `${y}%`,
         opacity: 0,
@@ -77,60 +90,123 @@ function addDrop($layer, { x, y, size, start }) {
   );
 }
 
-export function animate($circle, state) {
+// The puddle soaks into the paper at once
+function addSplash($layer, { x, y, puddleSize, radius, start }) {
+  const $splash = document.createElement('i');
+  placeAt($splash, { x, y });
+  $splash.style.width = `${puddleSize}%`;
+  $splash.style.borderRadius = radius;
+  $layer.append($splash);
+  const hit = start + FALL_MS;
+  const at = (time) => time / DURATION_MS;
+  $splash.animate(
+    [
+      { transform: 'scale(0.15)', opacity: 0, offset: 0 },
+      {
+        transform: 'scale(0.15)',
+        opacity: 0,
+        offset: at(hit),
+        easing: 'ease-out',
+      },
+      { transform: 'scale(0.8)', opacity: 1, offset: at(hit + SOAK_MS * 0.35) },
+      { transform: 'scale(1)', opacity: 0, offset: at(hit + SOAK_MS) },
+      { transform: 'scale(1)', opacity: 0, offset: 1 },
+    ],
+    { duration: DURATION_MS },
+  );
+}
+
+export function animate($circle, state, onBreak) {
+  const $card = $circle.parentElement;
   state.drops ??= createDrops($circle);
+  state.wiped ??= new Set();
   const $$emojis = getEmojis($circle);
   const $stains = createLayer($circle, 'fx-stains', { prepend: true });
   const $puddles = createLayer($circle, 'fx-puddles');
   // Drops start above the card, so they live outside its circle
-  const $drops = createLayer($circle.parentElement, 'fx-drops');
+  const $drops = createLayer($card, 'fx-drops');
+  const $tip = createLayer($card, 'fx-tip');
+  if (!state.wiped.size) createLabel($tip, t('ability.wipeRain'));
+  const wetSpots = [];
+  const wipeAnimations = [];
 
   for (const drop of state.drops) {
     addDrop($drops, drop);
+    addSplash($puddles, drop);
+
+    const $item = $$emojis[drop.emojiIndex];
+    if (!$item || state.wiped.has(drop.emojiIndex)) continue;
     const timing = {
       duration: DURATION_MS,
       start: drop.start + FALL_MS,
-      enter: SPREAD_MS,
+      enter: DISSOLVE_MS,
       exit: DRY_MS,
       easing: 'ease-out',
     };
-
-    const $puddle = document.createElement('i');
-    placeAt($puddle, drop);
-    $puddle.style.width = `${drop.puddleSize}%`;
-    $puddle.style.borderRadius = drop.radius;
-    $puddles.append($puddle);
-    animateInOut(
-      $puddle,
-      { transform: 'scale(0.1)', opacity: 0 },
-      { transform: 'scale(1)', opacity: 1 },
-      timing,
-    );
-
-    const $item = $$emojis[drop.emojiIndex];
-    if (!$item) continue;
-    // The paint dissolves in the puddle
+    const $symbol = getSymbolElement($item);
+    // The paint spreads over the wet paper
     const $stain = $item.cloneNode(true);
     $stain.className = 'fx-stain';
     $stains.append($stain);
     animateInOut(
       $stain,
       { transform: 'scale(1)', opacity: 0, filter: 'blur(0.03em)' },
-      { transform: 'scale(1.75)', opacity: 0.55, filter: 'blur(0.17em)' },
+      { transform: 'scale(1.75)', opacity: 0.7, filter: 'blur(0.17em)' },
       timing,
     );
     animateInOut(
-      getSymbolElement($item),
-      { filter: 'blur(0em) saturate(1)', opacity: 1 },
-      { filter: 'blur(0.055em) saturate(0.8)', opacity: 0.8 },
+      $symbol,
+      { filter: DRY, opacity: 1 },
+      { filter: 'blur(0.08em) saturate(0.65)', opacity: 0.6 },
       timing,
     );
+    wetSpots.push({ ...drop, $symbol, $stain });
   }
   syncAnimations($drops, state.elapsed);
 
+  function wipe({ $symbol, $stain }) {
+    const timing = { duration: WIPE_MS, easing: 'ease-out', fill: 'forwards' };
+    const { filter, opacity } = getComputedStyle($symbol);
+    wipeAnimations.push(
+      $symbol.animate(
+        [
+          { filter, opacity },
+          { filter: DRY, opacity: 1 },
+        ],
+        timing,
+      ),
+      $stain.animate(
+        [{ opacity: getComputedStyle($stain).opacity }, { opacity: 0 }],
+        timing,
+      ),
+    );
+  }
+
+  let finishTimer;
+  const startedAt = performance.now() - state.elapsed;
+  const stopListening = listenSwipes($card, {
+    onMove(from, to) {
+      if (!state.active()) return;
+      const time = performance.now() - startedAt;
+      for (const spot of wetSpots) {
+        if (state.wiped.has(spot.emojiIndex)) continue;
+        if (time < spot.start + FALL_MS) continue; // the drop is still falling
+        if (getSegmentDistance([spot.x, spot.y], from, to) > WIPE_RADIUS)
+          continue;
+        state.wiped.add(spot.emojiIndex);
+        wipe(spot);
+        $tip.remove();
+      }
+      if (state.wiped.size < $$emojis.length) return;
+      stopListening();
+      finishTimer = setTimeout(onBreak, WIPE_MS);
+    },
+  });
+
   return () => {
-    $stains.remove();
-    $puddles.remove();
-    $drops.remove();
+    clearTimeout(finishTimer);
+    stopListening();
+    wipeAnimations.forEach((animation) => animation.cancel());
+    for (const $layer of [$stains, $puddles, $drops, $tip]) $layer.remove();
   };
 }

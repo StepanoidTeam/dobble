@@ -21,6 +21,18 @@ export function getSymbolElement($item) {
   return $text;
 }
 
+// Index of the symbol that is also on the other card, -1 if there is none
+export function getMatchIndex($circle) {
+  const $$cards = $circle
+    .closest('.game-area')
+    .querySelectorAll('.card-deck, .card-player');
+  const $other = [...$$cards].find(($card) => !$card.contains($circle));
+  const symbols = new Set(
+    getEmojis($other.$circle).map(($el) => $el.dataset.symbol),
+  );
+  return getEmojis($circle).findIndex(($el) => symbols.has($el.dataset.symbol));
+}
+
 export function createImage(emoji, className = '') {
   const $img = document.createElement('img');
   $img.src = getEmojiImageUrl(emoji, 'classicSet');
@@ -106,4 +118,82 @@ export function dropAndRemove($layer, duration = 550) {
   Promise.allSettled(animations.map((animation) => animation.finished)).then(
     () => $layer.remove(),
   );
+}
+
+// ===== Swipes =====
+
+const SWIPE_DISTANCE = 0.15; // share of the card width
+
+// onSwipe(dx, dy) is called once per gesture, onMove(from, to) for every part
+// of its path, in % of the card circle. Short taps still reach the symbols.
+export function listenSwipes($card, { onSwipe, onMove }) {
+  const listeners = new AbortController();
+  const { signal } = listeners;
+  let last = null;
+  let start = null;
+  let isSwiped = false;
+
+  const toPercent = ({ x, y }) => {
+    const rect = $card.$circle.getBoundingClientRect();
+    return [
+      ((x - rect.left) * 100) / rect.width,
+      ((y - rect.top) * 100) / rect.height,
+    ];
+  };
+
+  $card.addEventListener(
+    'pointerdown',
+    (event) => {
+      start = { x: event.clientX, y: event.clientY };
+      last = start;
+      isSwiped = false;
+    },
+    { signal },
+  );
+  window.addEventListener(
+    'pointermove',
+    (event) => {
+      if (!start) return;
+      const point = { x: event.clientX, y: event.clientY };
+      const dx = point.x - start.x;
+      const dy = point.y - start.y;
+      if (!isSwiped) {
+        if (Math.hypot(dx, dy) < $card.offsetWidth * SWIPE_DISTANCE) return;
+        isSwiped = true;
+        onSwipe?.(dx, dy);
+      }
+      onMove?.(toPercent(last), toPercent(point));
+      last = point;
+    },
+    { signal },
+  );
+  for (const type of ['pointerup', 'pointercancel']) {
+    window.addEventListener(type, () => (start = null), { signal });
+  }
+  // A swipe that ends on the same symbol is not a tap
+  $card.addEventListener(
+    'click',
+    (event) => {
+      if (isSwiped) event.stopPropagation();
+      isSwiped = false;
+    },
+    { signal, capture: true },
+  );
+  $card.style.touchAction = 'none';
+
+  return () => {
+    listeners.abort();
+    $card.style.touchAction = '';
+  };
+}
+
+// Distance from a point to the segment a-b
+export function getSegmentDistance([px, py], [ax, ay], [bx, by]) {
+  const dx = bx - ax;
+  const dy = by - ay;
+  const f = Math.max(
+    0,
+    Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy || 1)),
+  );
+  return Math.hypot(px - ax - dx * f, py - ay - dy * f);
 }

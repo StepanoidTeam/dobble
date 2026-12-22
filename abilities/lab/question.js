@@ -11,6 +11,7 @@ import {
   createImage,
   getEmojis,
   getSymbolElement,
+  randomBetween,
 } from './effect-utils.js';
 
 export const DURATION_MS = 4500;
@@ -19,6 +20,8 @@ export const KEY = 'question';
 
 const FLIP_MS = 160;
 const FLIP_INTERVAL_MS = 60;
+const ROCK_MS = 950;
+const ROCK_DEG = 12;
 const MARK_SIZE = 128;
 const MARK_LIGHTNESS = 0.45; // average of the red picture
 // White or black marks would lose their volume
@@ -62,7 +65,9 @@ async function getSymbolColor($symbol) {
     });
   }
   await $symbol.decode();
-  return getDominantColor((ctx, size) => ctx.drawImage($symbol, 0, 0, size, size));
+  return getDominantColor((ctx, size) =>
+    ctx.drawImage($symbol, 0, 0, size, size),
+  );
 }
 
 async function colorMark($mark, $symbol) {
@@ -84,7 +89,6 @@ export function animate($circle) {
     const $symbol = getSymbolElement($item);
     const $mark = createCanvas(MARK_SIZE);
     $mark.className = 'fx-question';
-    $mark.style.rotate = `${-parseFloat($item.style.rotate) || 0}deg`;
     $item.append($mark);
     colorMark($mark, $symbol);
 
@@ -104,6 +108,22 @@ export function animate($circle) {
         start: start + FLIP_MS,
         enter: FLIP_MS,
         exit: FLIP_MS * 2,
+      },
+    );
+    // Marks rock slowly, each at its own pace
+    const angle = -parseFloat($item.style.rotate) || 0;
+    const side = i % 2 ? 1 : -1;
+    $mark.animate(
+      [
+        { rotate: `${angle - ROCK_DEG * side}deg`, scale: 0.85 },
+        { rotate: `${angle + ROCK_DEG * side}deg`, scale: 1.2 },
+      ],
+      {
+        duration: ROCK_MS * randomBetween(0.85, 1.2),
+        iterationStart: Math.random() * 2,
+        iterations: Infinity,
+        direction: 'alternate',
+        easing: 'ease-in-out',
       },
     );
     return $mark;

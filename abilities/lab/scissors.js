@@ -69,7 +69,9 @@ function createCuts(discs) {
       .map((cut) => Math.min(1, getClearance(cut, discs)))
       .reduce((sum, value) => sum + value, 0);
     const sides = new Set(
-      discs.map(({ x, y }) => cuts.map((cut) => getSide(cut, [x, y]) > 0).join()),
+      discs.map(({ x, y }) =>
+        cuts.map((cut) => getSide(cut, [x, y]) > 0).join(),
+      ),
     );
     const score = clearance * 2 + sides.size;
     if (!best || score > best.score) best = { cuts, score };
@@ -139,11 +141,9 @@ function forwardTap(event, $circle) {
   for (const name of ['correct', 'wrong']) {
     if (!$original?.classList.contains(name)) continue;
     $copy.classList.add(name);
-    $copy.addEventListener(
-      'animationend',
-      () => $copy.classList.remove(name),
-      { once: true },
-    );
+    $copy.addEventListener('animationend', () => $copy.classList.remove(name), {
+      once: true,
+    });
   }
 }
 
@@ -165,7 +165,9 @@ function isOnPiece($el, { polygon }, cuts) {
   const center = [0, 1].map(
     (axis) => polygon.reduce((sum, p) => sum + p[axis], 0) / polygon.length,
   );
-  return cuts.every((cut) => getSide(cut, symbol) > 0 === getSide(cut, center) > 0);
+  return cuts.every(
+    (cut) => getSide(cut, symbol) > 0 === getSide(cut, center) > 0,
+  );
 }
 
 function driftApart($part, { dx, dy, turn }, cutEnd) {
@@ -203,7 +205,9 @@ export function animate($circle, state) {
 
     const $holder = document.createElement('div');
     $holder.className = 'fx-piece-symbols';
-    $holder.append(...$$symbols.filter(($el) => isOnPiece($el, piece, state.cuts)));
+    $holder.append(
+      ...$$symbols.filter(($el) => isOnPiece($el, piece, state.cuts)),
+    );
     holders.push($holder);
     for (const $part of [$piece, $holder]) driftApart($part, piece, cutEnd);
   }
@@ -219,7 +223,10 @@ export function animate($circle, state) {
 
   state.cuts.forEach(({ x, y, dx, dy }, i) => {
     const $line = document.createElementNS(SVG_NS, 'path');
-    $line.setAttribute('d', `M${x - dx * 55} ${y - dy * 55}L${x + dx * 55} ${y + dy * 55}`);
+    $line.setAttribute(
+      'd',
+      `M${x - dx * 55} ${y - dy * 55}L${x + dx * 55} ${y + dy * 55}`,
+    );
     $line.setAttribute('pathLength', 1);
     $line.setAttribute('stroke-dasharray', '1 1');
     $cuts.append($line);

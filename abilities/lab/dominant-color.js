@@ -55,12 +55,16 @@ export function getDominantColor(draw) {
     if (s < 0.3 || l < 0.15 || l > 0.92) continue;
     coloured++;
     // half a bin back keeps reds from both ends of the circle together
-    bins[Math.floor(((h + 180 / HUE_BINS) % 360) / (360 / HUE_BINS))].push(color);
+    bins[Math.floor(((h + 180 / HUE_BINS) % 360) / (360 / HUE_BINS))].push(
+      color,
+    );
   }
   if (!opaque) return null;
   if (coloured / opaque < MIN_COLOURED_SHARE) return [0, 0, lightness / opaque];
 
-  const bin = bins.reduce((best, next) => (next.length > best.length ? next : best));
+  const bin = bins.reduce((best, next) =>
+    next.length > best.length ? next : best,
+  );
   const average = (get) => bin.reduce((sum, c) => sum + get(c), 0) / bin.length;
   // red hues wrap around 360
   const hue = average(([h]) => (h > 345 ? h - 360 : h));

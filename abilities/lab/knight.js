@@ -1,7 +1,12 @@
 // ===== Knight: a chess horse jumps from symbol to symbol =====
 
 import { Random } from '../../helpers/seeded-random.js';
-import { createImage, createLayer, getEmojis } from './effect-utils.js';
+import {
+  createImage,
+  createLayer,
+  getEmojis,
+  getMatchIndex,
+} from './effect-utils.js';
 
 export const DURATION_MS = 8000;
 export const ICON = '♟️';
@@ -10,22 +15,39 @@ export const KEY = 'knight';
 const JUMP_MS = 340;
 const REST_MS = 330;
 const SQUASH_MS = 200;
-const JUMP_COUNT = Math.floor(DURATION_MS / (JUMP_MS + REST_MS)) - 1;
+const TURN_MS = 90;
+const LEAVE_MS = 350;
+const JUMP_COUNT = Math.floor((DURATION_MS - LEAVE_MS) / (JUMP_MS + REST_MS));
 
-// Visits every symbol before it comes back to one
-function createRoute(count) {
+// Visits every symbol before it comes back to one, the last jump is on the match
+function createRoute(count, matchIndex) {
   const route = [];
-  while (route.length < JUMP_COUNT) {
+  const length = matchIndex < 0 ? JUMP_COUNT : JUMP_COUNT - 1;
+  while (route.length < length) {
     const lap = Random.shuffle([...Array(count).keys()]);
     if (lap[0] === route.at(-1)) lap.push(lap.shift());
     route.push(...lap);
   }
-  return route.slice(0, JUMP_COUNT);
+  route.length = length;
+  if (matchIndex < 0) return route;
+  // never two jumps on the same symbol in a row
+  if (route.at(-1) === matchIndex) {
+    [route[length - 1], route[length - 3]] = [
+      route[length - 3],
+      route[length - 1],
+    ];
+  }
+  return [...route, matchIndex];
 }
 
 export function animate($circle, state) {
   const $$emojis = getEmojis($circle);
-  state.route ??= createRoute($$emojis.length);
+  const matchIndex = getMatchIndex($circle);
+  // The cards change after a win, then the horse needs a new target
+  if (!state.route || state.matchIndex !== matchIndex) {
+    state.matchIndex = matchIndex;
+    state.route = createRoute($$emojis.length, matchIndex);
+  }
   const $layer = createLayer($circle.parentElement, 'fx-knight');
   const $knight = document.createElement('div');
   const $figure = createImage(ICON);
@@ -34,6 +56,8 @@ export function animate($circle, state) {
 
   const off = (time) => Math.min(1, time / DURATION_MS);
   const path = [{ left: '-20%', top: '20%', offset: 0 }];
+  // It looks the other way only when it jumps on the match
+  const looks = [{ scale: '1 1', offset: 0 }];
   const hops = [{ transform: 'none', offset: 0 }];
   const landings = $$emojis.map(() => []);
 
@@ -58,20 +82,32 @@ export function animate($circle, state) {
       { left: fromLeft, top: fromTop, offset: off(start) },
       { left, top, offset: off(start + JUMP_MS) },
     );
+    const look = index === matchIndex ? '-1 1' : '1 1';
+    looks.push(
+      { scale: looks.at(-1).scale, offset: off(start) },
+      { scale: look, offset: off(start + TURN_MS) },
+    );
     addHop(start);
     landings[index].push(start + JUMP_MS);
   });
 
-  const exit = state.route.length * (JUMP_MS + REST_MS);
-  path.push({ ...path.at(-1), offset: off(exit) });
-  path.push({ left: '120%', top: '10%', offset: off(exit + JUMP_MS) });
-  path.push({ left: '120%', top: '10%', offset: 1 });
-  addHop(exit);
+  // It stays on the last symbol and dissolves
+  path.push({ ...path.at(-1), offset: 1 });
+  looks.push({ ...looks.at(-1), offset: 1 });
   hops.push({ transform: 'none', offset: 1 });
 
   const animations = [
     $knight.animate(path, { duration: DURATION_MS, fill: 'forwards' }),
+    $knight.animate(looks, { duration: DURATION_MS, fill: 'forwards' }),
     $figure.animate(hops, DURATION_MS),
+    $layer.animate(
+      [
+        { opacity: 1 },
+        { opacity: 1, offset: off(DURATION_MS - LEAVE_MS) },
+        { opacity: 0 },
+      ],
+      { duration: DURATION_MS, fill: 'forwards' },
+    ),
   ];
   for (const animation of animations) animation.currentTime = state.elapsed;
 
@@ -82,7 +118,10 @@ export function animate($circle, state) {
       { transform: 'none', offset: off(time - 30) },
       { transform: 'scale(1.35, 0.35)', offset: off(time) },
       { transform: 'scale(1.35, 0.35)', offset: off(time + REST_MS) },
-      { transform: 'scale(0.9, 1.2)', offset: off(time + REST_MS + SQUASH_MS / 2) },
+      {
+        transform: 'scale(0.9, 1.2)',
+        offset: off(time + REST_MS + SQUASH_MS / 2),
+      },
       { transform: 'none', offset: off(time + REST_MS + SQUASH_MS) },
     ]);
     $el.animate(

@@ -215,10 +215,15 @@ export function animate($circle, state, onBreak) {
     $label.hidden = true;
     const keyRect = $key.getBoundingClientRect();
     const lockRect = $lock.getBoundingClientRect();
-    const x = lockRect.left + lockRect.width / 2 - keyRect.left - keyRect.width / 2;
-    const y = lockRect.top + lockRect.height * 0.7 - keyRect.top - keyRect.height / 2;
+    const x =
+      lockRect.left + lockRect.width / 2 - keyRect.left - keyRect.width / 2;
+    const y =
+      lockRect.top + lockRect.height * 0.7 - keyRect.top - keyRect.height / 2;
     $key.animate(
-      [{ transform: 'none' }, { transform: `translate(${x}px, ${y}px) scale(0.8)` }],
+      [
+        { transform: 'none' },
+        { transform: `translate(${x}px, ${y}px) scale(0.8)` },
+      ],
       { duration: KEY_FLY_MS, easing: 'ease-out', fill: 'forwards' },
     );
     timers.push(

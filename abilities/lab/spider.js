@@ -7,6 +7,7 @@ import {
   createLayer,
   createShade,
   dropAndRemove,
+  getSegmentDistance,
   randomBetween,
   syncAnimations,
 } from './effect-utils.js';
@@ -60,16 +61,6 @@ function createThread(from, to, sag, ring) {
     ring,
     isCut: false,
   };
-}
-
-function getDistance([px, py], [ax, ay], [bx, by]) {
-  const dx = bx - ax;
-  const dy = by - ay;
-  const f = Math.max(
-    0,
-    Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy || 1)),
-  );
-  return Math.hypot(px - ax - dx * f, py - ay - dy * f);
 }
 
 // ===== Effect =====
@@ -154,7 +145,8 @@ export function animate($circle, state, onBreak) {
     state.threads.forEach((thread, i) => {
       if (thread.isCut) return;
       const isTouched = thread.points.some(
-        (threadPoint) => getDistance(threadPoint, last, point) < BLADE_RADIUS,
+        (threadPoint) =>
+          getSegmentDistance(threadPoint, last, point) < BLADE_RADIUS,
       );
       if (!isTouched) return;
       thread.isCut = true;

@@ -12,7 +12,11 @@
 }
 
 .lab .card-container {
-  --card-size: min(calc((100cqh - 16px) / 2), calc((100cqw - 112px) / 0.85), 460px);
+  --card-size: min(
+    calc((100cqh - 16px) / 2),
+    calc((100cqw - 112px) / 0.85),
+    460px
+  );
   width: var(--card-size);
   height: var(--card-size);
 }
@@ -120,7 +124,9 @@
 
     &.active {
       background: #8b4fb5;
-      box-shadow: 0 0 0 2px var(--accent), 0 0 12px var(--accent);
+      box-shadow:
+        0 0 0 2px var(--accent),
+        0 0 12px var(--accent);
     }
   }
 
@@ -138,7 +144,9 @@
 
   &[aria-pressed='true'] {
     background: #087866;
-    box-shadow: 0 0 0 2px #9bffda, 0 0 12px #44ffb86e;
+    box-shadow:
+      0 0 0 2px #9bffda,
+      0 0 12px #44ffb86e;
   }
 }
 

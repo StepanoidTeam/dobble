@@ -52,8 +52,16 @@ function addSteam($layer) {
     $steam.animate(
       [
         { transform: `translateY(35%) scale(${side * 0.7}, 0.6)`, opacity: 0 },
-        { transform: `translateY(0) scale(${side}, 0.9)`, opacity: 0.95, offset: 0.3 },
-        { transform: `translateY(-50%) scale(${side * 1.3}, 1.1)`, opacity: 0.7, offset: 0.7 },
+        {
+          transform: `translateY(0) scale(${side}, 0.9)`,
+          opacity: 0.95,
+          offset: 0.3,
+        },
+        {
+          transform: `translateY(-50%) scale(${side * 1.3}, 1.1)`,
+          opacity: 0.7,
+          offset: 0.7,
+        },
         { transform: `translateY(-90%) scale(${side * 1.8}, 1.2)`, opacity: 0 },
       ],
       {

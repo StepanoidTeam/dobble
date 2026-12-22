@@ -10,7 +10,7 @@ let currentLang = DEFAULT_LANG;
 let translations = {};
 
 async function loadTranslations(lang) {
-  const res = await fetch(`./i18n/${lang}.json?v=debuffs6`);
+  const res = await fetch(`./i18n/${lang}.json?v=debuffs7`);
   return res.json();
 }
 

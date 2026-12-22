@@ -64,7 +64,12 @@
   position: absolute;
   aspect-ratio: 1.12;
   translate: -50% -50%;
-  background: radial-gradient(circle at 60% 65%, #a9dbff20, #58aefa40 75%, #2f8fee66);
+  background: radial-gradient(
+    circle at 60% 65%,
+    #a9dbff20,
+    #58aefa40 75%,
+    #2f8fee66
+  );
   box-shadow:
     inset 0 0 0 1.5px #3b97f099,
     inset 6px 7px 6px -3px #ffffffe0,
@@ -137,7 +142,12 @@
 .fx-dome {
   background:
     radial-gradient(ellipse 46% 34% at 34% 24%, #fffbe8b5, transparent 72%),
-    radial-gradient(circle at 42% 38%, transparent 48%, #7a3a0c5e 88%, #5b2806a8);
+    radial-gradient(
+      circle at 42% 38%,
+      transparent 48%,
+      #7a3a0c5e 88%,
+      #5b2806a8
+    );
   box-shadow:
     inset 9px 11px 16px -5px #fff0c4c0,
     inset -11px -15px 24px -3px #6b310b99;
@@ -161,7 +171,6 @@
   inset: 0;
   border-radius: 50%;
 }
-
 
 .fx-spider {
   .fx-shade {
@@ -204,14 +213,18 @@
 
 /* ===== Fire ===== */
 .fx-glow {
-  background: radial-gradient(circle at 50% 104%, #ffd84a, #ff7a00 60%, #ff4a00);
+  background: radial-gradient(
+    circle at 50% 104%,
+    #ffd84a,
+    #ff7a00 60%,
+    #ff4a00
+  );
 }
 
 .fx-char {
   background:
     radial-gradient(circle at 30% 35%, #3d302b 0, transparent 30%),
-    radial-gradient(circle at 70% 60%, #37291f 0, transparent 34%),
-    #16100e;
+    radial-gradient(circle at 70% 60%, #37291f 0, transparent 34%), #16100e;
   box-shadow: inset 0 0 14px 3px #ff5a0080;
 }
 

@@ -7,6 +7,7 @@ import {
   createImage,
   createLabel,
   createLayer,
+  listenSwipes,
   placeAt,
   randomBetween,
 } from './effect-utils.js';
@@ -17,7 +18,6 @@ export const KEY = 'kiss';
 
 const KISS_COUNT = 5;
 const KISS_INTERVAL_MS = 330;
-const SWIPE_DISTANCE = 0.15; // share of the card width
 const WIPE_MS = 320;
 
 // Evenly around the center, so big prints cover the whole card
@@ -36,53 +36,6 @@ function createLayout() {
       };
     }),
   );
-}
-
-// Calls onSwipe once per gesture. Short taps still reach the symbols.
-function listenSwipes($card, onSwipe) {
-  const listeners = new AbortController();
-  const { signal } = listeners;
-  let start = null;
-  let isSwiped = false;
-
-  $card.addEventListener(
-    'pointerdown',
-    (event) => {
-      start = { x: event.clientX, y: event.clientY };
-      isSwiped = false;
-    },
-    { signal },
-  );
-  window.addEventListener(
-    'pointermove',
-    (event) => {
-      if (!start || isSwiped) return;
-      const dx = event.clientX - start.x;
-      const dy = event.clientY - start.y;
-      if (Math.hypot(dx, dy) < $card.offsetWidth * SWIPE_DISTANCE) return;
-      isSwiped = true;
-      onSwipe(dx, dy);
-    },
-    { signal },
-  );
-  for (const type of ['pointerup', 'pointercancel']) {
-    window.addEventListener(type, () => (start = null), { signal });
-  }
-  // A swipe that ends on the same symbol is not a tap
-  $card.addEventListener(
-    'click',
-    (event) => {
-      if (isSwiped) event.stopPropagation();
-      isSwiped = false;
-    },
-    { signal, capture: true },
-  );
-  $card.style.touchAction = 'none';
-
-  return () => {
-    listeners.abort();
-    $card.style.touchAction = '';
-  };
 }
 
 export function animate($circle, state, onBreak) {
@@ -116,34 +69,38 @@ export function animate($circle, state, onBreak) {
   // After a card change: the wiped ones do not come back
   $$kisses.splice(0, state.wiped).forEach(($kiss) => $kiss.remove());
 
-  const stopListening = listenSwipes($card, (dx, dy) => {
-    // Only the prints that have already landed
-    const landed =
-      Math.floor((performance.now() - state.startedAt) / KISS_INTERVAL_MS) + 1;
-    if (!state.active() || state.wiped >= Math.min(landed, KISS_COUNT)) return;
-    state.wiped++;
-    $tip.remove();
+  const stopListening = listenSwipes($card, {
+    onSwipe(dx, dy) {
+      // Only the prints that have already landed
+      const landed =
+        Math.floor((performance.now() - state.startedAt) / KISS_INTERVAL_MS) +
+        1;
+      if (!state.active() || state.wiped >= Math.min(landed, KISS_COUNT))
+        return;
+      state.wiped++;
+      $tip.remove();
 
-    const $kiss = $$kisses.shift();
-    const length = Math.hypot(dx, dy);
-    // Outer transform: the print itself is rotated
-    $kiss
-      .animate(
-        [
-          { opacity: 0.93, marginLeft: '0', marginTop: '0' },
-          {
-            opacity: 0,
-            marginLeft: `${(dx / length) * 45}%`,
-            marginTop: `${(dy / length) * 45}%`,
-            filter: 'blur(8px)',
-          },
-        ],
-        { duration: WIPE_MS, easing: 'ease-out', fill: 'forwards' },
-      )
-      .finished.then(() => {
-        $kiss.remove();
-        if (state.wiped === KISS_COUNT && state.active()) onBreak();
-      });
+      const $kiss = $$kisses.shift();
+      const length = Math.hypot(dx, dy);
+      // Outer transform: the print itself is rotated
+      $kiss
+        .animate(
+          [
+            { opacity: 0.93, marginLeft: '0', marginTop: '0' },
+            {
+              opacity: 0,
+              marginLeft: `${(dx / length) * 45}%`,
+              marginTop: `${(dy / length) * 45}%`,
+              filter: 'blur(8px)',
+            },
+          ],
+          { duration: WIPE_MS, easing: 'ease-out', fill: 'forwards' },
+        )
+        .finished.then(() => {
+          $kiss.remove();
+          if (state.wiped === KISS_COUNT && state.active()) onBreak();
+        });
+    },
   });
   state.startedAt ??= performance.now() - state.elapsed;
 
