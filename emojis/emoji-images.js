@@ -34,5 +34,8 @@ export function getEmojiImageUrl(emoji, setKey) {
     return null;
   }
   const folder = EMOJI_SETS.find((set) => set.key === setKey)?.imageFolder;
-  return folder ? `./images/emojis/${folder}/${encodeURIComponent(emoji)}.png` : null;
+  if (!folder) return null;
+  // Refresh the two redrawn classic icons without invalidating all deck art.
+  const version = folder === 'classic' && (emoji === '🏆' || emoji === '🔥') ? '?v=stats3' : '';
+  return `./images/emojis/${folder}/${encodeURIComponent(emoji)}.png${version}`;
 }

@@ -7,7 +7,7 @@
 @import './game-screen.css?v=debuffs9';
 @import './tutorial.css?v=debuffs9';
 @import './components/settings-panel.css';
-@import './game-over.css';
+@import './game-over.css?v=stats1';
 @import './leaderboard.css';
 @import './lobby.css?v=roomwords1';
 @import './abilities.css?v=debuffs9';
@@ -102,7 +102,7 @@ body {
     padding: 14px 10px;
   }
 
-  .stat-icon {
+  .stat .stat-icon {
     font-size: 34px;
   }
 

@@ -31,7 +31,10 @@
 
   .stat-icon {
     font-size: 40px;
-    line-height: 1;
+    display: block;
+    width: 1em;
+    height: 1em;
+    object-fit: contain;
   }
 
   .stat-value {

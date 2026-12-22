@@ -12,13 +12,13 @@
       content="black-translucent"
     />
     <title data-i18n="game.title">Dobble</title>
-    <link rel="stylesheet" href="style.css?v=roomwords2" />
+    <link rel="stylesheet" href="style.css?v=stats3" />
     <link rel="shortcut icon" href="./images/favicon.png" type="image/x-icon" />
     <script type="importmap">
       {
         "imports": {
           "./settings.js": "./settings.js?v=themes1",
-          "./emojis/emoji-images.js": "./emojis/emoji-images.js?v=themes2",
+          "./emojis/emoji-images.js": "./emojis/emoji-images.js?v=stats3",
           "./multiplayer.js": "./multiplayer.js?v=roomwords1",
           "./helpers/deck.js": "./helpers/deck.js?v=pair1",
           "./helpers/dobble-math.js": "./helpers/dobble-math.js?v=pair1",
@@ -760,22 +760,22 @@
       <h2 id="$gameOverTitle" class="game-over-title">Отлично!</h2>
       <div class="stats">
         <div class="stat flex-col items-center gap-1">
-          <span class="stat-icon" aria-hidden="true">⭐</span>
+          <img class="stat-icon" src="./images/emojis/stats/⭐.png" alt="" aria-hidden="true" width="40" height="40" draggable="false" />
           <span class="stat-value" id="$finalScore">0</span>
           <span class="stat-label" data-i18n="stat.score">Очки</span>
         </div>
         <div class="stat flex-col items-center gap-1">
-          <span class="stat-icon" aria-hidden="true">⏱️</span>
+          <img class="stat-icon" src="./images/emojis/stats/⏱️.png" alt="" aria-hidden="true" width="40" height="40" draggable="false" />
           <span class="stat-value" id="$finalTime">0:00</span>
           <span class="stat-label" data-i18n="stat.time">Время</span>
         </div>
         <div class="stat flex-col items-center gap-1">
-          <span class="stat-icon" aria-hidden="true">🏆</span>
+          <img class="stat-icon" src="./images/emojis/classic/🏆.png?v=stats3" alt="" aria-hidden="true" width="40" height="40" draggable="false" />
           <span class="stat-value" id="$finalBest">0:00</span>
           <span class="stat-label" data-i18n="stat.best">Лучшее среднее</span>
         </div>
         <div class="stat flex-col items-center gap-1">
-          <span class="stat-icon" aria-hidden="true">🔥</span>
+          <img class="stat-icon" src="./images/emojis/classic/🔥.png?v=stats3" alt="" aria-hidden="true" width="40" height="40" draggable="false" />
           <span class="stat-value" id="$finalStreak">0</span>
           <span class="stat-label" data-i18n="stat.streak">Лучший стрик</span>
         </div>
