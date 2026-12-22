@@ -1,3 +1,5 @@
+import { renderEmojiHtml } from '../helpers/ui-utils.js';
+
 export const SUPPORT = {
   mirror: { ICON: '🪞', COOLDOWN_MS: 20000, guard: true },
   shield: { ICON: '🛡️', COOLDOWN_MS: 15000, guard: true },
@@ -25,7 +27,7 @@ export function showGuardPop($card, key) {
   const $icon = document.createElement('span');
   $icon.className = 'guard-pop';
   $icon.setAttribute('aria-hidden', 'true');
-  $icon.textContent = SUPPORT[key].ICON;
+  $icon.innerHTML = renderEmojiHtml(SUPPORT[key].ICON, 'classicSet');
   $card.append($icon);
   const glow = 'drop-shadow(0 0 14px #70ffd2)';
   $icon

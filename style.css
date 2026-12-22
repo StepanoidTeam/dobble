@@ -4,13 +4,13 @@
 @import './screens.css?v=debuffs9';
 @import './logo.css';
 @import './components/cards.css?v=debuffs9';
-@import './game-screen.css?v=debuffs9';
+@import './game-screen.css?v=hud2';
 @import './tutorial.css?v=debuffs9';
 @import './components/settings-panel.css';
 @import './game-over.css?v=stats1';
 @import './leaderboard.css';
 @import './lobby.css?v=roomwords1';
-@import './abilities.css?v=debuffs9';
+@import './abilities.css?v=hud2';
 @import './abilities/effects.css?v=debuffs9';
 @import './components/ability-btn.css?v=debuffs9';
 @import './components/buttons.css';

@@ -35,7 +35,10 @@ export function getEmojiImageUrl(emoji, setKey) {
   }
   const folder = EMOJI_SETS.find((set) => set.key === setKey)?.imageFolder;
   if (!folder) return null;
-  // Refresh the two redrawn classic icons without invalidating all deck art.
-  const version = folder === 'classic' && (emoji === '🏆' || emoji === '🔥') ? '?v=stats3' : '';
+  // Refresh new and redrawn UI artwork without invalidating all deck art.
+  const version = folder === 'classic'
+    ? ['🌪️', '🛡️', '🪞'].includes(emoji) ? '?v=hud2'
+      : ['🏆', '🔥'].includes(emoji) ? '?v=stats3' : ''
+    : '';
   return `./images/emojis/${folder}/${encodeURIComponent(emoji)}.png${version}`;
 }

@@ -5,11 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title data-i18n="test.title">Тест дебаффов</title>
     <link rel="icon" href="./images/favicon.png" />
-    <link rel="stylesheet" href="./style.css?v=debuffs9" />
-    <link rel="stylesheet" href="./debuffs-test.css?v=debuffs9" />
+    <link rel="stylesheet" href="./style.css?v=hud2" />
+    <link rel="stylesheet" href="./debuffs-test.css?v=hud2" />
     <script type="importmap">
       {
         "imports": {
+          "./emojis/emoji-images.js": "./emojis/emoji-images.js?v=hud2",
           "./abilities/tornado.js": "./abilities/tornado.js?v=debuffs9",
           "./abilities/acid.js": "./abilities/acid.js?v=debuffs9",
           "./abilities/freeze.js": "./abilities/freeze.js?v=debuffs9",
@@ -25,9 +26,9 @@
           "./abilities/effect-utils.js": "./abilities/effect-utils.js?v=debuffs9",
           "./abilities/dominant-color.js": "./abilities/dominant-color.js?v=debuffs9",
           "./abilities/playback.js": "./abilities/playback.js?v=debuffs9",
-          "./abilities/support.js": "./abilities/support.js?v=debuffs9",
+          "./abilities/support.js": "./abilities/support.js?v=hud2",
           "./abilities/index.js": "./abilities/index.js?v=debuffs9",
-          "./helpers/i18n.js": "./helpers/i18n.js?v=roomwords2"
+          "./helpers/i18n.js": "./helpers/i18n.js?v=hud2"
         }
       }
     </script>
@@ -63,9 +64,9 @@
       </section>
       <div class="lab-column lab-column--left">
         <div class="lab-group" id="$labSupport">
-          <button data-support="mirror" data-i18n-aria-label="ability.mirror" aria-label="Отражение">🪞</button>
-          <button data-support="shield" data-i18n-aria-label="ability.shield" aria-label="Щит">🛡️</button>
-          <button data-support="hint" data-i18n-aria-label="ability.hint" aria-label="Подсказка">💡</button>
+          <button data-support="mirror" data-i18n-aria-label="ability.mirror" aria-label="Отражение"><img src="./images/emojis/classic/🪞.png?v=hud2" alt="" aria-hidden="true" draggable="false" /></button>
+          <button data-support="shield" data-i18n-aria-label="ability.shield" aria-label="Щит"><img src="./images/emojis/classic/🛡️.png?v=hud2" alt="" aria-hidden="true" draggable="false" /></button>
+          <button data-support="hint" data-i18n-aria-label="ability.hint" aria-label="Подсказка"><img src="./images/emojis/classic/💡.png" alt="" aria-hidden="true" draggable="false" /></button>
         </div>
         <div class="lab-group" id="$effectsLeft"></div>
       </div>

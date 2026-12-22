@@ -1,9 +1,9 @@
 const LANG_STORAGE_KEY = 'dobble_lang';
 const DEFAULT_LANG = 'ru';
 const SUPPORTED_LANGS = [
-  { key: 'uk', label: '🇺🇦 Українська' },
-  { key: 'ru', label: '🇷🇺 Русский' },
-  { key: 'en', label: '🇬🇧 English' },
+  { key: 'uk', label: 'УКР', name: 'Українська' },
+  { key: 'ru', label: 'РУС', name: 'Русский' },
+  { key: 'en', label: 'ENG', name: 'English' },
 ];
 
 let currentLang = DEFAULT_LANG;

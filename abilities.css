@@ -320,6 +320,13 @@
   pointer-events: none;
 }
 
+.guard-pop img {
+  display: block;
+  width: 1em;
+  height: 1em;
+  object-fit: contain;
+}
+
 .screen:has(.mp-players-panel:not([hidden])) {
   .game-area {
     container-type: size;
@@ -354,12 +361,14 @@
 }
 
 [data-guard]::after {
-  content: attr(data-guard);
+  content: '';
   position: absolute;
   right: -7px;
   top: -9px;
   z-index: 4;
-  background: #0b564d;
+  background: #0b564d center / 1em auto no-repeat;
+  width: 1.6em;
+  height: 1.6em;
   border: 2px solid #76ffd0;
   border-radius: 50%;
   padding: 4px;
@@ -367,3 +376,6 @@
   line-height: 1;
   pointer-events: none;
 }
+
+[data-guard="🛡️"]::after { background-image: url('./images/emojis/classic/🛡️.png?v=hud2'); }
+[data-guard="🪞"]::after { background-image: url('./images/emojis/classic/🪞.png?v=hud2'); }

@@ -12,13 +12,13 @@
       content="black-translucent"
     />
     <title data-i18n="game.title">Dobble</title>
-    <link rel="stylesheet" href="style.css?v=stats3" />
+    <link rel="stylesheet" href="style.css?v=hud2" />
     <link rel="shortcut icon" href="./images/favicon.png" type="image/x-icon" />
     <script type="importmap">
       {
         "imports": {
           "./settings.js": "./settings.js?v=themes1",
-          "./emojis/emoji-images.js": "./emojis/emoji-images.js?v=stats3",
+          "./emojis/emoji-images.js": "./emojis/emoji-images.js?v=hud2",
           "./multiplayer.js": "./multiplayer.js?v=roomwords1",
           "./helpers/deck.js": "./helpers/deck.js?v=pair1",
           "./helpers/dobble-math.js": "./helpers/dobble-math.js?v=pair1",
@@ -37,18 +37,18 @@
           "./abilities/effect-utils.js": "./abilities/effect-utils.js?v=debuffs9",
           "./abilities/dominant-color.js": "./abilities/dominant-color.js?v=debuffs9",
           "./abilities/playback.js": "./abilities/playback.js?v=debuffs9",
-          "./abilities/support.js": "./abilities/support.js?v=debuffs9",
+          "./abilities/support.js": "./abilities/support.js?v=hud2",
           "./abilities/index.js": "./abilities/index.js?v=debuffs9",
           "./tutorial.js": "./tutorial.js?v=debuffs9",
           "./helpers/logo-animations.js": "./helpers/logo-animations.js?v=debuffs9",
           "./helpers/confetti.js": "./helpers/confetti.js?v=confetti2",
           "./helpers/card-animations.js": "./helpers/card-animations.js?v=debuffs9",
-          "./helpers/i18n.js": "./helpers/i18n.js?v=roomwords2",
+          "./helpers/i18n.js": "./helpers/i18n.js?v=hud2",
           "./components/button-ability.js": "./components/button-ability.js?v=debuffs9"
         }
       }
     </script>
-    <script src="./game.js?v=roomwords2" type="module" defer></script>
+    <script src="./game.js?v=hud2" type="module" defer></script>
   </head>
   <body>
     <!-- ===== background layer ===== -->
@@ -327,23 +327,23 @@
         data-i18n-aria-label="game.stats"
       >
         <div class="hud-item flex-col items-center">
-          <span class="hud-icon" aria-hidden="true">⭐</span>
+          <img class="hud-icon" src="./images/emojis/stats/⭐.png" alt="" aria-hidden="true" width="20" height="20" draggable="false" />
           <span class="hud-value" id="$currentScore">0</span>
         </div>
         <div class="hud-item flex-col items-center">
-          <span class="hud-icon" aria-hidden="true">🃏</span>
+          <img class="hud-icon" src="./images/emojis/stats/🃏.png" alt="" aria-hidden="true" width="20" height="20" draggable="false" />
           <span class="hud-value" id="$cardsRemaining">0 / 0</span>
         </div>
         <div class="hud-item flex-col items-center">
-          <span class="hud-icon" aria-hidden="true">⏱️</span>
+          <img class="hud-icon" src="./images/emojis/stats/⏱️.png" alt="" aria-hidden="true" width="20" height="20" draggable="false" />
           <span class="hud-value" id="$elapsedTime">0:00</span>
         </div>
         <div class="hud-item flex-col items-center">
-          <span class="hud-icon" aria-hidden="true">🔥</span>
+          <img class="hud-icon" src="./images/emojis/classic/🔥.png?v=stats3" alt="" aria-hidden="true" width="20" height="20" draggable="false" />
           <span class="hud-value" id="$currentStreak">0</span>
         </div>
         <div class="hud-item flex-col items-center">
-          <span class="hud-icon" aria-hidden="true">✖️</span>
+          <img class="hud-icon hud-icon--multiplier" src="./images/cross.png" alt="" aria-hidden="true" width="20" height="20" draggable="false" />
           <span class="hud-value" id="$currentMultiplier">×1.0</span>
         </div>
       </div>
@@ -421,7 +421,7 @@
 
       <div class="hud-panel">
         <div class="hud-item flex-col items-center">
-          <span class="hud-icon" aria-hidden="true">🃏</span>
+          <img class="hud-icon" src="./images/emojis/stats/🃏.png" alt="" aria-hidden="true" width="20" height="20" draggable="false" />
           <span class="hud-value" id="$tutorialProgress"></span>
         </div>
         <div
@@ -429,7 +429,7 @@
           class="hud-item flex-col items-center"
           hidden
         >
-          <span class="hud-icon" aria-hidden="true">⭐</span>
+          <img class="hud-icon" src="./images/emojis/stats/⭐.png" alt="" aria-hidden="true" width="20" height="20" draggable="false" />
           <span class="hud-value" id="$tutorialScore">0</span>
         </div>
         <div
@@ -437,7 +437,7 @@
           class="hud-item flex-col items-center"
           hidden
         >
-          <span class="hud-icon" aria-hidden="true">🔥</span>
+          <img class="hud-icon" src="./images/emojis/classic/🔥.png?v=stats3" alt="" aria-hidden="true" width="20" height="20" draggable="false" />
           <span class="hud-value" id="$tutorialStreak">0</span>
         </div>
       </div>

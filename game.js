@@ -199,6 +199,8 @@ const Game = {
       const $option = document.createElement('option');
       $option.value = lang.key;
       $option.textContent = lang.label;
+      $option.title = lang.name;
+      $option.setAttribute('aria-label', lang.name);
       $langSelect.appendChild($option);
     });
     $langSelect.value = getLang();
