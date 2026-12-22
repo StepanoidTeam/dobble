@@ -31,10 +31,11 @@ function client(uid, multiplayer, dispatch) {
     Guard: class {}, AbilityPlayback: class {},
     auth: { currentUser: { uid } }, Multiplayer: multiplayer,
     localStorage: { setItem() {} },
-    document: { createElement: element, addEventListener() {} },
+    document: { createElement: element, addEventListener() {}, querySelector: () => null },
   };
   for (const key of [
-    '$screenLobby','$screenMpResults','$screenGame','$rematchSettings','$rematchDeck','$rematchSymbols',
+    '$screenLobby','$screenMpResults','$screenGame','$rematchSettings','$rematchDeck','$rematchSymbols','$rematchAbilities','$lobbyAbilityMode',
+    '$timerBar','$mpPlayersPanel','$mpCurrentPlayer','$supportPanel','$abilitiesPanel',
     '$lobbyLetsPlay','$lobbyRoomCode','$inputRoomCode','$lobbyStatus','$btnRematchStart',
     '$countdownOverlay','$btnMpReplay','$mpReplayWaiting','$mpResultsTitle','$mpResultsList',
   ]) ctx[key]=element();
@@ -57,7 +58,7 @@ test('host and guest see tied results, return to same lobby, choose deck and sta
   let host,guest;
   function dispatch(data){hostMp.onRoomUpdate(data);guestMp.onRoomUpdate(data);}
   hostMp.returnToLobby=async()=>{dispatch({...finished,status:'waiting',rematch:true});return true;};
-  hostMp.startGame=async(symbols,count,key)=>{dispatch({...finished,status:'playing',rematch:true,settings:{emojiSet:key,symbolsPerCard:count}});return true;};
+  hostMp.startGame=async(symbols,count,key,abilitiesEnabled)=>{dispatch({...finished,status:'playing',rematch:true,settings:{emojiSet:key,symbolsPerCard:count,abilitiesEnabled}});return true;};
   host=client('host',hostMp);guest=client('guest',guestMp);
   host.game.mpOpenSavedResults(finished);guest.game.mpOpenSavedResults(finished);
   for (const a of [host,guest]) {
@@ -77,9 +78,42 @@ test('host and guest see tied results, return to same lobby, choose deck and sta
   assert.equal(host.ctx.$btnRematchStart.disabled,false);
   host.game._mpRematchDraft.emojiSet='plantsSet';
   host.game._mpRematchDraft.symbolsPerCard=5;
+  host.game._mpRematchDraft.abilitiesEnabled=false;
   host.game.mpPopulateRematchSettings();
+  assert.equal(host.ctx.$rematchAbilities.checked,false);
   await host.game.mpStartGame(host.game._mpRematchDraft);
   assert.equal(host.game.started.settings.emojiSet,'plantsSet');
   assert.equal(guest.game.started.settings.symbolsPerCard,5);
+  assert.equal(host.game.started.settings.abilitiesEnabled,false);
+  assert.equal(guest.game.started.settings.abilitiesEnabled,false);
   assert.equal(guest.ctx.$screenGame.hidden,false);
+});
+
+test('disabled abilities hide both panels and reject selection, send, receive and listen', async () => {
+  const {ctx,game}=client('host',{isHost:true,roomCode:'МАК'});
+  game.isPlaying=true;
+  game.mpSetRoomAbilityMode({settings:{abilitiesEnabled:false}});
+  game.mpToggleHud(true);
+  assert.equal(ctx.$supportPanel.hidden,true);
+  assert.equal(ctx.$abilitiesPanel.hidden,true);
+  assert.equal(ctx.$mpPlayersPanel.hidden,false);
+  assert.equal(game.mpCanUseAbilities(),false);
+  game.getAbilityBtn=()=>{ throw Error('selection must not access ability buttons'); };
+  game.abilityToggleSelect('tornado');
+  game.abilitySelected='shield';
+  await game.abilityUseOnPlayer('host');
+  // No network or effects stubs are installed; any accidental access fails.
+  await game.mpSendAbility('guest','tornado');
+  game.mpListenAbilities();
+  for (const type of ['shield','mirror','hint','tornado','acid']) {
+    await game.mpReceiveAbility({from:'guest',type});
+  }
+  game.mpSetRoomAbilityMode({settings:{}});
+  game.mpToggleHud(true);
+  assert.equal(game.mpCanUseAbilities(),true);
+  assert.equal(ctx.$supportPanel.hidden,false);
+  assert.equal(ctx.$abilitiesPanel.hidden,false);
+  game.mpToggleHud(false);
+  assert.equal(ctx.$supportPanel.hidden,true);
+  assert.equal(ctx.$abilitiesPanel.hidden,true);
 });

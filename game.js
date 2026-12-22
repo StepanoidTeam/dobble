@@ -131,6 +131,7 @@ const Game = {
   selectedMode: 'classic',
   mpLastRenderedRound: -1,
   abilitySelected: null,
+  mpAbilitiesEnabled: false,
   _abilityListener: null,
   mpPlayers: {},
   mpSession: 0,
@@ -405,6 +406,9 @@ const Game = {
     });
     $rematchSymbols.addEventListener('change', () => {
       if (this._mpRematchDraft) this._mpRematchDraft.symbolsPerCard = Number($rematchSymbols.value);
+    });
+    $rematchAbilities.addEventListener('change', () => {
+      if (this._mpRematchDraft) this._mpRematchDraft.abilitiesEnabled = $rematchAbilities.checked;
     });
 
     // ===== Ability Events =====
@@ -1165,6 +1169,7 @@ const Game = {
         autoMatchmaking,
         lang: getLang(),
         emojiSet: this.selectedEmojiSetKey,
+        abilitiesEnabled: $toggleMpAbilities.checked,
       });
 
       this.mpEnterLobby(roomCode);
@@ -1240,6 +1245,7 @@ const Game = {
     this._mpConnectedCount = 0;
     this._mpReplayPending = false;
     $rematchSettings.hidden = true;
+    $lobbyAbilityMode.hidden = true;
     $countdownOverlay.hidden = true;
     $lobbyLetsPlay.hidden = true;
     this.showScreen($screenLobby);
@@ -1281,6 +1287,7 @@ const Game = {
       return option;
     }));
     $rematchSymbols.value = draft.symbolsPerCard;
+    $rematchAbilities.checked = draft.abilitiesEnabled !== false;
   },
 
   mpRenderLobby(roomData) {
@@ -1359,6 +1366,9 @@ const Game = {
     $lobbyStatus.textContent =
       t('mp.waitingPlayers') + ` (${connectedCount}/${maxPlayers})`;
 
+    $lobbyAbilityMode.hidden = !!roomData.rematch;
+    $lobbyAbilityMode.textContent = t(roomData.settings?.abilitiesEnabled === false ? 'mp.abilitiesOff' : 'mp.abilitiesOn');
+
     if (roomData.rematch) {
       // Keep the lobby open until the host has chosen the next match's settings.
       clearTimeout(this._mpLetsPlayTimer);
@@ -1368,7 +1378,10 @@ const Game = {
         if (!this._mpRematchDraft) {
           const emojiSet = EMOJI_SETS.some(set => set.key === roomData.settings?.emojiSet)
             ? roomData.settings.emojiSet : this.selectedEmojiSetKey;
-          this._mpRematchDraft = { emojiSet, symbolsPerCard: roomData.settings?.symbolsPerCard || 8 };
+          this._mpRematchDraft = {
+            emojiSet, symbolsPerCard: roomData.settings?.symbolsPerCard || 8,
+            abilitiesEnabled: roomData.settings?.abilitiesEnabled !== false,
+          };
           this.mpPopulateRematchSettings();
         }
         const ready = connectedCount >= 2;
@@ -1500,6 +1513,7 @@ const Game = {
         Random.shuffle(this.getCurrentSymbols(emojiSet)),
         symbolsPerCard,
         emojiSet,
+        draft?.abilitiesEnabled,
       );
       if (!started && Multiplayer.roomCode === code && !$screenLobby.hidden) {
         $lobbyStatus.textContent = t('mp.restartError');
@@ -1522,7 +1536,17 @@ const Game = {
     $timerBar.hidden = isMultiplayer;
     $mpPlayersPanel.hidden = !isMultiplayer;
     $mpCurrentPlayer.hidden = !isMultiplayer;
-    $supportPanel.hidden = !isMultiplayer;
+    $supportPanel.hidden = !isMultiplayer || !this.mpAbilitiesEnabled;
+    $abilitiesPanel.hidden = !isMultiplayer || !this.mpAbilitiesEnabled;
+  },
+
+  mpSetRoomAbilityMode(roomData) {
+    // Rooms created by older versions retain their original abilities.
+    this.mpAbilitiesEnabled = roomData.settings?.abilitiesEnabled !== false;
+  },
+
+  mpCanUseAbilities() {
+    return this.mpAbilitiesEnabled && this.isPlaying && !!Multiplayer.roomCode;
   },
 
   async mpTryRejoin() {
@@ -1590,12 +1614,12 @@ const Game = {
 
     this.showScreen($screenGame);
     $countdownOverlay.hidden = true;
+    this.mpSetRoomAbilityMode(roomData);
     this.mpToggleHud(true);
 
     $mpPlayersPanel.hidden = false;
     this.mpRenderPlayersList(roomData);
 
-    $abilitiesPanel.hidden = false;
     this.abilityResetAll();
 
     // Jump straight into the game — no countdown
@@ -1639,6 +1663,7 @@ const Game = {
 
     this.showScreen($screenGame);
     $countdownOverlay.hidden = true;
+    this.mpSetRoomAbilityMode(roomData);
     this.mpToggleHud(true);
 
     // Show player list panel
@@ -1646,7 +1671,6 @@ const Game = {
     this.mpRenderPlayersList(roomData);
 
     // Show abilities panel
-    $abilitiesPanel.hidden = false;
     this.abilityResetAll();
 
     // Keep the latest snapshot while the countdown is running.
@@ -1663,6 +1687,8 @@ const Game = {
       Multiplayer.onRoomUpdate = data => this.mpHandlePlayingUpdate(data);
       const latest = this._mpLatestRoomData || roomData;
       this.mpMatchStartedAt = latest.game?.startedAt;
+      this.mpSetRoomAbilityMode(latest);
+      this.mpToggleHud(true);
       if (latest.status === 'playing') this.mpListenAbilities();
       this.mpHandlePlayingUpdate(latest);
     });
@@ -2206,6 +2232,7 @@ const Game = {
 
   // ===== Abilities =====
   abilityToggleSelect(key) {
+    if (!this.mpCanUseAbilities()) return;
     const $btn = this.getAbilityBtn(key);
     if (!$btn || $btn.onCooldown) return;
 
@@ -2226,13 +2253,13 @@ const Game = {
     $mpPlayersList.querySelectorAll('.mp-player-row').forEach(($row) => {
       const target = $row.dataset.uid;
       const enabled = !!(
-        this.abilitySelected && !$row.hidden && target !== uid &&
+        this.mpAbilitiesEnabled && this.abilitySelected && !$row.hidden && target !== uid &&
         this.mpPlayers[target]?.connected
       );
       $row.classList.toggle('ability-targetable', enabled);
       if (enabled) hasTarget = true;
     });
-    const support = SUPPORT[this.abilitySelected];
+    const support = this.mpAbilitiesEnabled ? SUPPORT[this.abilitySelected] : null;
     $mpPlayersList.classList.toggle('support-targets', !!support);
     $mpCurrentPlayer.classList.toggle('ability-targetable', !!support?.guard);
     $abilityHint.hidden = !hasTarget && !support?.guard;
@@ -2252,7 +2279,7 @@ const Game = {
     $screenGame.querySelectorAll('button-ability').forEach(($btn) => {
       $btn.reset();
     });
-    this.abilityDealAll();
+    if (this.mpAbilitiesEnabled) this.abilityDealAll();
   },
 
   // Every player starts with three random debuffs
@@ -2276,7 +2303,7 @@ const Game = {
   },
 
   async abilityUseOnPlayer(targetUid) {
-    if (!this.abilitySelected || !targetUid) return;
+    if (!this.mpCanUseAbilities() || !this.abilitySelected || !targetUid) return;
     const currentUid = auth?.currentUser?.uid;
     if (
       !currentUid ||
@@ -2310,7 +2337,7 @@ const Game = {
   // extra: { reflected } for a returned attack, { attack } for a blocked one
   async mpSendAbility(targetUid, type, extra = {}) {
     const from = auth.currentUser?.uid;
-    if (!from || !Multiplayer.roomCode || from === targetUid) return;
+    if (!this.mpCanUseAbilities() || !from || from === targetUid) return;
     // Separate IDs prevent simultaneous attacks and hints from erasing each other.
     const inbox = ref(rtdb, `rooms/${Multiplayer.roomCode}/abilities/${targetUid}`);
     const eventRef = push(inbox);
@@ -2324,7 +2351,8 @@ const Game = {
 
   mpListenAbilities() {
     const uid = auth.currentUser?.uid;
-    if (!uid || !Multiplayer.roomCode) return;
+    if (!this.mpCanUseAbilities() || !uid) return;
+    this._abilityListener?.();
     const inbox = ref(rtdb, `rooms/${Multiplayer.roomCode}/abilities/${uid}`);
     let seen = new Set();
     this._abilityListener = rtdbOnValue(inbox, (snapshot) => {
@@ -2342,7 +2370,7 @@ const Game = {
   },
 
   async mpReceiveAbility(data) {
-    if (!this.isPlaying || (data.matchStartedAt && data.matchStartedAt !== this.mpMatchStartedAt)) return;
+    if (!this.mpCanUseAbilities() || (data.matchStartedAt && data.matchStartedAt !== this.mpMatchStartedAt)) return;
     const player = this.mpPlayers[data.from];
     if (!player || data.from === auth.currentUser?.uid) return;
     const sender = {
@@ -2419,13 +2447,14 @@ const Game = {
   mpStopGameEffects() {
     this.mpSession++;
     this.mpTransition = null;
+    this.mpAbilitiesEnabled = false;
     this.mpClearPenalty();
     this.effects.reset();
     this.guard.set(null);
     this.clearFriendHint();
     clearTimeout(this.supportTimer);
     $supportNotice.hidden = true;
-    this.abilityCancelSelection();
+    this.abilityResetAll();
     this.mpPlayers = {};
     if (this._abilityListener) {
       this._abilityListener();

@@ -151,11 +151,12 @@ test('create, join and rejoin use the exact normalized code, including a collisi
     Multiplayer.setupDisconnectHandlers = () => {};
     Multiplayer.listenToRoom = () => {};
     Multiplayer.startHeartbeat = () => {};
-    const code = await Multiplayer.createRoom({ lang:'uk', maxPlayers:3 });
+    const code = await Multiplayer.createRoom({ lang:'uk', maxPlayers:3, abilitiesEnabled:false });
     assert.equal(code, 'ГРУША');
     assert.equal(rooms['БАНАН'].hostUid, 'other');
     assert.equal(rooms['БУК'].hostUid, 'racer');
     assert.equal(rooms[code].hostUid, 'host');
+    assert.equal(rooms[code].settings.abilitiesEnabled,false);
     dbMock.auth.currentUser.uid = 'guest';
     assert.equal(await Multiplayer.joinRoom(' груша '), code);
     assert.equal(Multiplayer.roomCode, code);
@@ -177,6 +178,7 @@ test('create, join and rejoin use the exact normalized code, including a collisi
       assert.equal(await Multiplayer.startGame(firstSymbols, 3, 'classicSet'), false, 'original room waits until full');
       room().maxPlayers = 2;
       assert.equal(await Multiplayer.startGame(firstSymbols, 3, 'classicSet'), true);
+      assert.equal(room().settings.abilitiesEnabled,false);
       assert.equal(await Multiplayer.returnToLobby(), false, 'cannot reset a running match');
 
       // Complete first match using the existing claimRound entry point.
@@ -214,13 +216,15 @@ test('create, join and rejoin use the exact normalized code, including a collisi
       assert.equal(room().wrongTaps, null);
       assert.equal(room().abilities, null);
       assert.equal(room().settings.symbolsPerCard, 3);
+      assert.equal(room().settings.abilitiesEnabled,false);
 
       await selectUser('guest');
       assert.equal(await Multiplayer.startGame(nextSymbols, 5, 'plantsSet'), false);
       await selectUser('host');
       room().maxPlayers = 4;
-      assert.equal(await Multiplayer.startGame(nextSymbols, 5, 'plantsSet'), true, 'rematch can start with two connected players');
+      assert.equal(await Multiplayer.startGame(nextSymbols, 5, 'plantsSet', true), true, 'rematch can start with two connected players');
       assert.equal(room().settings.emojiSet, 'plantsSet');
+      assert.equal(room().settings.abilitiesEnabled,true);
       assert.equal(room().settings.symbolsPerCard, 5);
       assert.equal(room().game.currentRound, 0);
       for (const card of [room().game.centralCard, ...Object.values(room().game.playerCards)]) {

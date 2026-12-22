@@ -60,6 +60,7 @@ export const Multiplayer = {
       lastActive: Date.now(),
       settings: {
         emojiSet: settings.emojiSet || 'base',
+        abilitiesEnabled: settings.abilitiesEnabled !== false,
       },
       players: {
         [uid]: {
@@ -276,7 +277,7 @@ export const Multiplayer = {
   },
 
   // ===== Start Game (Host Only) =====
-  async startGame(symbols, symbolsPerCard, emojiSet) {
+  async startGame(symbols, symbolsPerCard, emojiSet, abilitiesEnabled) {
     const uid = auth.currentUser?.uid;
     if (!uid || !this.isHost || !this.roomRef) return false;
 
@@ -312,7 +313,11 @@ export const Multiplayer = {
           currentRound: 0, startedAt,
           ...(room.rematch ? { roundKeyPrefix: `m${startedAt}_` } : {}),
         },
-        settings: { ...room.settings, emojiSet, symbolsPerCard },
+        settings: {
+          ...room.settings, emojiSet, symbolsPerCard,
+          abilitiesEnabled: typeof abilitiesEnabled === 'boolean'
+            ? abilitiesEnabled : room.settings?.abilitiesEnabled !== false,
+        },
         rounds: null,
         abilities: null,
         wrongTaps: null,

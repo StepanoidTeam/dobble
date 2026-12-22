@@ -12,14 +12,14 @@
       content="black-translucent"
     />
     <title data-i18n="game.title">Dobble</title>
-    <link rel="stylesheet" href="style.css?v=rematch1" />
+    <link rel="stylesheet" href="style.css?v=abilitymode1" />
     <link rel="shortcut icon" href="./images/favicon.png" type="image/x-icon" />
     <script type="importmap">
       {
         "imports": {
           "./settings.js": "./settings.js?v=themes1",
           "./emojis/emoji-images.js": "./emojis/emoji-images.js?v=hud3",
-          "./multiplayer.js": "./multiplayer.js?v=rematch1",
+          "./multiplayer.js": "./multiplayer.js?v=abilitymode1",
           "./helpers/room-codes.js": "./helpers/room-codes.js?v=roomwords2",
           "./helpers/deck.js": "./helpers/deck.js?v=pair1",
           "./helpers/dobble-math.js": "./helpers/dobble-math.js?v=pair1",
@@ -44,12 +44,12 @@
           "./helpers/logo-animations.js": "./helpers/logo-animations.js?v=debuffs9",
           "./helpers/confetti.js": "./helpers/confetti.js?v=confetti2",
           "./helpers/card-animations.js": "./helpers/card-animations.js?v=debuffs9",
-          "./helpers/i18n.js": "./helpers/i18n.js?v=rematch1",
+          "./helpers/i18n.js": "./helpers/i18n.js?v=abilitymode1",
           "./components/button-ability.js": "./components/button-ability.js?v=debuffs9"
         }
       }
     </script>
-    <script src="./game.js?v=rematch1" type="module" defer></script>
+    <script src="./game.js?v=abilitymode1" type="module" defer></script>
   </head>
   <body>
     <!-- ===== background layer ===== -->
@@ -207,6 +207,13 @@
             </label>
           </div>
 
+          <label class="setting-row">
+            <span data-i18n="mp.abilities">Способности</span>
+            <span class="toggle">
+              <input type="checkbox" id="$toggleMpAbilities" checked />
+              <span class="toggle-slider"></span>
+            </span>
+          </label>
           <button
             id="$btnCreateRoom"
             class="btn-primary"
@@ -291,6 +298,7 @@
         <span data-i18n="mp.waitingPlayers">Ожидание игроков...</span>
       </div>
 
+      <div class="lobby-status" id="$lobbyAbilityMode"></div>
       <div id="$rematchSettings" class="rematch-settings flex-col gap-1" hidden>
         <label class="setting-row">
           <span data-i18n="settings.emojiSet">Колода</span>
@@ -299,6 +307,13 @@
         <label class="setting-row">
           <span data-i18n="settings.symbolsPerCard">Символов на карте</span>
           <select id="$rematchSymbols"></select>
+        </label>
+        <label class="setting-row">
+          <span data-i18n="mp.abilities">Способности</span>
+          <span class="toggle">
+            <input type="checkbox" id="$rematchAbilities" checked />
+            <span class="toggle-slider"></span>
+          </span>
         </label>
         <button id="$btnRematchStart" class="btn-primary" data-i18n="mp.startGame">Начать игру</button>
       </div>

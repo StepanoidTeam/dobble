@@ -1,7 +1,9 @@
 /* ===== Multiplayer Screen ===== */
 #\$screenMultiplayer {
-  padding: 20px;
-  gap: 16px;
+  padding: 14px;
+  gap: 12px;
+  justify-content: safe center;
+  overflow-y: auto;
 }
 
 .lobby-title {
