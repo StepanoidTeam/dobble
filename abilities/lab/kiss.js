@@ -1,9 +1,11 @@
-// ===== Kiss: lipstick prints cover the card =====
+// ===== Kiss: lipstick prints cover the card, every swipe wipes one off =====
 
+import { t } from '../../helpers/i18n.js';
 import { Random } from '../../helpers/seeded-random.js';
 import {
   animateInOut,
   createImage,
+  createLabel,
   createLayer,
   placeAt,
   randomBetween,
@@ -15,6 +17,8 @@ export const KEY = 'kiss';
 
 const KISS_COUNT = 5;
 const KISS_INTERVAL_MS = 330;
+const SWIPE_DISTANCE = 0.15; // share of the card width
+const WIPE_MS = 320;
 
 // Evenly around the center, so big prints cover the whole card
 function createLayout() {
@@ -34,11 +38,62 @@ function createLayout() {
   );
 }
 
-export function animate($circle, state) {
-  state.layout ??= createLayout();
-  const $layer = createLayer($circle, 'fx-kiss');
+// Calls onSwipe once per gesture. Short taps still reach the symbols.
+function listenSwipes($card, onSwipe) {
+  const listeners = new AbortController();
+  const { signal } = listeners;
+  let start = null;
+  let isSwiped = false;
 
-  state.layout.forEach(({ size, hue, ...position }, i) => {
+  $card.addEventListener(
+    'pointerdown',
+    (event) => {
+      start = { x: event.clientX, y: event.clientY };
+      isSwiped = false;
+    },
+    { signal },
+  );
+  window.addEventListener(
+    'pointermove',
+    (event) => {
+      if (!start || isSwiped) return;
+      const dx = event.clientX - start.x;
+      const dy = event.clientY - start.y;
+      if (Math.hypot(dx, dy) < $card.offsetWidth * SWIPE_DISTANCE) return;
+      isSwiped = true;
+      onSwipe(dx, dy);
+    },
+    { signal },
+  );
+  for (const type of ['pointerup', 'pointercancel']) {
+    window.addEventListener(type, () => (start = null), { signal });
+  }
+  // A swipe that ends on the same symbol is not a tap
+  $card.addEventListener(
+    'click',
+    (event) => {
+      if (isSwiped) event.stopPropagation();
+      isSwiped = false;
+    },
+    { signal, capture: true },
+  );
+  $card.style.touchAction = 'none';
+
+  return () => {
+    listeners.abort();
+    $card.style.touchAction = '';
+  };
+}
+
+export function animate($circle, state, onBreak) {
+  const $card = $circle.parentElement;
+  state.layout ??= createLayout();
+  state.wiped ??= 0;
+  const $layer = createLayer($circle, 'fx-kiss');
+  const $tip = createLayer($card, 'fx-tip');
+  if (!state.wiped) createLabel($tip, t('ability.wipeKiss'));
+
+  const $$kisses = state.layout.map(({ size, hue, ...position }, i) => {
     const $kiss = createImage(ICON);
     placeAt($kiss, position);
     $kiss.style.width = `${size}%`;
@@ -56,6 +111,45 @@ export function animate($circle, state) {
         easing: 'cubic-bezier(0.3, 0, 0.2, 1.4)',
       },
     );
+    return $kiss;
   });
-  return () => $layer.remove();
+  // After a card change: the wiped ones do not come back
+  $$kisses.splice(0, state.wiped).forEach(($kiss) => $kiss.remove());
+
+  const stopListening = listenSwipes($card, (dx, dy) => {
+    // Only the prints that have already landed
+    const landed =
+      Math.floor((performance.now() - state.startedAt) / KISS_INTERVAL_MS) + 1;
+    if (!state.active() || state.wiped >= Math.min(landed, KISS_COUNT)) return;
+    state.wiped++;
+    $tip.remove();
+
+    const $kiss = $$kisses.shift();
+    const length = Math.hypot(dx, dy);
+    // Outer transform: the print itself is rotated
+    $kiss
+      .animate(
+        [
+          { opacity: 0.93, marginLeft: '0', marginTop: '0' },
+          {
+            opacity: 0,
+            marginLeft: `${(dx / length) * 45}%`,
+            marginTop: `${(dy / length) * 45}%`,
+            filter: 'blur(8px)',
+          },
+        ],
+        { duration: WIPE_MS, easing: 'ease-out', fill: 'forwards' },
+      )
+      .finished.then(() => {
+        $kiss.remove();
+        if (state.wiped === KISS_COUNT && state.active()) onBreak();
+      });
+  });
+  state.startedAt ??= performance.now() - state.elapsed;
+
+  return () => {
+    stopListening();
+    $layer.remove();
+    $tip.remove();
+  };
 }

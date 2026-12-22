@@ -20,22 +20,61 @@ const DRIFT_MS = 600;
 const JOIN_MS = 450;
 const DRIFT_DISTANCE = 9; // % of the card
 const MAX_TURN_DEG = 9;
+const CUT_ATTEMPTS = 4000;
+const MAX_CUT_SHIFT = 26;
 
 // ===== Geometry, in % of the card =====
 
-function createCuts() {
-  const base = Math.random() * Math.PI;
-  return [0, 1, 2].map((i) => {
-    const angle = base + (i * Math.PI) / 3 + randomBetween(-0.2, 0.2);
-    // Shifted from the center, so three lines leave a piece in the middle
-    const shift = randomBetween(7, 12);
-    return {
-      x: 50 - Math.sin(angle) * shift,
-      y: 50 + Math.cos(angle) * shift,
-      dx: Math.cos(angle),
-      dy: Math.sin(angle),
-    };
-  });
+// Radius of a symbol with scale 1: --emoji-size is 16.25% of the container
+// and the circle takes 85% of it
+const SYMBOL_RADIUS = 16.25 / 0.85 / 2;
+
+function getSymbolDiscs($circle) {
+  return getEmojis($circle).map(($el) => ({
+    x: parseFloat($el.style.left),
+    y: parseFloat($el.style.top),
+    radius: SYMBOL_RADIUS * (parseFloat($el.style.scale) || 1),
+  }));
+}
+
+function createCut(angle, shift) {
+  return {
+    x: 50 - Math.sin(angle) * shift,
+    y: 50 + Math.cos(angle) * shift,
+    dx: Math.cos(angle),
+    dy: Math.sin(angle),
+  };
+}
+
+// Negative when the cut touches a symbol
+function getClearance(cut, discs) {
+  return Math.min(
+    ...discs.map(({ x, y, radius }) => Math.abs(getSide(cut, [x, y])) - radius),
+  );
+}
+
+// Tries many random sets of three cuts. The best one goes between the symbols
+// and leaves something on every piece.
+function createCuts(discs) {
+  let best = null;
+  for (let i = 0; i < CUT_ATTEMPTS; i++) {
+    const base = Math.random() * Math.PI;
+    const cuts = [0, 1, 2].map((j) =>
+      createCut(
+        base + (j * Math.PI) / 3 + randomBetween(-0.35, 0.35),
+        randomBetween(-MAX_CUT_SHIFT, MAX_CUT_SHIFT),
+      ),
+    );
+    const clearance = cuts
+      .map((cut) => Math.min(1, getClearance(cut, discs)))
+      .reduce((sum, value) => sum + value, 0);
+    const sides = new Set(
+      discs.map(({ x, y }) => cuts.map((cut) => getSide(cut, [x, y]) > 0).join()),
+    );
+    const score = clearance * 2 + sides.size;
+    if (!best || score > best.score) best = { cuts, score };
+  }
+  return best.cuts;
 }
 
 function getSide(cut, [x, y]) {
@@ -121,29 +160,54 @@ function showBetween($el, start, end) {
   );
 }
 
+function isOnPiece($el, { polygon }, cuts) {
+  const symbol = [parseFloat($el.style.left), parseFloat($el.style.top)];
+  const center = [0, 1].map(
+    (axis) => polygon.reduce((sum, p) => sum + p[axis], 0) / polygon.length,
+  );
+  return cuts.every((cut) => getSide(cut, symbol) > 0 === getSide(cut, center) > 0);
+}
+
+function driftApart($part, { dx, dy, turn }, cutEnd) {
+  showBetween($part, cutEnd, DURATION_MS);
+  animateInOut(
+    $part,
+    { transform: 'none' },
+    { transform: `translate(${dx}%, ${dy}%) rotate(${turn}deg)` },
+    { duration: DURATION_MS, start: cutEnd, enter: DRIFT_MS, exit: JOIN_MS },
+  );
+}
+
 export function animate($circle, state) {
-  state.cuts ??= createCuts();
+  state.cuts ??= createCuts(getSymbolDiscs($circle));
   state.pieces ??= createPieces(state.cuts);
   const cutEnd = state.cuts.length * CUT_MS;
 
   // Outside the circle, otherwise its edge would hide the drifting pieces
   const $layer = createLayer($circle.parentElement, 'fx-scissors');
 
-  for (const { polygon, dx, dy, turn } of state.pieces) {
+  // Paper goes first and is clipped. Symbols lie above all the paper and are
+  // never clipped: each one stays whole on the piece that holds its center.
+  const $paper = $circle.cloneNode(true);
+  const $$symbols = getEmojis($paper);
+  $$symbols.forEach(($el) => $el.remove());
+  const papers = [];
+  const holders = [];
+  for (const piece of state.pieces) {
     const $piece = document.createElement('div');
     $piece.className = 'fx-piece';
-    const $copy = $circle.cloneNode(true);
-    $copy.style.clipPath = `polygon(${polygon.map(([x, y]) => `${x}% ${y}%`).join(',')})`;
+    const $copy = $paper.cloneNode(true);
     $piece.append($copy);
-    $layer.append($piece);
-    showBetween($piece, cutEnd, DURATION_MS);
-    animateInOut(
-      $piece,
-      { transform: 'none' },
-      { transform: `translate(${dx}%, ${dy}%) rotate(${turn}deg)` },
-      { duration: DURATION_MS, start: cutEnd, enter: DRIFT_MS, exit: JOIN_MS },
-    );
+    $copy.style.clipPath = `polygon(${piece.polygon.map(([x, y]) => `${x}% ${y}%`).join(',')})`;
+    papers.push($piece);
+
+    const $holder = document.createElement('div');
+    $holder.className = 'fx-piece-symbols';
+    $holder.append(...$$symbols.filter(($el) => isOnPiece($el, piece, state.cuts)));
+    holders.push($holder);
+    for (const $part of [$piece, $holder]) driftApart($part, piece, cutEnd);
   }
+  $layer.append(...papers, ...holders);
 
   const $cuts = document.createElementNS(SVG_NS, 'svg');
   $cuts.setAttribute('class', 'fx-cuts');

@@ -137,5 +137,6 @@
   "ability.lock": "Lock",
   "ability.cutWeb": "Cut the web",
   "ability.pickKey": "Pick a key",
-  "ability.key": "Key"
+  "ability.key": "Key",
+  "ability.wipeKiss": "Swipe the kisses off"
 }

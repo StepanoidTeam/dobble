@@ -6,7 +6,12 @@ import {
   hslToRgb,
   rgbToHsl,
 } from './dominant-color.js';
-import { animateInOut, createImage, getEmojis } from './effect-utils.js';
+import {
+  animateInOut,
+  createImage,
+  getEmojis,
+  getSymbolElement,
+} from './effect-utils.js';
 
 export const DURATION_MS = 4500;
 export const ICON = '❓';
@@ -71,16 +76,6 @@ async function colorMark($mark, $symbol) {
     console.warn('❓ Question mark keeps its own colour', err);
     paintMark($mark, null);
   }
-}
-
-// Native emoji are bare text nodes, which cannot be animated
-function getSymbolElement($item) {
-  if ($item.firstElementChild) return $item.firstElementChild;
-  const $text = document.createElement('span');
-  $text.className = 'fx-native-symbol';
-  $text.append(...$item.childNodes);
-  $item.append($text);
-  return $text;
 }
 
 export function animate($circle) {

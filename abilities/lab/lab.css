@@ -46,12 +46,11 @@
 }
 
 /* ===== Rain ===== */
-.fx-smear {
+.fx-stain {
   position: absolute;
   font-size: var(--emoji-size);
   line-height: 1;
   translate: -50% -50%;
-  transform-origin: top;
 
   img {
     display: block;
@@ -61,27 +60,23 @@
   }
 }
 
-.fx-water {
-  overflow: hidden;
-  background: linear-gradient(#69b9ff20, #3f8fe838);
-  box-shadow: inset 0 0 30px 8px #5fb2ff80;
+.fx-puddles i {
+  position: absolute;
+  aspect-ratio: 1.12;
+  translate: -50% -50%;
+  background: radial-gradient(circle at 60% 65%, #a9dbff20, #58aefa40 75%, #2f8fee66);
+  box-shadow:
+    inset 0 0 0 1.5px #3b97f099,
+    inset 6px 7px 6px -3px #ffffffe0,
+    inset -4px -5px 8px #1f7be070,
+    0 2px 3px #1c5da840;
 }
 
-.fx-drop {
+.fx-drops img {
   position: absolute;
-  width: 3px;
-  height: 11%;
-  border-radius: 3px;
-  background: linear-gradient(transparent, #2f8df0cc);
-}
-
-.fx-splash {
-  position: absolute;
-  width: 14%;
-  height: 7%;
-  margin: -3.5% 0 0 -7%;
-  border: 2px solid #3f9bf5;
-  border-radius: 50%;
+  translate: -50% -80%;
+  transform-origin: 50% 85%;
+  filter: drop-shadow(0 4px 4px #0f4a8a66);
 }
 
 /* ===== Scissors ===== */
@@ -94,6 +89,14 @@
     --size: 100%;
     inset: 0;
     box-shadow: none;
+  }
+}
+
+.fx-piece-symbols {
+  position: absolute;
+  inset: 0;
+
+  .emoji-item {
     pointer-events: auto;
   }
 }
@@ -120,7 +123,7 @@
   background:
     radial-gradient(circle at 38% 32%, #ffe0a0b0, transparent 45%),
     radial-gradient(circle, #eeb866 55%, #d8923f 82%, #a96224 100%);
-  box-shadow: inset 0 0 22px 8px #96531c99;
+  box-shadow: inset 0 0 16px 5px #96531c99;
 
   i {
     position: absolute;
@@ -131,9 +134,40 @@
   }
 }
 
+.fx-dome {
+  background:
+    radial-gradient(ellipse 46% 34% at 34% 24%, #fffbe8b5, transparent 72%),
+    radial-gradient(circle at 42% 38%, transparent 48%, #7a3a0c5e 88%, #5b2806a8);
+  box-shadow:
+    inset 9px 11px 16px -5px #fff0c4c0,
+    inset -11px -15px 24px -3px #6b310b99;
+}
+
+.fx-steam svg {
+  position: absolute;
+  width: 13%;
+  margin-left: -6.5%;
+  overflow: visible;
+  fill: none;
+  stroke: white;
+  stroke-width: 5.5;
+  stroke-linecap: round;
+  filter: blur(2.5px);
+}
+
 /* ===== Spider ===== */
+.fx-shade {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+
+
 .fx-spider {
-  background: #54476bb0;
+  .fx-shade {
+    background: #54476bb0;
+  }
+
   pointer-events: auto;
   touch-action: none;
   cursor: crosshair;
@@ -213,7 +247,10 @@
 
 /* ===== Lock ===== */
 .fx-lock {
-  background: #2a174099;
+  .fx-shade {
+    background: #2a174099;
+  }
+
   pointer-events: auto;
 
   svg {

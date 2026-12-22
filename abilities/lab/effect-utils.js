@@ -10,6 +10,17 @@ export function getEmojis($circle) {
   return [...$circle.querySelectorAll('.emoji-item')];
 }
 
+// Filters go to the picture, not to the whole item: otherwise they would hide
+// the green or red glow of a tap. Native emoji are bare text and get a wrapper.
+export function getSymbolElement($item) {
+  if ($item.firstElementChild) return $item.firstElementChild;
+  const $text = document.createElement('span');
+  $text.className = 'fx-native-symbol';
+  $text.append(...$item.childNodes);
+  $item.append($text);
+  return $text;
+}
+
 export function createImage(emoji, className = '') {
   const $img = document.createElement('img');
   $img.src = getEmojiImageUrl(emoji, 'classicSet');
@@ -70,16 +81,29 @@ export function syncAnimations($layer, elapsed) {
   }
 }
 
-// Let a broken obstacle fall apart after the ability has already ended
-export function dropAndRemove($layer, duration = 500) {
+// Dark backing of an obstacle
+export function createShade($layer) {
+  const $shade = document.createElement('div');
+  $shade.className = 'fx-shade';
+  $layer.append($shade);
+}
+
+// A broken obstacle falls down after the ability has ended, its shade dissolves
+export function dropAndRemove($layer, duration = 550) {
   $layer.style.pointerEvents = 'none';
-  $layer
-    .animate(
-      [
-        { transform: 'none', opacity: 1 },
-        { transform: 'translateY(45%) scale(0.96)', opacity: 0 },
-      ],
+  const animations = [...$layer.children].map(($el) =>
+    $el.animate(
+      $el.classList.contains('fx-shade')
+        ? [{ opacity: 1 }, { opacity: 0 }]
+        : [
+            { transform: 'none', opacity: 1 },
+            { opacity: 1, offset: 0.4 },
+            { transform: 'translateY(240px)', opacity: 0 },
+          ],
       { duration, easing: 'ease-in', fill: 'forwards' },
-    )
-    .finished.then(() => $layer.remove());
+    ),
+  );
+  Promise.allSettled(animations.map((animation) => animation.finished)).then(
+    () => $layer.remove(),
+  );
 }

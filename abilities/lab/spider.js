@@ -5,6 +5,7 @@ import {
   createImage,
   createLabel,
   createLayer,
+  createShade,
   dropAndRemove,
   randomBetween,
   syncAnimations,
@@ -91,6 +92,7 @@ function cutThread($thread) {
 export function animate($circle, state, onBreak) {
   state.threads ??= createThreads();
   const $layer = createLayer($circle.parentElement, 'fx-spider');
+  createShade($layer);
 
   const $svg = document.createElementNS(SVG_NS, 'svg');
   $svg.setAttribute('viewBox', '0 0 100 100');

@@ -5,6 +5,7 @@ import {
   createImage,
   createLayer,
   getEmojis,
+  getSymbolElement,
   randomBetween,
 } from './effect-utils.js';
 
@@ -50,7 +51,7 @@ export function animate($circle) {
     // Lower symbols catch fire first
     const height = (100 - parseFloat($el.style.top)) / 100;
     animateInOut(
-      $el,
+      getSymbolElement($el),
       { filter: PLAIN },
       { filter: BURNT },
       {

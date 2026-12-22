@@ -5,6 +5,7 @@ import {
   createImage,
   createLabel,
   createLayer,
+  createShade,
   dropAndRemove,
   syncAnimations,
 } from './effect-utils.js';
@@ -62,6 +63,7 @@ export function animate($circle, state, onBreak) {
   let isBusy = false;
 
   const $layer = createLayer($circle.parentElement, 'fx-lock');
+  createShade($layer);
   $layer.removeAttribute('aria-hidden');
   const $svg = document.createElementNS(SVG_NS, 'svg');
   $svg.setAttribute('viewBox', '0 0 100 100');
