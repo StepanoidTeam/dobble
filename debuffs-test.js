@@ -1,5 +1,7 @@
 import './components/card.js';
 import { AbilityPlayback, IMMUNITY_MS, renderAbilityNotice } from './abilities/playback.js';
+import { LAB_ABILITIES, NEW_ABILITIES } from './abilities/lab/index.js';
+import { createImage } from './abilities/lab/effect-utils.js';
 import { Guard, SUPPORT, showHint } from './abilities/support.js';
 import { initI18n, t } from './helpers/i18n.js';
 import { buildDeck, findCommonSymbol } from './helpers/deck.js';
@@ -20,8 +22,8 @@ let frame;
 const reflected = new AbilityPlayback(() => $deck.$circle, (current, immune) => {
   $deck.classList.toggle('reflected', !!current);
   $reset.hidden = !(current || immune || effects.current || effects.immune);
-});
-const effects = new AbilityPlayback(() => $hand.$circle, showEffect);
+}, LAB_ABILITIES);
+const effects = new AbilityPlayback(() => $hand.$circle, showEffect, LAB_ABILITIES);
 
 function showQueue() {
   const count = effects.queue.length;
@@ -37,7 +39,7 @@ function showEffect(current, immune) {
   $time.textContent = '';
   renderAbilityNotice($notice, current, immune);
   showQueue();
-  for (const $btn of $effects.children) {
+  for (const $btn of $labEffects.querySelectorAll('[data-effect]')) {
     $btn.disabled = !!immune;
     $btn.classList.toggle('active', $btn.dataset.effect === current?.ability.KEY);
   }
@@ -82,8 +84,20 @@ function deal() {
   $hand.playAnimation('card-enter');
 }
 
+function renderNewEffects() {
+  for (const [key, { ICON }] of Object.entries(NEW_ABILITIES)) {
+    const $btn = document.createElement('button');
+    $btn.dataset.effect = key;
+    const $name = document.createElement('span');
+    $name.textContent = t(`ability.${key}`);
+    $btn.append(createImage(ICON), $name);
+    $newEffects.append($btn);
+  }
+}
+
 await initI18n();
-$effects.addEventListener('click', (event) => {
+renderNewEffects();
+$labEffects.addEventListener('click', (event) => {
   const $btn = event.target.closest('[data-effect]');
   if (!$btn) return;
   const defense = guard.intercept();

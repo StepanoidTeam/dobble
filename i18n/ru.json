@@ -125,5 +125,17 @@
   "tutorial.timer": "Чем быстрее ответ, тем больше очков",
   "tutorial.timeout": "Время вышло! В игре это конец матча",
   "tutorial.final": "А теперь как в настоящей игре!",
-  "tutorial.done": "Отлично! Теперь ты знаешь правила"
+  "tutorial.done": "Отлично! Теперь ты знаешь правила",
+  "ability.kiss": "Поцелуи",
+  "ability.question": "Вопросы",
+  "ability.rain": "Дождь",
+  "ability.scissors": "Ножницы",
+  "ability.cookie": "Печенье",
+  "ability.spider": "Паук",
+  "ability.fire": "Огонь",
+  "ability.knight": "Конь",
+  "ability.lock": "Замок",
+  "ability.cutWeb": "Разрежь паутину",
+  "ability.pickKey": "Подбери ключ",
+  "ability.key": "Ключ"
 }

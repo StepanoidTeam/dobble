@@ -5,19 +5,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title data-i18n="test.title">Тест дебаффов</title>
     <link rel="icon" href="./images/favicon.png" />
-    <link rel="stylesheet" href="./style.css?v=tutorial2" />
-    <link rel="stylesheet" href="./debuffs-test.css?v=tutorial2" />
+    <link rel="stylesheet" href="./style.css?v=debuffs2" />
+    <link rel="stylesheet" href="./debuffs-test.css?v=debuffs2" />
+    <link rel="stylesheet" href="./abilities/lab/lab.css?v=debuffs2" />
     <script type="importmap">
       {
         "imports": {
-          "./abilities/playback.js": "./abilities/playback.js?v=tutorial2",
-          "./abilities/index.js": "./abilities/index.js?v=tutorial2",
-          "./abilities/freeze.js": "./abilities/freeze.js?v=tutorial2",
-          "./helpers/i18n.js": "./helpers/i18n.js?v=tutorial2"
+          "./abilities/playback.js": "./abilities/playback.js?v=debuffs2",
+          "./abilities/index.js": "./abilities/index.js?v=debuffs2",
+          "./abilities/freeze.js": "./abilities/freeze.js?v=debuffs2",
+          "./helpers/i18n.js": "./helpers/i18n.js?v=debuffs2"
         }
       }
     </script>
-    <script type="module" src="./debuffs-test.js?v=tutorial2"></script>
+    <script type="module" src="./debuffs-test.js?v=debuffs2"></script>
   </head>
   <body>
     <div class="bg-layer" aria-hidden="true">
@@ -51,7 +52,9 @@
           <button data-support="shield">🛡️ <span data-i18n="ability.shield">Щит</span></button>
           <button data-support="hint">💡 <span data-i18n="ability.hint">Подсказка</span></button>
         </div>
-        <div class="lab-buttons" id="$effects">
+        <div id="$labEffects">
+        <div class="lab-new-effects" id="$newEffects"></div>
+        <div class="lab-buttons">
           <button data-effect="tornado">
             <svg viewBox="0 0 40 40" aria-hidden="true">
               <path d="M4 9C7 3 37 3 36 10S5 17 5 10M9 18c6 3 18 2 22-1m-18 8q9 2 15-1m-12 7q3 1 7 0m-9 5h3"/>
@@ -72,6 +75,7 @@
             </svg>
             <span data-i18n="ability.freeze">Мороз</span>
           </button>
+        </div>
         </div>
       </div>
     </main>

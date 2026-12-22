@@ -125,5 +125,17 @@
   "tutorial.timer": "The faster you answer, the more you score",
   "tutorial.timeout": "Time’s up! In a real game, that ends the match",
   "tutorial.final": "Now just like the real game!",
-  "tutorial.done": "Great! Now you know the rules"
+  "tutorial.done": "Great! Now you know the rules",
+  "ability.kiss": "Kisses",
+  "ability.question": "Questions",
+  "ability.rain": "Rain",
+  "ability.scissors": "Scissors",
+  "ability.cookie": "Cookie",
+  "ability.spider": "Spider",
+  "ability.fire": "Fire",
+  "ability.knight": "Knight",
+  "ability.lock": "Lock",
+  "ability.cutWeb": "Cut the web",
+  "ability.pickKey": "Pick a key",
+  "ability.key": "Key"
 }

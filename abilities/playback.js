@@ -10,7 +10,8 @@ export class AbilityPlayback {
   immune = false;
   animations = [];
 
-  constructor(getCircle, onChange) {
+  constructor(getCircle, onChange, abilities = ABILITIES) {
+    this.abilities = abilities;
     this.getCircle = getCircle;
     this.onChange = onChange;
   }
@@ -20,8 +21,8 @@ export class AbilityPlayback {
   }
 
   enqueue(type, sender) {
-    if (this.immune || !Object.hasOwn(ABILITIES, type)) return;
-    this.queue.push({ ability: ABILITIES[type], sender });
+    if (this.immune || !Object.hasOwn(this.abilities, type)) return;
+    this.queue.push({ ability: this.abilities[type], sender });
     if (!this.current) this.advance();
   }
 

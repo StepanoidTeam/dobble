@@ -125,5 +125,17 @@
   "tutorial.timer": "Що швидша відповідь, то більше очок",
   "tutorial.timeout": "Час вийшов! У грі це кінець матчу",
   "tutorial.final": "А тепер як у справжній грі!",
-  "tutorial.done": "Чудово! Тепер ти знаєш правила"
+  "tutorial.done": "Чудово! Тепер ти знаєш правила",
+  "ability.kiss": "Поцілунки",
+  "ability.question": "Питання",
+  "ability.rain": "Дощ",
+  "ability.scissors": "Ножиці",
+  "ability.cookie": "Печиво",
+  "ability.spider": "Павук",
+  "ability.fire": "Вогонь",
+  "ability.knight": "Кінь",
+  "ability.lock": "Замок",
+  "ability.cutWeb": "Розріж павутину",
+  "ability.pickKey": "Добери ключ",
+  "ability.key": "Ключ"
 }

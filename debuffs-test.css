@@ -176,3 +176,55 @@
   font-size: 17px;
   pointer-events: none;
 }
+
+/* ===== New effects ===== */
+.lab-new-effects {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 8px;
+
+  button {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    padding: 5px 1px;
+    border: 1px solid #f5c51899;
+    border-radius: 12px;
+    background: linear-gradient(#6a3a8c, #43206a);
+    color: white;
+    font-size: clamp(10px, 2.8vw, 13px);
+    font-weight: 650;
+
+    &:active {
+      scale: 0.95;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+    }
+
+    &.active {
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+  }
+
+  img {
+    width: 26px;
+    height: 26px;
+    object-fit: contain;
+  }
+}
+
+/* The original effects take one line to leave room for the cards */
+.lab-buttons button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 2px;
+}
+
+.lab-buttons svg {
+  width: 24px;
+  height: 24px;
+}
