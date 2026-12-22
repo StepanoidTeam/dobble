@@ -22,7 +22,8 @@
     flex: 1;
     text-transform: uppercase;
     font-size: 20px;
-    letter-spacing: 4px;
+    min-width: 0;
+    letter-spacing: 1px;
     text-align: center;
     font-weight: bold;
   }
@@ -119,9 +120,9 @@
 }
 
 .lobby-code {
-  font-size: 40px;
+  font-size: clamp(28px, 9vw, 40px);
   font-weight: 900;
-  letter-spacing: 8px;
+  letter-spacing: 2px;
   color: var(--accent);
   text-shadow: 2px 2px 4px #4b00b9;
 }

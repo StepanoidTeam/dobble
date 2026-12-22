@@ -16,6 +16,7 @@ import {
   getSupportedLangs,
   getLang,
 } from './helpers/i18n.js';
+import { normalizeRoomCode } from './helpers/room-codes.js';
 import { roundUiNumber, renderAvatarHtml } from './helpers/ui-utils.js';
 import {
   EMOJI_SET_STORAGE_KEY,
@@ -391,11 +392,6 @@ const Game = {
     $btnCopyCode.addEventListener('click', () => this.mpCopyCode());
     $btnLeaveLobby.addEventListener('click', () => this.mpLeaveRoom());
     $btnMpResultsMenu.addEventListener('click', () => this.quitGame());
-    $inputRoomCode.addEventListener('input', () => {
-      $inputRoomCode.value = $inputRoomCode.value
-        .toUpperCase()
-        .replace(/[^A-Z0-9]/g, '');
-    });
 
     // ===== Ability Events =====
     $screenGame.addEventListener('click', (e) => {
@@ -1150,12 +1146,16 @@ const Game = {
       const roomCode = await Multiplayer.createRoom({
         maxPlayers,
         autoMatchmaking,
+        lang: getLang(),
         emojiSet: this.selectedEmojiSetKey,
       });
 
       this.mpEnterLobby(roomCode);
     } catch (err) {
       console.log('🎮 Create room error:', err);
+      if (err.message === 'ROOM_CODE_UNAVAILABLE') {
+        $lobbyStatus.textContent = t('mp.roomCodeUnavailable');
+      }
     }
   },
 
@@ -1163,12 +1163,15 @@ const Game = {
     // If already in a game, rejoin instead
     if (await this.mpCheckActiveGame()) return;
 
-    const code = $inputRoomCode.value.trim();
-    if (!code || code.length < 5) return;
+    const code = normalizeRoomCode($inputRoomCode.value);
+    if (!code) {
+      $lobbyStatus.textContent = t('mp.roomNotFound');
+      return;
+    }
 
     try {
-      await Multiplayer.joinRoom(code);
-      this.mpEnterLobby(code);
+      const joinedCode = await Multiplayer.joinRoom(code);
+      this.mpEnterLobby(joinedCode);
     } catch (err) {
       console.log('🎮 Join error:', err.message);
       const msgKey = {

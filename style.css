@@ -9,7 +9,7 @@
 @import './components/settings-panel.css';
 @import './game-over.css';
 @import './leaderboard.css';
-@import './lobby.css';
+@import './lobby.css?v=roomwords1';
 @import './abilities.css?v=debuffs9';
 @import './abilities/effects.css?v=debuffs9';
 @import './components/ability-btn.css?v=debuffs9';

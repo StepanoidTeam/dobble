@@ -108,3 +108,47 @@ p { text-align: center; font-size: 12px; }
   #examples:not([hidden]) { margin: 7px 0 10px; }
   #choices { gap: 6px; margin-top: 9px; }
 }
+
+/* Dedicated editor: keep the game's plum and gold, reserve saturation for the
+   drawings themselves. A calmer frame makes the different layers comparable. */
+:root {
+  --panel: #30233e;
+  --edge: #ffffff20;
+  --muted: #c7b9d4;
+}
+body {
+  background: radial-gradient(ellipse at 50% -20%, #514069, transparent 65%),
+    #21182c;
+}
+.heading small { letter-spacing: .12em; color: #e4c87f; font-weight: 650; }
+#portrait {
+  border: 1px solid #eadbee5c;
+  box-shadow: 0 8px 22px #1009176b, 0 0 0 5px #ffffff0a;
+}
+.stage {
+  margin-top: 20px;
+  margin-bottom: 14px;
+  padding: 20px 12px;
+  background: #18111f77;
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+}
+.sample, .attack {
+  background: #231a2d;
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+  color: #d6ccdf;
+}
+.sample strong { color: #fadd83; font-size: 21px; }
+section { border-radius: 14px; box-shadow: none; }
+nav button { border-radius: 8px; }
+nav [aria-pressed="true"] { background: #514362; color: #ffe6a2; border-color: #aa8b57; }
+#choices button { border-radius: 11px; padding: 4%; background: #ffffff06; }
+#choices button[aria-pressed="true"] { background: #483a56; border: 2px solid #e9c977; }
+#choices button[aria-pressed="true"]::after { right: 3px; bottom: 3px; width: 17px; height: 17px; font-size: 11px; }
+#examples button { background: transparent; }
+button.primary { background: #edcc7d; box-shadow: inset 0 -2px #9e7838; color: #302039; }
+@media(max-width:380px) {
+  .stage { margin-top: 12px; margin-bottom: 8px; padding: 14px 5px; gap: 7px; }
+  .sample, .attack { padding-inline: 6px; font-size: 11px; }
+}

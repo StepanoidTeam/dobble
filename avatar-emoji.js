@@ -20,8 +20,8 @@ const bases = [
 
 export const parts = {
   face: ['Герой', bases.map(([label]) => label)],
-  eyes: ['Глаза', ['Искры', 'Один глаз', 'Очки', 'Тёмные очки', 'Сердечки', 'Подмигивание', 'Хитрый взгляд', 'Без глаз']],
-  mouth: ['Рот', ['Смех', 'Улыбка', 'Язычок', 'Усы', 'Поцелуй', 'Удивление', 'Клыки', 'Без рта']],
+  eyes: ['Глаза', ['Спокойные', 'Один глаз', 'Очки', 'Тёмные очки', 'Сердечки', 'Подмигивание', 'Хитрый взгляд', 'Без глаз']],
+  mouth: ['Рот', ['Ухмылка', 'Улыбка', 'Язычок', 'Усы', 'Поцелуй', 'Удивление', 'Клыки', 'Без рта']],
   hat: ['Убор', ['Без шапки', 'Цилиндр', 'Корона', 'Кепка', 'Шляпа мага', 'Ромашка', 'Клевер', 'Огонь']],
   bg: ['Фон', ['Мята', 'Манго', 'Лаванда', 'Небо', 'Розовый', 'Лайм', 'Ночь', 'Прозрачный']],
 };
@@ -29,15 +29,15 @@ export const parts = {
 export const examples = [
   ['Робот в цилиндре', { face: 0, eyes: 0, mouth: 0, hat: 1, bg: 0 }],
   ['Дерево в очках', { face: 1, eyes: 2, mouth: 1, hat: 0, bg: 1 }],
-  ['Одноглазое яблоко', { face: 2, eyes: 1, mouth: 2, hat: 0, bg: 2 }],
+  ['Одноглазое яблоко', { face: 2, eyes: 1, mouth: 1, hat: 0, bg: 2 }],
   ['Огонёк в кепке', { face: 3, eyes: 3, mouth: 3, hat: 3, bg: 3 }],
 ];
 
 const backgrounds = [
-  ['#e6ffff','#42f2de','#0595ac'], ['#fffdd8','#ffce48','#ff7734'],
-  ['#fff3ff','#d295ff','#7947ee'], ['#eefaff','#66d9ff','#2870ec'],
-  ['#fff4f7','#ff9fbf','#e93172'], ['#fffbd9','#aff65d','#28b980'],
-  ['#7565bd','#41207b','#151038'],
+  ['#b8e1de','#579a9e','#244852'], ['#ffdeb1','#c99853','#795037'],
+  ['#d9ccf3','#8779b9','#45365d'], ['#c7e2ff','#6493c6','#304c7c'],
+  ['#f4d0d8','#bc8293','#633d54'], ['#d5e7a9','#83a964','#3e654e'],
+  ['#8178aa','#4b436d','#201c38'],
 ];
 
 function image(emoji, x, y, size) {
@@ -71,24 +71,27 @@ function robot(antenna) {
   </g>`;
 }
 
-const eye = `<ellipse cx="-24" rx="16" ry="20" fill="url(#white)" stroke="#25142d" stroke-width="3"/>
-  <ellipse cx="-22" cy="1" rx="11" ry="15" fill="url(#iris)" stroke="#160a22" stroke-width="2"/>
-  <circle cx="-22" cy="-2" r="9" fill="#130e22"/>
-  <circle cx="-26" cy="-7" r="5" fill="white"/>
-  <circle cx="-18" cy="5" r="2" fill="white"/>`;
-const wink = '<path d="M12 4Q22 -11 37 2" stroke="#25132a" stroke-width="7" fill="none"/>';
+// Lower, wider eyes with a small specular highlight: the face sits on the
+// glossy original emoji rather than obscuring its silhouette and rendering.
+const eye = `<path d="M-38 -2Q-24 -18 -10 -2Q-12 12 -24 12Q-36 11 -38 -2Z" fill="url(#white)" stroke="#25142d" stroke-width="2.7"/>
+  <ellipse cx="-22" cy="1" rx="8" ry="10.4" fill="url(#iris)" stroke="#160a22" stroke-width="1.7"/>
+  <ellipse cx="-22" cy="1" rx="4.8" ry="7" fill="#130e22"/>
+  <ellipse cx="-25" cy="-3.5" rx="2.8" ry="2.4" fill="white"/>
+  <path d="M-39 -3Q-25 -18 -9 -3" fill="none" stroke="#25142d" stroke-width="3.7"/>`;
+const wink = '<path d="M13 2Q24 -6 36 -1" stroke="#25132a" stroke-width="5" fill="none"/>';
+
 function eyes(index) {
   switch (index) {
     case 0: return pair(eye);
-    case 1: return image('👁️', 0, 0, 89);
-    case 2: return `<path d="M-62 -6Q0 3 62 -6" stroke="#161326" stroke-width="7" fill="none"/>
-      ${pair(`<circle cx="-26" r="23" fill="url(#visor)" stroke="#1b1127" stroke-width="6"/>
+    case 1: return image('👁️', 0, 0, 70);
+    case 2: return `<path d="M-52 -6Q0 3 52 -6" stroke="#161326" stroke-width="4" fill="none"/>
+      ${pair(`<circle cx="-26" r="20" fill="url(#visor)" stroke="#1b1127" stroke-width="4"/>
         <g transform="translate(-9 0) scale(.72)">${eye}</g>
         <path d="M-44 -10Q-40 -19 -30 -20" stroke="white" stroke-width="3" fill="none"/>`)}`;
     case 3: return `<path d="M-58 -10Q-26 -18 0 -9Q26 -18 58 -10" fill="none" stroke="#161223" stroke-width="9"/>
       ${pair(`<path d="M-52 -12Q-31 -18 -5 -10L-8 5C-13 25 -46 22 -50 5Z" stroke="#100e19" stroke-width="4" fill="url(#lens)"/>
         <path d="M-43 4L-30 -10M-34 5L-22 -8" fill="none" stroke="#fff" stroke-opacity=".56" stroke-width="4"/>`)}`;
-    case 4: return pair(image('❤️', -24, 0, 49));
+    case 4: return pair(image('❤️', -24, 0, 34));
     case 5: return eye + wink;
     case 6: return pair(`<path d="M-40 -12L-7 1Q-10 18 -29 13Q-41 10 -40 -12" fill="url(#white)" stroke="#221331" stroke-width="3"/>
       <circle cx="-20" cy="3" r="8" fill="#21122c"/><circle cx="-22" cy="0" r="3" fill="white"/>
@@ -101,8 +104,8 @@ function mouth(index) {
   const laugh = '<path d="M-18 -5Q0 0 18 -5Q15 17 0 16Q-15 17 -18 -5Z" fill="#410e28"/>';
   const tongue = '<path d="M-10 10Q0 2 10 10Q0 19 -10 10Z" fill="url(#red)" stroke="none"/>';
   switch (index) {
-    case 0: return laugh + tongue;
-    case 1: return '<path d="M-16 -3Q-2 14 16 -3" fill="none" stroke-width="5"/>';
+    case 0: return '<path d="M-19 -2Q0 8 19 -9Q17 9 3 10Q-10 11 -19 -2Z" fill="#3d1529" stroke-width="2.4"/><path d="M-13 1Q0 7 14 -4L11 1Q0 8 -13 1Z" fill="url(#white)" stroke="none"/>';
+    case 1: return '<path d="M-16 -3Q-2 10 16 -3" fill="none" stroke-width="4.5"/>';
     case 2: return '<path d="M-4 4L-2 13C1 25 17 19 14 8L12 -1Z" fill="url(#red)"/><path d="M-17 -4Q0 10 17 -4" stroke-width="5" fill="none"/>';
     case 3: return pair('<path d="M1 2C1 -11 -12 -13 -19 -4Q-28 8 -38 -3C-33 21 -8 14 1 5" fill="url(#lens)" stroke-width="2"/>');
     case 4: return image('💋', 0, 1, 50);
@@ -157,19 +160,19 @@ export function avatar(state) {
   ].join('');
   const base = symbol ? image(symbol, 100, y, size) : robot(!state.hat);
   const faceX = symbol === '💣' ? 94 : 100;
-  const light = symbol === '💣' ? 'style="filter:drop-shadow(0 0 1.5px white)"' : '';
+  const light = symbol === '💣' ? 'style="filter:drop-shadow(0 0 1.2px #d8d8e4)"' : '';
   const badge = colors ? `<radialGradient id="bg" cx=".35" cy=".22" r=".8">
     <stop stop-color="${colors[0]}"/><stop offset=".65" stop-color="${colors[1]}"/><stop offset="1" stop-color="${colors[2]}"/>
     </radialGradient><circle cx="100" cy="100" r="100" fill="url(#bg)"/>
-    <circle cx="100" cy="100" r="96" fill="none" stroke="white" stroke-opacity=".35" stroke-width="2"/>
+    <circle cx="100" cy="100" r="96" fill="none" stroke="white" stroke-opacity=".22" stroke-width="1.8"/>
     <ellipse cx="100" cy="168" rx="52" ry="10" fill="#301057" opacity=".17"/>` : '';
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 200 200" aria-hidden="true">
     <defs>${defs}</defs>${badge}
-    <g stroke-linejoin="round" stroke-linecap="round" transform="${state.hat ? 'translate(12 23) scale(.88)' : 'translate(0 0)'}">
+    <g stroke-linejoin="round" stroke-linecap="round" transform="${state.hat ? 'translate(12 22) scale(.88)' : 'translate(0 0)'}">
       ${base}
-      <g ${light} transform="translate(${faceX} ${eyeY}) scale(${scale})">${eyes(state.eyes)}</g>
-      <g ${light} transform="translate(${faceX} ${mouthY}) scale(${scale})" stroke="#250d23" stroke-width="3.6">${mouth(state.mouth)}</g>
-      <g transform="translate(${hx} ${hy}) rotate(${angle})" stroke="#1a0d2d" stroke-width="3.3">${hat(state.hat)}</g>
+      <g ${light} transform="translate(${faceX} ${eyeY}) scale(${scale * .91})">${eyes(state.eyes)}</g>
+      <g ${light} transform="translate(${faceX} ${mouthY}) scale(${scale * .91})" stroke="#250d23" stroke-width="3.6">${mouth(state.mouth)}</g>
+      <g transform="translate(${hx} ${hy}) rotate(${angle}) scale(.92)" stroke="#1a0d2d" stroke-width="2.8">${hat(state.hat)}</g>
     </g>
   </svg>`;
   return svg.replaceAll('id="', 'id="' + id).replaceAll('url(#', 'url(#' + id);

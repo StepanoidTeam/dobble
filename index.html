@@ -12,14 +12,14 @@
       content="black-translucent"
     />
     <title data-i18n="game.title">Dobble</title>
-    <link rel="stylesheet" href="style.css?v=debuffs9" />
+    <link rel="stylesheet" href="style.css?v=roomwords2" />
     <link rel="shortcut icon" href="./images/favicon.png" type="image/x-icon" />
     <script type="importmap">
       {
         "imports": {
           "./settings.js": "./settings.js?v=themes1",
-          "./emojis/emoji-images.js": "./emojis/emoji-images.js?v=themes1",
-          "./multiplayer.js": "./multiplayer.js?v=themes1",
+          "./emojis/emoji-images.js": "./emojis/emoji-images.js?v=themes2",
+          "./multiplayer.js": "./multiplayer.js?v=roomwords1",
           "./helpers/deck.js": "./helpers/deck.js?v=pair1",
           "./helpers/dobble-math.js": "./helpers/dobble-math.js?v=pair1",
           "./abilities/tornado.js": "./abilities/tornado.js?v=debuffs9",
@@ -43,12 +43,12 @@
           "./helpers/logo-animations.js": "./helpers/logo-animations.js?v=debuffs9",
           "./helpers/confetti.js": "./helpers/confetti.js?v=confetti2",
           "./helpers/card-animations.js": "./helpers/card-animations.js?v=debuffs9",
-          "./helpers/i18n.js": "./helpers/i18n.js?v=debuffs9",
+          "./helpers/i18n.js": "./helpers/i18n.js?v=roomwords2",
           "./components/button-ability.js": "./components/button-ability.js?v=debuffs9"
         }
       }
     </script>
-    <script src="./game.js?v=debuffs9" type="module" defer></script>
+    <script src="./game.js?v=roomwords2" type="module" defer></script>
   </head>
   <body>
     <!-- ===== background layer ===== -->
@@ -227,8 +227,12 @@
               type="text"
               id="$inputRoomCode"
               class="settings-input room-code-input"
-              maxlength="5"
-              placeholder="CODE"
+              maxlength="12"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="characters"
+              spellcheck="false"
+              placeholder="WORD"
               data-i18n-placeholder="mp.codePlaceholder"
             />
             <button id="$btnJoinRoom" class="btn-primary" data-i18n="mp.join">

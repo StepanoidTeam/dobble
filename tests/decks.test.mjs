@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { existsSync, readdirSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { EMOJI_SETS } from '../settings.js';
 import { getEmojiImageUrl } from '../emojis/emoji-images.js';
@@ -26,12 +27,28 @@ for (const { key, symbols } of EMOJI_SETS) {
   });
 }
 
-test('themed decks use system emoji while Classic keeps its PNGs', () => {
+test('themed decks map every symbol to a custom PNG and retain native fallback', () => {
   for (const key of ['animalsSet', 'plantsSet', 'transportSet']) {
     const { symbols } = EMOJI_SETS.find((set) => set.key === key);
     assert.equal(symbols.length, 57);
-    assert.ok(symbols.every((symbol) => getEmojiImageUrl(symbol, key) === null));
+    const available = symbols.map(symbol => getEmojiImageUrl(symbol, key)).filter(Boolean);
+    assert.equal(available.length, symbols.length);
+    const folder = key.replace(/Set$/, '');
+    const directory = new URL('../images/emojis/' + folder, import.meta.url);
+    if (existsSync(directory)) for (const file of readdirSync(directory).filter(x => x.endsWith('.png'))) {
+      const symbol = file.slice(0, -4);
+      assert.ok(symbols.includes(symbol), file + ' belongs to ' + key);
+      assert.equal(getEmojiImageUrl(symbol, key), './images/emojis/' + folder + '/' + encodeURIComponent(symbol) + '.png');
+    }
+    for (const url of available) {
+      assert.match(url, new RegExp('/' + folder + '/'));
+      assert.ok(existsSync(new URL('.' + decodeURIComponent(url), import.meta.url)), url);
+    }
     assert.equal(buildDeck(symbols).deck.length, 57);
   }
   assert.match(getEmojiImageUrl('🍏', 'classicSet'), /\/classic\//);
+  assert.match(getEmojiImageUrl('🌻', 'plantsSet'), /\/plants\//);
+  const plants = EMOJI_SETS.find(set => set.key === 'plantsSet');
+  assert.ok(plants.symbols.every(symbol => getEmojiImageUrl(symbol, 'plantsSet')?.includes('/plants/')));
+  assert.equal(getEmojiImageUrl('not an emoji', 'animalsSet'), null);
 });

@@ -1,7 +1,7 @@
 const animals = new URLSearchParams(location.search).has('animals');
 const { avatar, parts, examples } = await (animals
   ? import('./avatar-art.js')
-  : import('./avatar-emoji.js?v=mix1'));
+  : import('./avatar-emoji.js?v=emoji2'));
 
 const byId = (id) => document.getElementById(id);
 const storage = animals ? 'dobble_avatar_preview_v1' : 'dobble_avatar_mix_v1';
@@ -45,7 +45,7 @@ function render() {
 }
 
 if (animals) {
-  byId('switch').href = './avatar-test.html?v=mix1';
+  byId('switch').href = './avatar-test.html?v=emoji2';
   byId('switch').textContent = 'Собрать из эмоджи';
 } else {
   byId('examples').hidden = false;

@@ -20,10 +20,9 @@ import {
 import { buildDeck, findCommonSymbol } from './helpers/deck.js';
 import { Random } from './helpers/seeded-random.js';
 import { Profile } from './profile.js';
+import { claimRoomCode, normalizeRoomCode } from './helpers/room-codes.js';
 
 // ===== Constants =====
-const ROOM_CODE_LENGTH = 5;
-const ROOM_CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no I/O/0/1 to avoid confusion
 const DISCONNECT_TIMEOUT_MS = 30_000;
 const MAX_PLAYERS_DEFAULT = 2;
 const CARDS_PER_PLAYER = 10;
@@ -44,30 +43,10 @@ export const Multiplayer = {
   disconnectTimers: {},
   heartbeatInterval: null,
 
-  // ===== Room Code Generation =====
-  generateRoomCode() {
-    let code = '';
-    for (let i = 0; i < ROOM_CODE_LENGTH; i++) {
-      code +=
-        ROOM_CODE_CHARS[Math.floor(Math.random() * ROOM_CODE_CHARS.length)];
-    }
-    return code;
-  },
-
   // ===== Create Room =====
   async createRoom(settings = {}) {
     const uid = auth.currentUser?.uid;
     if (!uid) throw new Error('Not authenticated');
-
-    const roomCode = this.generateRoomCode();
-    const roomRef = ref(rtdb, `rooms/${roomCode}`);
-
-    // Check if room code already exists
-    const snapshot = await get(roomRef);
-    if (snapshot.exists()) {
-      // Extremely unlikely collision — retry once
-      return this.createRoom(settings);
-    }
 
     const displayName = Profile.displayName;
     const avatar = Profile.avatar;
@@ -94,7 +73,26 @@ export const Multiplayer = {
       },
     };
 
-    await set(roomRef, roomData);
+    const roomCode = await claimRoomCode(settings.lang, async (code) => {
+      const candidateRef = ref(rtdb, `rooms/${code}`);
+      if ((await get(candidateRef)).exists()) return false;
+
+      try {
+        const result = await runTransaction(candidateRef, (current) =>
+          current === null ? roomData : undefined,
+          { applyLocally: false },
+        );
+        return result.committed;
+      } catch (err) {
+        // Another host may have won the race after the initial read. RTDB
+        // rules can reject that write; only retry if the key is now occupied.
+        const reason = String(err.code || err.message || '').toLowerCase();
+        if (!/permission[_-]denied/.test(reason)) throw err;
+        if ((await get(candidateRef)).exists()) return false;
+        throw err;
+      }
+    });
+    const roomRef = ref(rtdb, `rooms/${roomCode}`);
 
     this.roomCode = roomCode;
     this.roomRef = roomRef;
@@ -113,7 +111,8 @@ export const Multiplayer = {
     const uid = auth.currentUser?.uid;
     if (!uid) throw new Error('Not authenticated');
 
-    roomCode = roomCode.toUpperCase().trim();
+    roomCode = normalizeRoomCode(roomCode);
+    if (!roomCode) throw new Error('ROOM_NOT_FOUND');
     const roomRef = ref(rtdb, `rooms/${roomCode}`);
     const snapshot = await get(roomRef);
 
@@ -615,7 +614,8 @@ export const Multiplayer = {
     const uid = auth.currentUser?.uid;
     if (!uid) throw new Error('Not authenticated');
 
-    roomCode = roomCode.toUpperCase().trim();
+    roomCode = normalizeRoomCode(roomCode);
+    if (!roomCode) throw new Error('ROOM_NOT_FOUND');
     const roomRef = ref(rtdb, `rooms/${roomCode}`);
     const snapshot = await get(roomRef);
 
