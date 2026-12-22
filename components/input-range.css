@@ -61,28 +61,89 @@ input[type='range'] {
 }
 
 
-/* A short, stepped range has dots exactly under the native thumb centres.
-   The input stays native (touch, tap, arrows and screen readers all work). */
+/* A short, stepped range: a big pill with a dot for every step.
+   The native input lies on top and is invisible, so touch, tap, arrows and
+   screen readers all work. The fill and the thumb below it are only a picture. */
 input-range[discrete] {
-  --range-thumb-size: 26px;
-  --range-track-height: 14px;
+  --pill-padding: 6px;
+  --fill-height: 38px;
+  --thumb-gap: 3px;
+  --range-fraction: 0;
+  /* From the left edge of the pill to the left edge of the thumb's place */
+  --fill-offset: calc(
+    (100% - 2 * var(--pill-padding) - var(--fill-height)) * var(--range-fraction)
+  );
+
   display: block;
   position: relative;
+  flex-shrink: 0;
   min-width: 0;
   width: 100%;
+  height: calc(var(--fill-height) + 2 * var(--pill-padding));
+  border-radius: 999px;
+  background: #ffffff1c;
+  box-shadow:
+    inset 0 1px 1px #ffffff59,
+    inset 0 0 0 1px #ffffff24;
+
+  /* Fill */
+  &::before {
+    content: '';
+    position: absolute;
+    top: var(--pill-padding);
+    left: var(--pill-padding);
+    width: calc(var(--fill-height) + var(--fill-offset));
+    height: var(--fill-height);
+    border-radius: inherit;
+    background: linear-gradient(#ffd83d, var(--accent));
+    transition: width 200ms ease-out;
+  }
+
+  /* Thumb */
+  &::after {
+    content: '';
+    position: absolute;
+    top: calc(var(--pill-padding) + var(--thumb-gap));
+    left: calc(var(--pill-padding) + var(--thumb-gap) + var(--fill-offset));
+    width: calc(var(--fill-height) - 2 * var(--thumb-gap));
+    height: calc(var(--fill-height) - 2 * var(--thumb-gap));
+    border-radius: 50%;
+    background: white;
+    box-shadow: 0 2px 6px #00000047;
+    transition:
+      left 200ms ease-out,
+      scale 150ms;
+  }
+
+  &:active::after {
+    scale: 1.08;
+  }
+
+  &:has(input:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
 }
 
 input-range[discrete] > input[type='range'] {
-  --thumb-size: var(--range-thumb-size);
-  --track-height: var(--range-track-height);
-  display: block;
+  --thumb-size: var(--fill-height);
+
+  position: absolute;
+  inset: 0 var(--pill-padding);
+  z-index: 1;
+  width: calc(100% - 2 * var(--pill-padding));
+  height: 100%;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
 }
 
+/* Exactly under the centres of the thumb */
 .range-ticks {
   position: absolute;
   top: 50%;
-  left: calc(var(--range-thumb-size) / 2);
-  right: calc(var(--range-thumb-size) / 2);
+  left: calc(var(--pill-padding) + var(--fill-height) / 2);
+  right: calc(var(--pill-padding) + var(--fill-height) / 2);
   height: 0;
   pointer-events: none;
 }
@@ -90,12 +151,33 @@ input-range[discrete] > input[type='range'] {
 .range-tick {
   position: absolute;
   top: 0;
-  width: 6px;
-  height: 6px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
-  background: #d8c1ef;
+  background: #ffffff57;
   transform: translate(-50%, -50%);
-  opacity: 0.75;
+  transition: background 200ms;
 }
-.range-tick-filled { background: #ab7209; opacity: 0.7; }
-.range-tick-selected { opacity: 0; }
+
+.range-tick-filled {
+  background: #fff3b0;
+}
+
+.range-tick-selected {
+  opacity: 0;
+}
+
+.settings-content > input-range[discrete] {
+  margin-bottom: 10px;
+}
+
+/* Little room there: the dots must not touch the thumb */
+.mp-max-players-control > input-range[discrete] {
+  --pill-padding: 4px;
+  --fill-height: 30px;
+}
+
+.mp-max-players-control .range-tick {
+  width: 7px;
+  height: 7px;
+}

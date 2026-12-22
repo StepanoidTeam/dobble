@@ -12,7 +12,7 @@
       content="black-translucent"
     />
     <title data-i18n="game.title">Dobble</title>
-    <link rel="stylesheet" href="style.css?v=mascot1" />
+    <link rel="stylesheet" href="style.css?v=pill1" />
     <link rel="shortcut icon" href="./images/favicon.png" type="image/x-icon" />
     <script type="importmap">
       {
@@ -21,7 +21,7 @@
           "./emojis/emoji-images.js": "./emojis/emoji-images.js?v=claude1",
           "./multiplayer.js": "./multiplayer.js?v=preload1",
           "./helpers/room-codes.js": "./helpers/room-codes.js?v=roomwords2",
-          "./components/input-range.js": "./components/input-range.js?v=steps1",
+          "./components/input-range.js": "./components/input-range.js?v=pill1",
           "./helpers/deck.js": "./helpers/deck.js?v=pair1",
           "./helpers/dobble-math.js": "./helpers/dobble-math.js?v=pair1",
           "./abilities/tornado.js": "./abilities/tornado.js?v=debuffs9",
@@ -45,7 +45,7 @@
           "./helpers/logo-animations.js": "./helpers/logo-animations.js?v=mascot1",
           "./helpers/confetti.js": "./helpers/confetti.js?v=confetti2",
           "./helpers/card-animations.js": "./helpers/card-animations.js?v=debuffs9",
-          "./helpers/i18n.js": "./helpers/i18n.js?v=offer1",
+          "./helpers/i18n.js": "./helpers/i18n.js?v=pill1",
           "./helpers/ui-utils.js": "./helpers/ui-utils.js?v=preload1",
           "./settings-options/custom-emoji-render-option.js": "./settings-options/custom-emoji-render-option.js?v=preload1",
           "./components/player.js": "./components/player.js?v=debuff1",
@@ -54,7 +54,7 @@
         }
       }
     </script>
-    <script src="./game.js?v=offer1" type="module" defer></script>
+    <script src="./game.js?v=pill1" type="module" defer></script>
   </head>
   <body>
     <!-- Pictures of the deck are loading, does not block anything -->
@@ -576,12 +576,13 @@
             <span data-i18n="settings.tab.game">Игра</span>
           </button>
           <button
+            id="$tabDev"
             class="settings-tab"
             role="tab"
             aria-selected="false"
             data-tab="dev"
           >
-            <span aria-hidden="true">🔧</span>
+            <span aria-hidden="true" id="$tabDevIcon">🔧</span>
             <span data-i18n="settings.tab.dev">Дев</span>
           </button>
           <button
@@ -613,6 +614,19 @@
             <span data-i18n="settings.emojiSet">Колода</span>
             <select id="$emojiSetSelect"></select>
           </label>
+          <div class="setting-row setting-row-symbols-per-card">
+            <span id="$symbolsPerCardLabel" data-i18n="settings.symbolsPerCard">Символов на карте</span>
+            <span class="setting-value" id="$symbolsPerCardValue">8</span>
+          </div>
+          <input-range
+            id="$symbolsPerCardRange"
+            discrete
+            data-label-id="$symbolsPerCardLabel"
+            min="3"
+            max="8"
+            step="1"
+            value="8"
+          ></input-range>
           <small id="$nextDeckNote" data-i18n="settings.nextDeck" hidden>
             Колода сменится в следующей игре
           </small>
@@ -664,19 +678,6 @@
               <span class="toggle-slider"></span>
             </label>
           </div>
-          <div class="setting-row setting-row-symbols-per-card">
-            <span id="$symbolsPerCardLabel" data-i18n="settings.symbolsPerCard">Символов на карте</span>
-            <span class="setting-value" id="$symbolsPerCardValue">8</span>
-          </div>
-          <input-range
-            id="$symbolsPerCardRange"
-            discrete
-            data-label-id="$symbolsPerCardLabel"
-            min="3"
-            max="8"
-            step="1"
-            value="8"
-          ></input-range>
         </div>
 
         <!-- Tab: Profile -->

@@ -50,6 +50,8 @@ class DobbleRange extends HTMLElement {
       '--range-progress',
       `${roundUiNumber(normalized)}%`,
     );
+    // The fill and the thumb of a discrete range are drawn by CSS
+    this.style.setProperty('--range-fraction', `${normalized / 100}`);
     this._updateTicks(min, max, value, Number($input.step));
   }
 

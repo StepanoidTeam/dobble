@@ -1,12 +1,12 @@
 @import './utils.css';
-@import './components/input-range.css?v=steps1';
+@import './components/input-range.css?v=pill1';
 @import './components/select.css';
 @import './screens.css?v=debuffs9';
 @import './logo.css';
 @import './components/cards.css?v=debuffs9';
 @import './game-screen.css?v=debuff1';
 @import './tutorial.css?v=mascot1';
-@import './components/settings-panel.css';
+@import './components/settings-panel.css?v=lock1';
 @import './game-over.css?v=stats1';
 @import './leaderboard.css';
 @import './lobby.css?v=abilitymode1';

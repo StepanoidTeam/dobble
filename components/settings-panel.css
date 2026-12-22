@@ -43,6 +43,10 @@
     color: rgba(255, 255, 255, 0.8);
   }
 
+  &.locked {
+    opacity: 0.55;
+  }
+
   &.active {
     background: rgba(255, 255, 255, 0.15);
     color: var(--accent);

@@ -88,6 +88,8 @@ const GUARD_BUSY_EVENT = 'guardBusy';
 const MP_WRONG_PENALTY_MS = 2000;
 const MP_ROOM_CODE_KEY = 'dobble_mp_room';
 const BEST_SCORE_KEY = 'dobble_best_score';
+const DEV_UNLOCKED_KEY = 'dobble_dev_unlocked';
+const DEV_UNLOCK_TAPS = 5;
 const TUTORIAL_OFFERED_KEY = 'dobble_tutorial_offered';
 
 // ===== Scoring Constants =====
@@ -140,6 +142,7 @@ const Game = {
   _abilityListener: null,
   mpPlayers: {},
   mpSession: 0,
+  devTaps: 0,
   mpTransition: null,
   mpPenalty: null,
   guard: new Guard((key) => {
@@ -388,6 +391,8 @@ const Game = {
       .addEventListener('click', (e) => {
         const $tab = e.target.closest('.settings-tab');
         if (!$tab) return;
+        if ($tab === $tabDev && !this.tryUnlockDev()) return;
+        this.devTaps = 0;
         const tabKey = $tab.dataset.tab;
         $screenSettings.querySelectorAll('.settings-tab').forEach(($t) => {
           const isActive = $t.dataset.tab === tabKey;
@@ -531,6 +536,33 @@ const Game = {
     if ($radio) $radio.checked = true;
   },
 
+  // ===== Dev settings: hidden behind a lock, five taps open it for good =====
+  isDevUnlocked() {
+    return localStorage.getItem(DEV_UNLOCKED_KEY) === 'true';
+  },
+
+  renderDevLock() {
+    const isUnlocked = this.isDevUnlocked();
+    $tabDev.classList.toggle('locked', !isUnlocked);
+    $tabDevIcon.textContent = isUnlocked ? '🔧' : '🔒';
+  },
+
+  tryUnlockDev() {
+    if (this.isDevUnlocked()) return true;
+    this.devTaps++;
+    if (this.devTaps >= DEV_UNLOCK_TAPS) {
+      localStorage.setItem(DEV_UNLOCKED_KEY, 'true');
+      this.renderDevLock();
+    }
+    // The lock gives way a bit more with every tap
+    const angle = 6 * this.devTaps;
+    $tabDevIcon.animate(
+      [0, -angle, angle, -angle, 0].map((deg) => ({ transform: `rotate(${deg}deg)` })),
+      { duration: 300, easing: 'ease-in-out' },
+    );
+    return this.isDevUnlocked();
+  },
+
   isNewPlayer() {
     return ![TUTORIAL_OFFERED_KEY, BEST_SCORE_KEY].some((key) => localStorage.getItem(key));
   },
@@ -555,6 +587,8 @@ const Game = {
 
   openSettings(returnTo) {
     this._settingsReturnTo = returnTo || null;
+    this.devTaps = 0;
+    this.renderDevLock();
     $nextDeckNote.hidden = returnTo !== 'game';
     this.syncSettingsControls();
     this.showScreen($screenSettings);
