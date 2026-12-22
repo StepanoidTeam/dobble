@@ -28,7 +28,7 @@ test('shield, mirror and tornado resolve to PNGs in ability renderers', () => {
     isPng(path);
     assert.ok(renderEmojiHtml(symbol, 'classicSet').includes(`src="${path}"`));
     if (symbol !== '🌪️') {
-      assert.ok(lab.includes(decodeURIComponent(path)));
+      assert.ok(lab.includes(`data-icon="${symbol}"`));
       assert.ok(css.includes(decodeURIComponent(path)));
     }
   }
