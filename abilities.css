@@ -485,28 +485,24 @@
   }
 }
 
-/* While a guard is on, the ring around my card is turquoise */
+/* While a guard is on, a turquoise arc goes around my card and gets shorter:
+   that is the time left, see showGuardRing */
+.card-ring-guard {
+  fill: none;
+  stroke: #5ff5cf;
+  stroke-width: var(--ring-stroke-width);
+  transform-origin: 50px 50px;
+  opacity: 0;
+}
+
 .guarded .card-player {
-  --ring-purple: #35c9a5;
-  --ring-yellow: #b4ffe8;
-
-  .card-ring {
-    --ring-stroke-width: 2.6;
+  .card-ring-guard {
+    opacity: 1;
   }
 
-  .card-ring-svg {
-    filter: drop-shadow(0 0 7px #3dffc8);
+  .card-ring-segment {
+    opacity: 0;
   }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .guarded .card-player .card-ring {
-    animation: guard-ring 1100ms ease-in-out infinite alternate;
-  }
-}
-
-@keyframes guard-ring {
-  from { opacity: 0.65; }
 }
 
 [data-guard]::after {

@@ -146,7 +146,7 @@ const Game = {
       if (SUPPORT[$btn.key].guard) $btn.setAttribute('aria-disabled', String(!!key));
     }
     if (key && SUPPORT[Game.abilitySelected]?.guard) Game.abilityCancelSelection();
-  }),
+  }, () => Game.$player),
   effects: new AbilityPlayback(
     () => Game.$player.$circle,
     (current, immune) => renderAbilityNotice($abilityNotice, current, immune),
@@ -801,6 +801,7 @@ const Game = {
 
   assignCardRoles() {
     assignCardRoles(this);
+    this.guard.attachRing();
   },
 
   renderCards() {

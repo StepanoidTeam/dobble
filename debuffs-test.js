@@ -21,7 +21,7 @@ const guard = new Guard((key) => {
   for (const $btn of $labSupport.children) {
     if (SUPPORT[$btn.key].guard) $btn.setAttribute('aria-disabled', String(!!key));
   }
-});
+}, () => $hand);
 const NEXT_ROUND_DELAY_MS = 350; // the tapped symbol shows its reaction
 
 let match;

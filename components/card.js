@@ -36,6 +36,7 @@ class DobbleCard extends HTMLElement {
         <circle class="card-ring-track" cx="50" cy="50" r="46" pathLength="100"></circle>
         <circle class="card-ring-segment ring-segment-a" cx="50" cy="50" r="46" pathLength="100"></circle>
         <circle class="card-ring-segment ring-segment-b" cx="50" cy="50" r="46" pathLength="100"></circle>
+        <circle class="card-ring-guard" cx="50" cy="50" r="46" pathLength="100"></circle>
       </svg>`;
     return $ring;
   }
