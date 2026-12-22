@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { EMOJI_SETS } from '../settings.js';
+import { getEmojiImageUrl } from '../emojis/emoji-images.js';
 import { buildDeck } from '../helpers/deck.js';
 import { getValidOrders } from '../helpers/dobble-math.js';
 
@@ -24,3 +25,13 @@ for (const { key, symbols } of EMOJI_SETS) {
     }
   });
 }
+
+test('themed decks use system emoji while Classic keeps its PNGs', () => {
+  for (const key of ['animalsSet', 'plantsSet', 'transportSet']) {
+    const { symbols } = EMOJI_SETS.find((set) => set.key === key);
+    assert.equal(symbols.length, 57);
+    assert.ok(symbols.every((symbol) => getEmojiImageUrl(symbol, key) === null));
+    assert.equal(buildDeck(symbols).deck.length, 57);
+  }
+  assert.match(getEmojiImageUrl('🍏', 'classicSet'), /\/classic\//);
+});

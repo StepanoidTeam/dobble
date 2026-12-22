@@ -1,6 +1,9 @@
 import { EMOJIS_CLAUDE } from './emojis/emojis-claude.js';
 import { EMOJIS_CLASSIC } from './emojis/emojis-classic.js';
 import { EMOJIS_INSECTS } from './emojis/emojis-insects.js';
+import { EMOJIS_ANIMALS } from './emojis/emojis-animals.js';
+import { EMOJIS_PLANTS } from './emojis/emojis-plants.js';
+import { EMOJIS_TRANSPORT } from './emojis/emojis-transport.js';
 
 // ===== Storage Keys =====
 export const EMOJI_SET_STORAGE_KEY = 'dobble_emoji_set';
@@ -43,6 +46,10 @@ export const EMOJI_SETS = [
     imageFolder: 'insects',
     symbols: EMOJIS_INSECTS,
   },
+  // Sets without an image folder use the device's emoji font.
+  { key: 'animalsSet', symbols: EMOJIS_ANIMALS },
+  { key: 'plantsSet', symbols: EMOJIS_PLANTS },
+  { key: 'transportSet', symbols: EMOJIS_TRANSPORT },
 ];
 
 // ===== Snap Helpers =====

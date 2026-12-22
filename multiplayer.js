@@ -246,7 +246,7 @@ export const Multiplayer = {
   },
 
   // ===== Start Game (Host Only) =====
-  async startGame(symbols, symbolsPerCard) {
+  async startGame(symbols, symbolsPerCard, emojiSet) {
     if (!this.isHost || !this.roomCode) return;
 
     const roomSnapshot = await get(this.roomRef);
@@ -297,10 +297,11 @@ export const Multiplayer = {
     await update(this.roomRef, {
       status: 'playing',
       game: gameState,
+      'settings/emojiSet': emojiSet,
       ...playerUpdates,
     });
 
-    console.log('🎮 Game started! Rounds:', remainingCards.length);
+    console.log('🎮 Game started! Rounds:', gameState.totalRounds);
   },
 
   // ===== Claim Round (Player taps correct symbol) =====

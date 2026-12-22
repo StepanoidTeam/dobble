@@ -5,8 +5,7 @@
 import { EMOJI_SETS } from '../settings.js';
 
 export function getEmojiImageUrl(emoji, setKey) {
-  if (!setKey) return null;
-  const folder =
-    EMOJI_SETS.find((s) => s.key === setKey)?.imageFolder ?? setKey;
+  const folder = EMOJI_SETS.find((set) => set.key === setKey)?.imageFolder;
+  if (!folder) return null;
   return `./images/emojis/${folder}/${encodeURIComponent(emoji)}.png`;
 }

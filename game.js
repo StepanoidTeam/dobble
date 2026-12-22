@@ -93,6 +93,7 @@ const PROGRESSION_BONUS_PER_CARD = 0.02;
 const Game = {
   deck: [],
   selectedEmojiSetKey: EMOJI_SETS.at(0).key,
+  soloEmojiSetKey: EMOJI_SETS[0].key,
   currentCardIndex: 0,
   topCard: null,
   bottomCard: null,
@@ -180,7 +181,7 @@ const Game = {
       const $option = document.createElement('option');
       $option.value = setConfig.key;
       const label = t(`emojiSet.${setConfig.key}`);
-      $option.textContent = `${setConfig.symbols[0]}${label}`;
+      $option.textContent = `${setConfig.symbols[0]} ${label}`;
       $emojiSetSelect.appendChild($option);
     });
 
@@ -280,9 +281,9 @@ const Game = {
     SettingsOptionsManager.syncControls(this);
   },
 
-  getCurrentSymbols() {
+  getCurrentSymbols(key = this.selectedEmojiSetKey) {
     const setConfig =
-      EMOJI_SETS.find((x) => x.key === this.selectedEmojiSetKey) ||
+      EMOJI_SETS.find((x) => x.key === key) ||
       EMOJI_SETS.at(0);
     return setConfig.symbols;
   },
@@ -489,6 +490,7 @@ const Game = {
 
   openSettings(returnTo) {
     this._settingsReturnTo = returnTo || null;
+    $nextDeckNote.hidden = returnTo !== 'game';
     this.syncSettingsControls();
     this.showScreen($screenSettings);
   },
@@ -581,12 +583,7 @@ const Game = {
       0,
       symbolsPerCard,
     );
-    $cardPreview.setEmojis(previewSymbols, false, null, {
-      rotationRangeDegrees: this.iconRotationDegrees,
-      rotateByPosition: this.rotateByPosition,
-      useCustomEmojiImages: this.useCustomEmojiRender,
-      emojiSetKey: this.selectedEmojiSetKey,
-    });
+    $cardPreview.setEmojis(previewSymbols, false, null, this.getLayoutOptions());
   },
 
   formatElapsedTime(milliseconds) {
@@ -603,13 +600,12 @@ const Game = {
   },
 
   calcSymbolsMult() {
-    const symbols = this.getCurrentSymbols();
+    const symbols = this.getCurrentSymbols(this.soloEmojiSetKey);
     const orders = getValidOrders(symbols.length);
     if (!orders.length) return 1;
     const maxSymbolsPerCard = orders[orders.length - 1].symbolsPerCard;
-    const currentSymbolsPerCard = symbolsPerCardForOrder(
-      this.getEffectiveOrder(),
-    );
+    const currentSymbolsPerCard =
+      this.deck[0]?.length ?? symbolsPerCardForOrder(this.getEffectiveOrder());
     return currentSymbolsPerCard / maxSymbolsPerCard;
   },
 
@@ -708,9 +704,10 @@ const Game = {
   startGame() {
     AudioManager.resume();
 
-    // Generate and shuffle deck
+    // A preference changed while paused applies to the next match.
+    this.soloEmojiSetKey = this.selectedEmojiSetKey;
     const { deck } = buildDeck(
-      this.getCurrentSymbols(),
+      Random.shuffle(this.getCurrentSymbols()),
       this.getEffectiveOrder() + 1,
     );
     this.deck = Random.shuffle(deck);
@@ -756,12 +753,12 @@ const Game = {
 
   // ===== Card Layout Helpers =====
 
-  getLayoutOptions() {
+  getLayoutOptions(emojiSetKey = this.selectedEmojiSetKey) {
     return {
       rotationRangeDegrees: this.iconRotationDegrees,
       rotateByPosition: this.rotateByPosition,
       useCustomEmojiImages: this.useCustomEmojiRender,
-      emojiSetKey: this.selectedEmojiSetKey,
+      emojiSetKey,
     };
   },
 
@@ -775,7 +772,7 @@ const Game = {
 
   renderCards() {
     const onSymbolClick = this.getSymbolClickHandler();
-    const layoutOptions = this.getLayoutOptions();
+    const layoutOptions = this.getLayoutOptions(this.soloEmojiSetKey);
 
     this.$deck.setEmojis(this.topCard, true, onSymbolClick, layoutOptions);
     this.$player.setEmojis(this.bottomCard, true, onSymbolClick, layoutOptions);
@@ -842,7 +839,7 @@ const Game = {
         // Pre-render next card on the hidden buffer (no flicker!)
         if (this.bufferCard) {
           const onSymbolClick = this.getSymbolClickHandler();
-          const layoutOptions = this.getLayoutOptions();
+          const layoutOptions = this.getLayoutOptions(this.soloEmojiSetKey);
           this.$buffer.setEmojis(
             this.bufferCard,
             true,
@@ -1057,8 +1054,8 @@ const Game = {
       bestStreak: this.bestStreak,
       timePerCardMs: this.timePerCard,
       cardsPlayed: this.currentCardIndex - 2,
-      symbolsPerCard: symbolsPerCardForOrder(this.getEffectiveOrder()),
-      emojiSet: this.selectedEmojiSetKey,
+      symbolsPerCard: this.deck[0].length,
+      emojiSet: this.soloEmojiSetKey,
     });
 
     AudioManager.play('gameover');
@@ -1398,8 +1395,11 @@ const Game = {
   async mpStartGame() {
     if (!Multiplayer.isHost) return;
     try {
-      const symbols = this.getCurrentSymbols();
-      await Multiplayer.startGame(symbols, this.getEffectiveOrder() + 1);
+      await Multiplayer.startGame(
+        Random.shuffle(this.getCurrentSymbols()),
+        this.getEffectiveOrder() + 1,
+        this.selectedEmojiSetKey,
+      );
     } catch (err) {
       console.log('🎮 Start game error:', err.message);
     }
@@ -1688,12 +1688,7 @@ const Game = {
     this.mpLastPlayerCard = cards.playerCard;
 
     const roomSeed = stringToSeed(Multiplayer.roomCode || '');
-    const layoutOptions = {
-      rotationRangeDegrees: this.iconRotationDegrees,
-      rotateByPosition: this.rotateByPosition,
-      useCustomEmojiImages: this.useCustomEmojiRender,
-      emojiSetKey: this.selectedEmojiSetKey,
-    };
+    const layoutOptions = this.getLayoutOptions(roomData.settings?.emojiSet);
 
     const renderNewCards = () => {
       if (cards.isPlayerDone) {
