@@ -43,3 +43,11 @@ test('a guard put on during a debuff stops the attack waiting in the queue', (t)
   assert.equal(guard.key, null);
   assert.equal(effects.current.ability, ABILITIES.third);
 });
+
+test('the second guard waits until the first one has worked', () => {
+  const guard = new Guard(() => {});
+  assert.equal(guard.put('shield'), true);
+  assert.equal(guard.put('mirror'), false);
+  assert.equal(guard.intercept(), 'shield');
+  assert.equal(guard.put('mirror'), true);
+});

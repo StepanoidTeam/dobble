@@ -25,7 +25,8 @@ button-ability {
     animation: ability-pulse 800ms ease-in-out infinite;
   }
 
-  &.cooldown {
+  &.cooldown,
+  &[aria-disabled='true'] {
     opacity: 0.4;
     pointer-events: none;
   }

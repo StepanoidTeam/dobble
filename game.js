@@ -82,6 +82,8 @@ import './components/player.js';
 import './components/button-ability.js';
 
 const SHIELD_EVENT = 'shieldWorked';
+const GUARD_BUSY_EVENT = 'guardBusy';
+const LONG_PRESS_MS = 400;
 const MP_WRONG_PENALTY_MS = 2000;
 const MP_ROOM_CODE_KEY = 'dobble_mp_room';
 
@@ -140,6 +142,11 @@ const Game = {
   guard: new Guard((key) => {
     if (key) $mpCurrentPlayer.dataset.guard = SUPPORT[key].ICON;
     else delete $mpCurrentPlayer.dataset.guard;
+    $screenGame.classList.toggle('guarded', !!key);
+    for (const $btn of $supportPanel.children) {
+      if (SUPPORT[$btn.key].guard) $btn.setAttribute('aria-disabled', String(!!key));
+    }
+    if (key && SUPPORT[Game.abilitySelected]?.guard) Game.abilityCancelSelection();
   }),
   effects: new AbilityPlayback(
     () => Game.$player.$circle,
@@ -417,13 +424,35 @@ const Game = {
     // ===== Ability Events =====
     $screenGame.addEventListener('click', (e) => {
       const $btn = e.target.closest('button-ability');
-      if ($btn) this.abilityToggleSelect($btn.key);
-    });
-    $mpCurrentPlayer.addEventListener('click', () => {
-      if (SUPPORT[this.abilitySelected]?.guard) {
-        this.abilityUseOnPlayer(auth.currentUser?.uid);
+      if (!$btn) return;
+      if (isLongPress) {
+        isLongPress = false;
+        return;
       }
+      const isGuard = SUPPORT[$btn.key]?.guard;
+      if (isGuard && !$btn.selected) this.abilityGuardSelf($btn.key);
+      else this.abilityToggleSelect($btn.key);
     });
+    // A tap puts the guard on me, a long press lets me give it to a friend
+    let isLongPress = false;
+    let longPressTimer;
+    $screenGame.addEventListener('pointerdown', (e) => {
+      const key = e.target.closest('button-ability')?.key;
+      isLongPress = false;
+      clearTimeout(longPressTimer);
+      if (!SUPPORT[key]?.guard) return;
+      longPressTimer = setTimeout(() => {
+        // In a match of two there are only opponents
+        if (Object.keys(this.mpPlayers).length < 3 || this.guard.key) return;
+        if (this.abilitySelected === key) return;
+        isLongPress = true;
+        this.abilityToggleSelect(key);
+      }, LONG_PRESS_MS);
+    });
+    for (const type of ['pointerup', 'pointercancel']) {
+      window.addEventListener(type, () => clearTimeout(longPressTimer));
+    }
+    $supportPanel.addEventListener('contextmenu', (e) => e.preventDefault());
     $mpPlayersList.addEventListener('click', (e) => {
       if (!this.abilitySelected) return;
       const $row = e.target.closest('.mp-player-row');
@@ -2262,8 +2291,7 @@ const Game = {
     });
     const support = this.mpAbilitiesEnabled ? SUPPORT[this.abilitySelected] : null;
     $mpPlayersList.classList.toggle('support-targets', !!support);
-    $mpCurrentPlayer.classList.toggle('ability-targetable', !!support?.guard);
-    $abilityHint.hidden = !hasTarget && !support?.guard;
+    $abilityHint.hidden = !hasTarget;
     $abilityHint.textContent = t(support?.guard ? 'mp.chooseGuard' : 'mp.chooseTarget');
   },
 
@@ -2303,12 +2331,18 @@ const Game = {
     });
   },
 
+  abilityGuardSelf(key) {
+    const $btn = this.getAbilityBtn(key);
+    if (!this.mpCanUseAbilities() || $btn.onCooldown || !this.guard.put(key)) return;
+    $btn.startCooldown(SUPPORT[key].COOLDOWN_MS);
+  },
+
   async abilityUseOnPlayer(targetUid) {
     if (!this.mpCanUseAbilities() || !this.abilitySelected || !targetUid) return;
     const currentUid = auth?.currentUser?.uid;
     if (
       !currentUid ||
-      (targetUid === currentUid && !SUPPORT[this.abilitySelected]?.guard) ||
+      targetUid === currentUid ||
       !this.mpPlayers[targetUid]?.connected
     ) return;
 
@@ -2323,10 +2357,6 @@ const Game = {
       if (!SUPPORT[key]) this.abilityDeal($btn);
     });
 
-    if (targetUid === currentUid) {
-      this.guard.set(key);
-      return;
-    }
     try {
       await this.mpSendAbility(targetUid, key);
     } catch (err) {
@@ -2335,7 +2365,8 @@ const Game = {
     }
   },
 
-  // extra: { reflected } for a returned attack, { attack } for a blocked one
+  // extra: { reflected } for a returned attack, { attack } for a blocked one,
+  // { guard } for a gift that was not needed
   async mpSendAbility(targetUid, type, extra = {}) {
     const from = auth.currentUser?.uid;
     if (!this.mpCanUseAbilities() || !from || from === targetUid) return;
@@ -2381,8 +2412,19 @@ const Game = {
     };
 
     if (SUPPORT[data.type]?.guard) {
-      this.guard.set(data.type);
-      this.showSupportNotice(SUPPORT[data.type], sender);
+      if (this.guard.put(data.type)) {
+        this.showSupportNotice(SUPPORT[data.type], sender);
+      } else {
+        this.mpSendAbility(data.from, GUARD_BUSY_EVENT, { guard: data.type })
+          .catch((err) => console.warn('Unable to return the guard', err));
+      }
+      return;
+    }
+    // My friend is guarded already: I get my guard back
+    if (data.type === GUARD_BUSY_EVENT) {
+      if (!SUPPORT[data.guard]?.guard) return;
+      this.getAbilityBtn(data.guard).reset();
+      this.showSupportText(`${sender.name}: ${t('mp.guardBusy')}`);
       return;
     }
 
@@ -2399,13 +2441,15 @@ const Game = {
     // My attack has hit a shield. Older versions ignore this event.
     if (data.type === SHIELD_EVENT) {
       if (Object.hasOwn(ABILITIES, data.attack)) {
-        this.showGuardWork('shield', data.attack, sender);
+        this.showGuardWork('shield', data.attack, sender, this.getPlayerRow(data.from));
       }
       return;
     }
     if (!Object.hasOwn(ABILITIES, data.type)) return;
     // The attacker also sees whose mirror has worked, even while immune
-    if (data.reflected) this.showGuardWork('mirror', data.type, sender);
+    if (data.reflected) {
+      this.showGuardWork('mirror', data.type, sender, this.getPlayerRow(data.from));
+    }
     if (this.effects.immune) return;
     sender.reflected = !!data.reflected;
     if (this.mpTryGuard(data.type, sender)) return;
@@ -2427,14 +2471,31 @@ const Game = {
     return true;
   },
 
-  showGuardWork(guardKey, abilityKey, sender) {
-    showGuardPop(this.$player, guardKey);
+  getPlayerRow(uid) {
+    return $mpPlayersList.querySelector(`[data-uid="${uid}"]`);
+  },
+
+  // The icon flies off the one whose guard has worked: my card or a rival
+  showGuardWork(guardKey, abilityKey, sender, $owner = this.$player) {
+    if ($owner) showGuardPop($owner, guardKey);
     this.showSupportNotice(ABILITIES[abilityKey], sender, SUPPORT[guardKey]);
   },
 
   showSupportNotice(ability, sender, guard) {
-    clearTimeout(this.supportTimer);
     renderAbilityNotice($supportNotice, { ability, sender, guard });
+    this.hideSupportNoticeLater();
+  },
+
+  showSupportText(text) {
+    const $text = document.createElement('span');
+    $text.textContent = text;
+    $supportNotice.replaceChildren($text);
+    $supportNotice.hidden = false;
+    this.hideSupportNoticeLater();
+  },
+
+  hideSupportNoticeLater() {
+    clearTimeout(this.supportTimer);
     this.supportTimer = setTimeout(() => {
       $supportNotice.hidden = true;
     }, 2200);

@@ -10,9 +10,9 @@
 @import './game-over.css?v=stats1';
 @import './leaderboard.css';
 @import './lobby.css?v=abilitymode1';
-@import './abilities.css?v=players1';
+@import './abilities.css?v=guard2';
 @import './abilities/effects.css?v=debuffs9';
-@import './components/ability-btn.css?v=debuffs9';
+@import './components/ability-btn.css?v=guard2';
 @import './components/buttons.css';
 @import './background.css';
 @import './fonts.css';

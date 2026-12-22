@@ -103,11 +103,6 @@
     height: var(--button-size);
     pointer-events: auto;
     touch-action: manipulation;
-
-    &[aria-disabled='true'] {
-      opacity: 0.4;
-      pointer-events: none;
-    }
   }
 
   .ability-icon {

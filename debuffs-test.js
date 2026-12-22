@@ -17,6 +17,10 @@ const { deck } = buildDeck(EMOJIS_CLASSIC, 8);
 const guard = new Guard((key) => {
   if (key) $hand.dataset.guard = SUPPORT[key].ICON;
   else delete $hand.dataset.guard;
+  $lab.classList.toggle('guarded', !!key);
+  for (const $btn of $labSupport.children) {
+    if (SUPPORT[$btn.key].guard) $btn.setAttribute('aria-disabled', String(!!key));
+  }
 });
 const NEXT_ROUND_DELAY_MS = 350; // the tapped symbol shows its reaction
 
@@ -174,8 +178,8 @@ $labSupport.addEventListener('click', (event) => {
   const $btn = event.target.closest('button-ability');
   const key = $btn?.key;
   if (!key || $btn.onCooldown) return;
+  if (SUPPORT[key].guard && !guard.put(key)) return;
   startCooldown($btn);
-  if (SUPPORT[key].guard) guard.set(key);
   if (key === 'hint') {
     clearTimeout(hintTimer);
     removeHint?.();

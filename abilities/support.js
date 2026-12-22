@@ -22,13 +22,14 @@ export function showHint($deck, $hand) {
   };
 }
 
-// The guard icon appears over the card and dissolves in the air
-export function showGuardPop($card, key) {
+// The guard icon appears over its owner (a card or a player button) and
+// dissolves in the air
+export function showGuardPop($owner, key) {
   const $icon = document.createElement('span');
   $icon.className = 'guard-pop';
   $icon.setAttribute('aria-hidden', 'true');
   $icon.innerHTML = renderEmojiHtml(SUPPORT[key].ICON, 'classicSet');
-  $card.append($icon);
+  $owner.append($icon);
   const glow = 'drop-shadow(0 0 14px #70ffd2)';
   $icon
     .animate(
@@ -53,12 +54,19 @@ export function showGuardPop($card, key) {
     .finished.then(() => $icon.remove());
 }
 
-// One charge per recipient. A later guard replaces the previous one.
+// One charge per recipient. There is no place for another guard until it works.
 export class Guard {
   key = null;
 
   constructor(onChange) {
     this.onChange = onChange;
+  }
+
+  // Returns false if there is a guard already
+  put(key) {
+    if (this.key) return false;
+    this.set(key);
+    return true;
   }
 
   set(key) {
