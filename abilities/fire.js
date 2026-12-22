@@ -1,11 +1,15 @@
-// ===== Fire: the card burns black together with the symbols =====
+// ===== Fire: the card burns black together with the symbols, a finger rubs the soot off =====
 
+import { t } from '../helpers/i18n.js';
 import {
   animateInOut,
   createImage,
+  createLabel,
   createLayer,
   getEmojis,
+  getSegmentDistance,
   getSymbolElement,
+  listenRubs,
   randomBetween,
 } from './effect-utils.js';
 
@@ -16,12 +20,63 @@ export const KEY = 'fire';
 
 const BURN_MS = 1700;
 const RESTORE_MS = 700;
+const CLEAN_MS = 300;
+// All sizes are in % of the card circle
+const RUB_RADIUS = 15;
+const SYMBOL_RUB_DISTANCE = 13;
+const CLEAN_SHARE = 0.75; // the rest of the soot goes away by itself
+const SOOT_CANVAS_SIZE = 360;
 const FLAME_COUNT = 13;
 const EMBER_COUNT = 16;
 const PLAIN = 'grayscale(0) brightness(1) drop-shadow(0 0 0 #ff6a0000)';
 const BURNT = 'grayscale(0.85) brightness(0.27) drop-shadow(0 0 2px #ff6a00aa)';
 
-export function animate($circle) {
+function paintSoot(ctx) {
+  const size = SOOT_CANVAS_SIZE;
+  const fillRadial = (x, y, radius, stops) => {
+    const gradient = ctx.createRadialGradient(x * size, y * size, 0, x * size, y * size, radius * size);
+    for (const [offset, color] of stops) gradient.addColorStop(offset, color);
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, size, size);
+  };
+  ctx.fillStyle = '#16100e';
+  ctx.fillRect(0, 0, size, size);
+  fillRadial(0.7, 0.6, 0.34, [[0, '#37291f'], [1, '#37291f00']]);
+  fillRadial(0.3, 0.35, 0.32, [[0, '#3d302b'], [1, '#3d302b00']]);
+}
+
+// A soft brush, so that several strokes leave smudges like on real soot
+function rubSoot(ctx, from, to) {
+  const toPx = (percent) => (percent * SOOT_CANVAS_SIZE) / 100;
+  const radius = toPx(RUB_RADIUS);
+  const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
+  const steps = Math.max(1, Math.ceil(length / (RUB_RADIUS / 4)));
+  ctx.globalCompositeOperation = 'destination-out';
+  for (let i = 0; i <= steps; i++) {
+    const x = toPx(from[0] + ((to[0] - from[0]) * i) / steps);
+    const y = toPx(from[1] + ((to[1] - from[1]) * i) / steps);
+    const brush = ctx.createRadialGradient(x, y, radius * 0.45, x, y, radius);
+    brush.addColorStop(0, '#000');
+    brush.addColorStop(1, '#0000');
+    ctx.fillStyle = brush;
+    ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+  }
+}
+
+// Points all over the card: the share of the rubbed ones is the progress
+function createSootPoints() {
+  const points = [];
+  for (let x = 5; x < 100; x += 6) {
+    for (let y = 5; y < 100; y += 6) {
+      if (Math.hypot(x - 50, y - 50) < 46) points.push([x, y]);
+    }
+  }
+  return points;
+}
+
+export function animate($circle, state, onBreak) {
+  const $card = $circle.parentElement;
+  state.strokes ??= [];
   // The glowing edge runs slightly ahead of the char
   const $$layers = ['fx-glow', 'fx-char'].map((className, i) => {
     const $layer = createLayer($circle, className);
@@ -48,11 +103,39 @@ export function animate($circle) {
   });
   $circle.prepend(...$$layers);
 
+  const [$glow, $char] = $$layers;
+  // Under the soot there must be the clean card, not the glow
+  const coveredAt = (BURN_MS + 130) / DURATION_MS;
+  $glow.animate(
+    [
+      { opacity: 1 },
+      { opacity: 1, offset: coveredAt },
+      { opacity: 0, offset: coveredAt },
+      { opacity: 0 },
+    ],
+    { duration: DURATION_MS },
+  );
+  const $soot = document.createElement('canvas');
+  $soot.width = $soot.height = SOOT_CANVAS_SIZE;
+  const ctx = $soot.getContext('2d');
+  paintSoot(ctx);
+  $char.append($soot);
+
+  const $tip = createLayer($card, 'fx-tip');
+  createLabel($tip, t('ability.wipeFire'));
+  $tip.animate([{ opacity: 0 }, { opacity: 1 }], {
+    duration: 200,
+    delay: Math.max(0, BURN_MS - state.elapsed),
+    fill: 'both',
+  });
+
+  const burntSymbols = [];
   for (const $el of getEmojis($circle)) {
     // Lower symbols catch fire first
     const height = (100 - parseFloat($el.style.top)) / 100;
-    animateInOut(
-      getSymbolElement($el),
+    const $symbol = getSymbolElement($el);
+    const burning = animateInOut(
+      $symbol,
       { filter: PLAIN },
       { filter: BURNT },
       {
@@ -62,7 +145,56 @@ export function animate($circle) {
         exit: RESTORE_MS,
       },
     );
+    burntSymbols.push({
+      $symbol,
+      burning,
+      position: [parseFloat($el.style.left), parseFloat($el.style.top)],
+    });
   }
+
+  function cleanSymbol(symbol) {
+    if (symbol.isClean) return;
+    symbol.isClean = true;
+    const { filter } = getComputedStyle(symbol.$symbol);
+    // Cancelled, not covered: otherwise it could turn black again
+    symbol.burning.cancel();
+    symbol.$symbol.animate([{ filter }, { filter: PLAIN }], {
+      duration: CLEAN_MS,
+      easing: 'ease-out',
+    });
+  }
+
+  let dirtyPoints = createSootPoints();
+  const pointCount = dirtyPoints.length;
+  function rub(from, to) {
+    rubSoot(ctx, from, to);
+    dirtyPoints = dirtyPoints.filter(
+      (point) => getSegmentDistance(point, from, to) > RUB_RADIUS * 0.8,
+    );
+    for (const symbol of burntSymbols) {
+      if (getSegmentDistance(symbol.position, from, to) < SYMBOL_RUB_DISTANCE) {
+        cleanSymbol(symbol);
+      }
+    }
+  }
+  // The card is shown again in the middle of the debuff
+  for (const stroke of state.strokes) rub(...stroke);
+
+  let finishTimer;
+  const startedAt = performance.now() - state.elapsed;
+  const stopListening = listenRubs($card, (from, to) => {
+    if (!state.active() || performance.now() - startedAt < BURN_MS + 150) return;
+    state.strokes.push([from, to]);
+    rub(from, to);
+    $tip.remove();
+    if (dirtyPoints.length > pointCount * (1 - CLEAN_SHARE)) return;
+    stopListening();
+    burntSymbols.forEach(cleanSymbol);
+    for (const $el of [$soot, $flames]) {
+      $el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: CLEAN_MS, fill: 'forwards' });
+    }
+    finishTimer = setTimeout(onBreak, CLEAN_MS);
+  });
 
   const $flames = createLayer($circle, 'fx-flames');
   for (let i = 0; i < FLAME_COUNT; i++) {
@@ -110,7 +242,8 @@ export function animate($circle) {
     );
   }
   return () => {
-    $$layers.forEach(($layer) => $layer.remove());
-    $flames.remove();
+    clearTimeout(finishTimer);
+    stopListening();
+    for (const $layer of [...$$layers, $flames, $tip]) $layer.remove();
   };
 }
