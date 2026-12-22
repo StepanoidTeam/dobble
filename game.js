@@ -4,6 +4,7 @@ import {
   getValidOrders,
   symbolsPerCardForOrder,
   totalCardsForOrder,
+  totalSymbolsForOrder,
 } from './helpers/dobble-math.js';
 import { AudioManager } from './audio-manager.js';
 import { buildDeck, findCommonSymbol } from './helpers/deck.js';
@@ -291,7 +292,7 @@ const Game = {
     return {
       totalCards: totalCardsForOrder(n),
       symbolsPerCard: symbolsPerCardForOrder(n),
-      totalSymbolsUsed: totalCardsForOrder(n),
+      totalSymbolsUsed: totalSymbolsForOrder(n),
       n,
     };
   },

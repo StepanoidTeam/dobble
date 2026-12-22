@@ -1,16 +1,33 @@
+import { Random } from './seeded-random.js';
 import {
   getDeckStatsBySymbolsCount,
   totalCardsForOrder,
+  totalSymbolsForOrder,
   symbolsPerCardForOrder,
 } from './dobble-math.js';
 
 // ===== Dobble Card Generation =====
-// Dobble uses a projective plane of order n.
-// For valid n: total symbols/cards = n^2 + n + 1, symbols/card = n + 1.
-// n is derived from the active emoji set size.
 
-function generateDobbleCards(order) {
-  const n = order;
+function generateDobbleCards(n) {
+  if (n === 4) {
+    // Each nonzero difference modulo 21 occurs once in this pattern.
+    // Any two distinct cyclic shifts therefore intersect exactly once.
+    const pattern = [0, 1, 4, 14, 16];
+    return Array.from({ length: 21 }, (_, offset) =>
+      pattern.map((index) => (index + offset) % 21),
+    );
+  }
+  if (n === 6) {
+    // No plane of order six. A unique seventh symbol preserves each
+    // existing pair's match. Shuffle so extras vary between games.
+    const core = generateDobbleCards(5);
+    const indices = Random.shuffle(Array.from({ length: totalSymbolsForOrder(n) }, (_, i) => i));
+    return Random.shuffle(core).slice(0, totalCardsForOrder(n)).map((card, i) =>
+      [...card, core.length + i].map((index) => indices[index]),
+    );
+  }
+
+  // The remaining supported orders (2, 3, 5 and 7) are prime.
   const cards = [];
 
   // Card 0: symbols 0..n
@@ -47,8 +64,6 @@ export function buildDeck(symbols, symbolsPerCard) {
   const sourceSymbols = Array.isArray(symbols) ? symbols : [];
   const stats = getDeckStatsBySymbolsCount(sourceSymbols.length);
 
-  console.log('🃏stats', stats);
-
   if (!stats) {
     return {
       deck: [],
@@ -58,26 +73,26 @@ export function buildDeck(symbols, symbolsPerCard) {
 
   // Convert symbolsPerCard to projective plane order n
   const n =
-    symbolsPerCard && symbolsPerCard >= 3 && symbolsPerCard - 1 <= stats.n
+    Number.isInteger(symbolsPerCard) && symbolsPerCard >= 3 && symbolsPerCard - 1 <= stats.n
       ? symbolsPerCard - 1
       : stats.n;
   const totalCards = totalCardsForOrder(n);
 
   const cards = generateDobbleCards(n);
-  const safeSymbols = sourceSymbols.slice(0, totalCards);
+  const totalSymbolsUsed = totalSymbolsForOrder(n);
 
   // Map indices to emojis
   const actualStats = {
     totalCards,
     symbolsPerCard: symbolsPerCardForOrder(n),
-    totalSymbolsUsed: totalCards,
-    unusedSymbols: sourceSymbols.length - totalCards,
+    totalSymbolsUsed,
+    unusedSymbols: sourceSymbols.length - totalSymbolsUsed,
     n,
-    perfect: totalCards === sourceSymbols.length,
+    perfect: n !== 6 && totalSymbolsUsed === sourceSymbols.length,
   };
 
   return {
-    deck: cards.map((card) => card.map((idx) => safeSymbols[idx])),
+    deck: cards.map((card) => card.map((idx) => sourceSymbols[idx])),
     stats: actualStats,
   };
 }
