@@ -1,160 +1,145 @@
 .lab {
-  width: min(100%, 480px);
-  min-width: 0;
-  min-height: 0;
+  position: relative;
   justify-self: center;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  padding: max(8px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+  width: min(100%, 520px);
+  min-height: 0;
 }
 
-.lab-heading,
-.lab-status {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.lab-heading h1 {
-  flex: 1;
-  font-size: clamp(17px, 5vw, 23px);
-  font-weight: 850;
-  text-shadow: 0 2px 3px #351450;
-}
-
-.lab button {
-  touch-action: manipulation;
-  cursor: pointer;
-}
-
-.lab .btn-secondary {
-  display: grid;
-  place-items: center;
-  min-width: 44px;
-  min-height: 42px;
-  font-size: 13px;
-  padding: 6px 10px;
-}
-
+/* ===== Cards: same size as in a multiplayer match ===== */
 .lab .game-area {
   container-type: size;
-  padding: 0;
-  gap: 0;
-  overflow: visible;
+  height: 100%;
 }
 
 .lab .card-container {
-  --card-size: min(48cqh, 94cqw);
+  --card-size: min(calc((100cqh - 16px) / 2), calc((100cqw - 112px) / 0.85), 460px);
   width: var(--card-size);
   height: var(--card-size);
 }
 
-.lab-controls {
-  background: #2c114de8;
-  box-shadow: 0 5px 20px #25053b66, inset 0 1px #f1d2ff38;
-  border: 1px solid #c787ff80;
-  padding: 0 9px 10px;
-  border-radius: 24px;
-  z-index: 1;
+/* ===== Heading: title, or the current effect ===== */
+.lab-heading {
+  position: absolute;
+  top: max(6px, env(safe-area-inset-top));
+  left: 8px;
+  right: 8px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  .btn-secondary {
+    display: grid;
+    place-items: center;
+    min-width: 44px;
+    min-height: 42px;
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+}
+
+.lab-title {
+  h1 {
+    font-size: clamp(16px, 4.6vw, 21px);
+    font-weight: 850;
+    text-shadow: 0 2px 3px #351450;
+  }
+
+  p {
+    font-size: clamp(10px, 2.9vw, 13px);
+    opacity: 0.85;
+  }
 }
 
 .lab-status {
-  height: 54px;
-  padding: 0 2px;
-  text-align: center;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
-}
-
-.lab-status p {
-  margin: auto;
-  text-wrap: balance;
 }
 
 #\$time {
   color: #ffde64;
 }
 
-#\$reset {
-  margin-left: auto;
-}
+/* ===== Buttons on both sides of the cards ===== */
+.lab-column {
+  --button-size: min(46px, calc((100dvh - 80px) / 8 - 6px));
 
-.lab-buttons {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.lab-buttons button {
-  --tone: #b691ff;
-  display: grid;
-  justify-items: center;
-  gap: 4px;
-  padding: 9px 2px;
-  color: white;
-  font-size: 14px;
-  font-weight: 750;
-  border-radius: 16px;
-  border: 1px solid color-mix(in srgb, var(--tone) 60%, transparent);
-  background: linear-gradient(color-mix(in srgb, var(--tone) 30%, #301750), #361958);
-  box-shadow: inset 0 -3px #19093280, inset 0 2px #ffffff29;
-}
-
-.lab-buttons [data-effect="acid"] { --tone: #b2fb67; }
-.lab-buttons [data-effect="freeze"] { --tone: #75ecff; }
-
-.lab-buttons svg {
-  width: 34px;
-  height: 34px;
-  stroke: var(--tone);
-  stroke-linejoin: round;
-  stroke-linecap: round;
-  stroke-width: 3.2;
-  fill: none;
-  filter: drop-shadow(0 2px 2px #18082b80);
-}
-
-.lab-buttons .active {
-  box-shadow: inset 0 0 0 2px var(--tone), 0 0 10px color-mix(in srgb, var(--tone) 40%, transparent);
-}
-
-.lab-buttons button:active { scale: 0.95; }
-
-@media (max-height: 540px) {
-  .lab { width: min(100%, 800px); }
-  .lab .game-area { flex-direction: row; }
-  .lab .card-container { --card-size: min(94cqh, 46cqw); }
-  .lab-buttons button { display: flex; align-items: center; justify-content: center; }
-  .lab-buttons svg { width: 24px; height: 24px; }
-  .lab-status { height: 46px; }
-}
-
-.lab-buttons button:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-.lab-support {
+  position: absolute;
+  top: 58px;
+  bottom: 8px;
+  z-index: 3;
   display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+  pointer-events: none;
+}
+
+.lab-column--left {
+  left: 5px;
+}
+
+.lab-column--right {
+  right: 5px;
+}
+
+.lab-group {
+  display: grid;
   gap: 6px;
-  margin-bottom: 8px;
+
+  button {
+    display: grid;
+    place-items: center;
+    width: var(--button-size);
+    height: var(--button-size);
+    padding: 0;
+    border: 2px solid #f5c518b0;
+    border-radius: 14px;
+    background: linear-gradient(#6a3a8c, #43206a);
+    box-shadow: 0 2px 6px #2a0a5080;
+    font-size: calc(var(--button-size) * 0.6);
+    line-height: 1;
+    cursor: pointer;
+    pointer-events: auto;
+    touch-action: manipulation;
+
+    &:active {
+      scale: 0.92;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+
+    &.active {
+      background: #8b4fb5;
+      box-shadow: 0 0 0 2px var(--accent), 0 0 12px var(--accent);
+    }
+  }
+
+  img {
+    display: block;
+    width: 1em;
+    height: 1em;
+    object-fit: contain;
+  }
 }
 
-.lab-support button {
-  flex: 1;
-  border: 1px solid #74e9c794;
-  color: #bbffed;
+#\$labSupport button {
+  border-color: #74e9c7;
   background: #14515b;
-  padding: 8px 2px;
-  font-size: clamp(11px, 3vw, 14px);
-  font-weight: 650;
-  border-radius: 12px;
-}
 
-.lab-support [aria-pressed="true"] {
-  background: #087866;
-  box-shadow: inset 0 0 0 2px #9bffda, 0 0 12px #44ffb86e;
+  &[aria-pressed='true'] {
+    background: #087866;
+    box-shadow: 0 0 0 2px #9bffda, 0 0 12px #44ffb86e;
+  }
 }
 
 .lab [data-guard]::after {
@@ -177,54 +162,16 @@
   pointer-events: none;
 }
 
-/* ===== New effects ===== */
-.lab-new-effects {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 6px;
-  margin-bottom: 8px;
-
-  button {
-    display: grid;
-    justify-items: center;
-    gap: 2px;
-    padding: 5px 1px;
-    border: 1px solid #f5c51899;
-    border-radius: 12px;
-    background: linear-gradient(#6a3a8c, #43206a);
-    color: white;
-    font-size: clamp(10px, 2.8vw, 13px);
-    font-weight: 650;
-
-    &:active {
-      scale: 0.95;
-    }
-
-    &:disabled {
-      opacity: 0.5;
-    }
-
-    &.active {
-      box-shadow: 0 0 0 2px var(--accent);
-    }
+@media (max-height: 540px) and (orientation: landscape) {
+  .lab {
+    width: min(100%, 900px);
   }
 
-  img {
-    width: 26px;
-    height: 26px;
-    object-fit: contain;
+  .lab .game-area {
+    flex-direction: row;
   }
-}
 
-/* The original effects take one line to leave room for the cards */
-.lab-buttons button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 6px 2px;
-}
-
-.lab-buttons svg {
-  width: 24px;
-  height: 24px;
+  .lab .card-container {
+    --card-size: min(100cqh, calc((100cqw - 130px) / 2));
+  }
 }

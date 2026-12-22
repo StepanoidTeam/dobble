@@ -3,6 +3,19 @@ import { t } from '../helpers/i18n.js';
 
 export const IMMUNITY_MS = 1500;
 
+// Effects spin and recolour the whole circle. Its shadow must stay still,
+// so for that time a separate element casts it.
+function detachShadow($circle) {
+  const $shadow = document.createElement('div');
+  $shadow.className = 'card-shadow';
+  $circle.before($shadow);
+  $circle.classList.add('shadow-detached');
+  return () => {
+    $shadow.remove();
+    $circle.classList.remove('shadow-detached');
+  };
+}
+
 // Shared by multiplayer and the offline animation test page.
 export class AbilityPlayback {
   queue = [];
@@ -58,6 +71,7 @@ export class AbilityPlayback {
     const entry = this.current;
     entry.elapsed = performance.now() - this.startedAt;
     entry.active = () => this.current === entry && performance.now() - this.startedAt < entry.ability.DURATION_MS;
+    this.attachShadow = detachShadow($circle);
     this.detach = entry.ability.animate($circle, entry, () => {
       if (!entry.active()) return;
       this.finish();
@@ -70,6 +84,8 @@ export class AbilityPlayback {
   cancelAnimations() {
     this.detach?.();
     this.detach = null;
+    this.attachShadow?.();
+    this.attachShadow = null;
     for (const animation of this.animations) animation.cancel();
     this.animations = [];
   }

@@ -1,12 +1,14 @@
 import './components/card.js';
 import { AbilityPlayback, IMMUNITY_MS, renderAbilityNotice } from './abilities/playback.js';
-import { LAB_ABILITIES, NEW_ABILITIES } from './abilities/lab/index.js';
-import { createImage } from './abilities/lab/effect-utils.js';
+import { LAB_ABILITIES } from './abilities/lab/index.js';
 import { Guard, SUPPORT, showHint } from './abilities/support.js';
 import { initI18n, t } from './helpers/i18n.js';
 import { buildDeck, findCommonSymbol } from './helpers/deck.js';
+import { renderEmojiHtml } from './helpers/ui-utils.js';
 import { Random } from './helpers/seeded-random.js';
 import { EMOJIS_CLASSIC } from './emojis/emojis-classic.js';
+
+const LEFT_EFFECTS_COUNT = 4; // below the buffs, the rest go to the right
 
 const { deck } = buildDeck(EMOJIS_CLASSIC, 8);
 const guard = new Guard((key) => {
@@ -34,12 +36,12 @@ function showQueue() {
 
 function showEffect(current, immune) {
   cancelAnimationFrame(frame);
-  $hint.hidden = !!current || !!immune;
+  $title.hidden = !!current || !!immune;
   $reset.hidden = !current && !immune && !reflected.current && !reflected.immune;
   $time.textContent = '';
   renderAbilityNotice($notice, current, immune);
   showQueue();
-  for (const $btn of $labEffects.querySelectorAll('[data-effect]')) {
+  for (const $btn of $lab.querySelectorAll('[data-effect]')) {
     $btn.disabled = !!immune;
     $btn.classList.toggle('active', $btn.dataset.effect === current?.ability.KEY);
   }
@@ -84,20 +86,20 @@ function deal() {
   $hand.playAnimation('card-enter');
 }
 
-function renderNewEffects() {
-  for (const [key, { ICON }] of Object.entries(NEW_ABILITIES)) {
+function renderEffectButtons() {
+  Object.entries(LAB_ABILITIES).forEach(([key, { ICON }], i) => {
     const $btn = document.createElement('button');
     $btn.dataset.effect = key;
-    const $name = document.createElement('span');
-    $name.textContent = t(`ability.${key}`);
-    $btn.append(createImage(ICON), $name);
-    $newEffects.append($btn);
-  }
+    $btn.setAttribute('aria-label', t(`ability.${key}`));
+    $btn.title = t(`ability.${key}`);
+    $btn.innerHTML = renderEmojiHtml(ICON, 'classicSet');
+    (i < LEFT_EFFECTS_COUNT ? $effectsLeft : $effectsRight).append($btn);
+  });
 }
 
 await initI18n();
-renderNewEffects();
-$labEffects.addEventListener('click', (event) => {
+renderEffectButtons();
+$lab.addEventListener('click', (event) => {
   const $btn = event.target.closest('[data-effect]');
   if (!$btn) return;
   const defense = guard.intercept();

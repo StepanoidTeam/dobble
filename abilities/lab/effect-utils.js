@@ -31,7 +31,7 @@ export function createLayer($parent, className, { prepend = false } = {}) {
 
 export function createLabel($layer, text) {
   const $label = document.createElement('span');
-  $label.className = 'fx-label';
+  $label.className = 'card-label';
   $label.textContent = text;
   $layer.append($label);
   return $label;

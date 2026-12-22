@@ -67,15 +67,17 @@ export function animate($circle, state, onBreak) {
   const $ice = document.createElement('button');
   $ice.type = 'button';
   $ice.className = 'ice-shell';
-  $ice.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"></svg><span></span>';
+  $ice.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"></svg>';
   const $cracks = $ice.querySelector('svg');
-  const $label = $ice.querySelector('span');
+  // Outside the ice, so it does not cover the symbols
+  const $label = document.createElement('span');
+  $label.className = 'card-label';
   state.hits ??= 0;
   const refresh = () => {
     $label.textContent = t('ability.breakIce') + ' · ' + state.hits + '/' + HITS;
   };
   refresh();
-  $card.append($ice);
+  $card.append($ice, $label);
   const melt = $ice.animate(
     [{ opacity: 0 }, { opacity: 1, offset: 0.05 }, { opacity: 1, offset: 0.82 }, { opacity: 0 }],
     { duration: DURATION_MS, fill: 'forwards' },
@@ -110,5 +112,8 @@ export function animate($circle, state, onBreak) {
       onBreak();
     }
   });
-  return () => $ice.remove();
+  return () => {
+    $ice.remove();
+    $label.remove();
+  };
 }

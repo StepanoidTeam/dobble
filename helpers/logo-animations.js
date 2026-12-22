@@ -1,7 +1,14 @@
 // ===== Logo Icon Animations (Web Animations API) =====
 
 import { Random } from './seeded-random.js';
-import { Tornado, Acid, Freeze } from '../abilities/index.js';
+import { Acid } from '../abilities/index.js';
+import { AbilityPlayback } from '../abilities/playback.js';
+
+// The preview card gets the same effects as cards in the game
+const previewPlayback = new AbilityPlayback(
+  () => document.querySelector('#\\$cardPreview').$circle,
+  () => {},
+);
 
 const EFFECTS = {
   sepia: {
@@ -67,28 +74,16 @@ const EFFECTS = {
     options: { duration: 3000, easing: 'ease-in-out', direction: 'alternate' },
   },
   tornado: {
-    isAbility: true,
-    applyToCard($circle) {
-      Tornado.animate($circle);
-    },
+    ability: 'tornado',
   },
   acidTrip: {
-    isAbility: true,
-    applyToCard($circle) {
-      Acid.animate($circle);
-    },
+    ability: 'acid',
     applyToLogo($el) {
       Acid.animate($el);
     },
   },
   freeze: {
-    isAbility: true,
-    applyToCard($circle) {
-      Freeze.animate($circle);
-    },
-    applyToLogo($el) {
-      Freeze.animate($el);
-    },
+    ability: 'freeze',
   },
 };
 
@@ -166,6 +161,7 @@ export function playLogoEffect($logoIcon, { fromClick = false } = {}) {
     currentAnimation = null;
   }
   cancelPreviewAnimations();
+  previewPlayback.reset();
 
   // Reset inline filter so it doesn't stick
   $logoIcon.style.filter = '';
@@ -176,9 +172,8 @@ export function playLogoEffect($logoIcon, { fromClick = false } = {}) {
   const effect = EFFECTS[currentEffect];
 
   // Ability effects apply directly to the preview card
-  if (effect.isAbility) {
-    const $previewCircle = document.querySelector('#\\$cardPreview')?.$circle;
-    if ($previewCircle) effect.applyToCard($previewCircle);
+  if (effect.ability) {
+    previewPlayback.enqueue(effect.ability);
 
     if (effect.applyToLogo) effect.applyToLogo($logoIcon);
 

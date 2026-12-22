@@ -2,6 +2,7 @@
 .card-container {
   --card-size: min(50cqh, 420px);
   --emoji-size: calc(var(--card-size) * 0.1625);
+  --card-shadow: 0px 8px 10px 10px #3b0e74bf;
 
   display: flex;
   position: relative;
@@ -28,7 +29,7 @@
   overflow: hidden;
 
   /* box-shadow: 0 0 20px 20px #5d3293bf; */
-  box-shadow: 0px 8px 10px 10px #3b0e74bf;
+  box-shadow: var(--card-shadow);
   /* box-shadow: 0px 20px 50px 10px #4a1291; */
 
   background-image: url(../images/paper.png);
@@ -50,6 +51,19 @@
     pointer-events: none;
     user-select: none;
   }
+}
+
+/* Casts the shadow while an ability animates the circle */
+.card-shadow {
+  position: absolute;
+  width: 85%;
+  height: 85%;
+  border-radius: 50%;
+  box-shadow: var(--card-shadow);
+}
+
+.card-circle.shadow-detached {
+  box-shadow: none;
 }
 
 /* Ring segments around the card */
