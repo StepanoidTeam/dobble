@@ -55,7 +55,7 @@ import {
   revealBufferOverDeck,
   assignCardRoles,
 } from './helpers/card-animations.js';
-import { Guard, SUPPORT, showHint } from './abilities/support.js';
+import { Guard, SUPPORT, showGuardPop, showHint } from './abilities/support.js';
 import {
   FEEDBACK_CORRECT,
   FEEDBACK_WRONG,
@@ -2172,13 +2172,13 @@ const Game = {
       this.hintTimer = setTimeout(() => this.clearFriendHint(), 2200);
       return;
     }
-    if (!Object.hasOwn(ABILITIES, data.type) || this.effects.immune) return;
+    if (!Object.hasOwn(ABILITIES, data.type)) return;
+    // The attacker also sees whose mirror has worked, even while immune
+    if (data.reflected) this.showGuardWork('mirror', data.type, sender);
+    if (this.effects.immune) return;
     const guard = this.guard.intercept(data.reflected);
     if (guard) {
-      this.showSupportNotice(
-        { ICON: ABILITIES[data.type].ICON + ' ' + SUPPORT[guard].ICON },
-        sender,
-      );
+      this.showGuardWork(guard, data.type, sender);
       if (guard === 'mirror' && player.connected) {
         try {
           await this.mpSendAbility(data.from, data.type, true);
@@ -2190,6 +2190,14 @@ const Game = {
     }
     if (data.reflected) sender.name = '↩ ' + sender.name;
     this.effects.enqueue(data.type, sender);
+  },
+
+  showGuardWork(guardKey, abilityKey, sender) {
+    showGuardPop(this.$player, guardKey);
+    this.showSupportNotice(
+      { ICON: ABILITIES[abilityKey].ICON + ' ' + SUPPORT[guardKey].ICON },
+      sender,
+    );
   },
 
   showSupportNotice(ability, sender) {

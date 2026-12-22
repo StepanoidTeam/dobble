@@ -1,7 +1,7 @@
 import './components/card.js';
 import { AbilityPlayback, IMMUNITY_MS, renderAbilityNotice } from './abilities/playback.js';
 import { LAB_ABILITIES } from './abilities/lab/index.js';
-import { Guard, SUPPORT, showHint } from './abilities/support.js';
+import { Guard, SUPPORT, showGuardPop, showHint } from './abilities/support.js';
 import { initI18n, t } from './helpers/i18n.js';
 import { buildDeck, findCommonSymbol } from './helpers/deck.js';
 import { renderEmojiHtml } from './helpers/ui-utils.js';
@@ -103,14 +103,14 @@ $lab.addEventListener('click', (event) => {
   const $btn = event.target.closest('[data-effect]');
   if (!$btn) return;
   const defense = guard.intercept();
+  if (defense) showGuardPop($hand, defense);
   if (defense === 'mirror') {
+    // The attacker sees the mirror too
+    showGuardPop($deck, defense);
     reflected.enqueue($btn.dataset.effect, { name: t('test.me'), avatar: '🪞' });
     return;
   }
-  if (defense) {
-    $hand.animate([{ filter: 'drop-shadow(0 0 24px #70ffd2)' }, { filter: 'none' }], 600);
-    return;
-  }
+  if (defense) return;
   effects.enqueue($btn.dataset.effect, { name: t('test.me'), avatar: '🐼' });
   showQueue();
 });

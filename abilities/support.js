@@ -4,6 +4,8 @@ export const SUPPORT = {
   hint: { ICON: '💡', COOLDOWN_MS: 12000 },
 };
 
+const GUARD_POP_MS = 1500;
+
 export function showHint($deck, $hand) {
   const $$hand = [...$hand.querySelectorAll('.emoji-item')];
   const symbols = new Set($$hand.map(($el) => $el.dataset.symbol));
@@ -16,6 +18,37 @@ export function showHint($deck, $hand) {
   return () => {
     for (const $el of [$match, $other]) $el.classList.remove('friend-hint');
   };
+}
+
+// The guard icon appears over the card and dissolves in the air
+export function showGuardPop($card, key) {
+  const $icon = document.createElement('span');
+  $icon.className = 'guard-pop';
+  $icon.setAttribute('aria-hidden', 'true');
+  $icon.textContent = SUPPORT[key].ICON;
+  $card.append($icon);
+  const glow = 'drop-shadow(0 0 14px #70ffd2)';
+  $icon
+    .animate(
+      [
+        { opacity: 0, transform: 'scale(0.3)', filter: `blur(0) ${glow}` },
+        { opacity: 1, transform: 'scale(1.2)', offset: 0.14 },
+        { opacity: 1, transform: 'scale(1)', offset: 0.24 },
+        {
+          opacity: 1,
+          transform: 'scale(1)',
+          filter: `blur(0) ${glow}`,
+          offset: 0.5,
+        },
+        {
+          opacity: 0,
+          transform: 'translateY(-55%) scale(1.5)',
+          filter: `blur(10px) ${glow}`,
+        },
+      ],
+      { duration: GUARD_POP_MS, easing: 'ease-out' },
+    )
+    .finished.then(() => $icon.remove());
 }
 
 // One charge per recipient. A later guard replaces the previous one.
