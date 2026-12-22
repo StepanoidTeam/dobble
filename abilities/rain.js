@@ -1,4 +1,4 @@
-// ===== Rain: big drops soak into the card and dissolve the symbols, swipes dry it =====
+// ===== Rain: big drops soak into the card and dissolve the symbols, a finger rubs them dry =====
 
 import { t } from '../helpers/i18n.js';
 import { Random } from '../helpers/seeded-random.js';
@@ -8,8 +8,9 @@ import {
   createLabel,
   createLayer,
   getEmojis,
+  getSegmentDistance,
   getSymbolElement,
-  listenSwipes,
+  listenRubs,
   placeAt,
   randomBetween,
   syncAnimations,
@@ -28,6 +29,7 @@ const SOAK_MS = 650;
 const DISSOLVE_MS = 900;
 const DRY_MS = 900;
 const WIPE_MS = 260;
+const WIPE_RADIUS = 13; // % of the card, about half a symbol
 const DRY = 'blur(0em) saturate(1)';
 
 function createBlobRadius() {
@@ -98,7 +100,7 @@ function addSplash($layer, { x, y, puddleSize, radius, start }) {
   $layer.append($splash);
   const hit = start + FALL_MS;
   const at = (time) => time / DURATION_MS;
-  $splash.animate(
+  const animation = $splash.animate(
     [
       { transform: 'scale(0.15)', opacity: 0, offset: 0 },
       {
@@ -113,6 +115,7 @@ function addSplash($layer, { x, y, puddleSize, radius, start }) {
     ],
     { duration: DURATION_MS },
   );
+  return { $splash, animation };
 }
 
 export function animate($circle, state, onBreak) {
@@ -127,11 +130,10 @@ export function animate($circle, state, onBreak) {
   const $tip = createLayer($card, 'fx-tip');
   if (!state.wiped.size) createLabel($tip, t('ability.wipeRain'));
   const wetSpots = [];
-  const wipeAnimations = [];
 
   for (const drop of state.drops) {
     addDrop($drops, drop);
-    addSplash($puddles, drop);
+    const { $splash, animation: splashing } = addSplash($puddles, drop);
 
     const $item = $$emojis[drop.emojiIndex];
     if (!$item || state.wiped.has(drop.emojiIndex)) continue;
@@ -147,58 +149,61 @@ export function animate($circle, state, onBreak) {
     const $stain = $item.cloneNode(true);
     $stain.className = 'fx-stain';
     $stains.append($stain);
-    animateInOut(
+    const spreading = animateInOut(
       $stain,
       { transform: 'scale(1)', opacity: 0, filter: 'blur(0.03em)' },
       { transform: 'scale(1.75)', opacity: 0.7, filter: 'blur(0.17em)' },
       timing,
     );
-    animateInOut(
+    const fading = animateInOut(
       $symbol,
       { filter: DRY, opacity: 1 },
       { filter: 'blur(0.08em) saturate(0.65)', opacity: 0.6 },
       timing,
     );
-    wetSpots.push({ ...drop, $symbol, $stain });
+    const smears = [spreading, fading, splashing];
+    wetSpots.push({ ...drop, $symbol, $stain, $splash, smears });
   }
   syncAnimations($drops, state.elapsed);
 
-  function wipe({ $symbol, $stain }) {
+  // The smearing is cancelled, not just covered by a newer animation:
+  // otherwise the symbol can get smeared again as soon as it is dry
+  function wipe({ $symbol, $stain, $splash, smears }) {
     const timing = { duration: WIPE_MS, easing: 'ease-out', fill: 'forwards' };
     const { filter, opacity } = getComputedStyle($symbol);
-    wipeAnimations.push(
-      $symbol.animate(
-        [
-          { filter, opacity },
-          { filter: DRY, opacity: 1 },
-        ],
-        timing,
-      ),
-      $stain.animate(
-        [{ opacity: getComputedStyle($stain).opacity }, { opacity: 0 }],
-        timing,
-      ),
-    );
+    const traces = [$stain, $splash].map(($el) => {
+      const style = getComputedStyle($el);
+      return [$el, { opacity: style.opacity, transform: style.transform }];
+    });
+    const stainFilter = getComputedStyle($stain).filter;
+    smears.forEach((animation) => animation.cancel());
+
+    $symbol.animate([{ filter, opacity }, { filter: DRY, opacity: 1 }], {
+      ...timing,
+      fill: 'none',
+    });
+    $stain.style.filter = stainFilter;
+    for (const [$el, { opacity, transform }] of traces) {
+      $el.style.transform = transform;
+      $el.animate([{ opacity }, { opacity: 0 }], timing).onfinish = () =>
+        $el.remove();
+    }
   }
 
   let finishTimer;
   const startedAt = performance.now() - state.elapsed;
-  // Any swipe dries one symbol: the nearest wet one to its start
-  const stopListening = listenSwipes($card, (dx, dy, [x, y]) => {
+  // The finger dries every wet symbol it passes over
+  const stopListening = listenRubs($card, (from, to) => {
     if (!state.active()) return;
     const time = performance.now() - startedAt;
-    const getDistance = (spot) => Math.hypot(spot.x - x, spot.y - y);
-    const [spot] = wetSpots
-      .filter(
-        ({ emojiIndex, start }) =>
-          !state.wiped.has(emojiIndex) && time > start + FALL_MS,
-      )
-      .sort((a, b) => getDistance(a) - getDistance(b));
-    if (!spot) return;
-
-    state.wiped.add(spot.emojiIndex);
-    wipe(spot);
-    $tip.remove();
+    for (const spot of wetSpots) {
+      if (state.wiped.has(spot.emojiIndex)) continue;
+      if (time < spot.start + FALL_MS) continue;
+      if (getSegmentDistance([spot.x, spot.y], from, to) > WIPE_RADIUS) continue;
+      state.wiped.add(spot.emojiIndex);
+      wipe(spot);
+      $tip.remove();
+    }
     if (state.wiped.size < $$emojis.length) return;
     stopListening();
     finishTimer = setTimeout(onBreak, WIPE_MS);
@@ -207,7 +212,6 @@ export function animate($circle, state, onBreak) {
   return () => {
     clearTimeout(finishTimer);
     stopListening();
-    wipeAnimations.forEach((animation) => animation.cancel());
     for (const $layer of [$stains, $puddles, $drops, $tip]) $layer.remove();
   };
 }

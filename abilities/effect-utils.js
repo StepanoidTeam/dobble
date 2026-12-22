@@ -123,55 +123,61 @@ export function dropAndRemove($layer, duration = 550) {
   );
 }
 
-// ===== Swipes =====
+// ===== Swipes and rubs =====
 
-const SWIPE_DISTANCE = 0.15; // share of the card width
+// Shares of the card width
+const SWIPE_DISTANCE = 0.15;
+const RUB_DISTANCE = 0.06;
 
-// onSwipe(dx, dy, from) is called once per gesture, from is its start in % of
-// the card circle. Short taps still reach the symbols.
-export function listenSwipes($card, onSwipe) {
+// onMove(from, to, start) is called for every move after the finger has gone
+// minDistance away from its start. Points are in px. Short taps still reach
+// the symbols.
+function listenDrags($card, minDistance, onMove) {
   const listeners = new AbortController();
   const { signal } = listeners;
+  let pointerId = null;
   let start = null;
-  let isSwiped = false;
-
-  const toPercent = ({ x, y }) => {
-    const rect = $card.$circle.getBoundingClientRect();
-    return [
-      ((x - rect.left) * 100) / rect.width,
-      ((y - rect.top) * 100) / rect.height,
-    ];
-  };
+  let last = null;
+  let isDragged = false;
 
   $card.addEventListener(
     'pointerdown',
     (event) => {
-      start = { x: event.clientX, y: event.clientY };
-      isSwiped = false;
+      pointerId = event.pointerId;
+      start = last = [event.clientX, event.clientY];
+      isDragged = false;
     },
     { signal },
   );
   window.addEventListener(
     'pointermove',
     (event) => {
-      if (!start || isSwiped) return;
-      const dx = event.clientX - start.x;
-      const dy = event.clientY - start.y;
-      if (Math.hypot(dx, dy) < $card.offsetWidth * SWIPE_DISTANCE) return;
-      isSwiped = true;
-      onSwipe(dx, dy, toPercent(start));
+      if (!start || event.pointerId !== pointerId) return;
+      const point = [event.clientX, event.clientY];
+      const distance = Math.hypot(point[0] - start[0], point[1] - start[1]);
+      isDragged ||= distance >= $card.offsetWidth * minDistance;
+      if (!isDragged) return;
+      const from = last;
+      last = point;
+      onMove(from, point, start);
     },
     { signal },
   );
   for (const type of ['pointerup', 'pointercancel']) {
-    window.addEventListener(type, () => (start = null), { signal });
+    window.addEventListener(
+      type,
+      (event) => {
+        if (event.pointerId === pointerId) start = null;
+      },
+      { signal },
+    );
   }
-  // A swipe that ends on the same symbol is not a tap
+  // A drag that ends on the same symbol is not a tap
   $card.addEventListener(
     'click',
     (event) => {
-      if (isSwiped) event.stopPropagation();
-      isSwiped = false;
+      if (isDragged) event.stopPropagation();
+      isDragged = false;
     },
     { signal, capture: true },
   );
@@ -181,6 +187,29 @@ export function listenSwipes($card, onSwipe) {
     listeners.abort();
     $card.style.touchAction = '';
   };
+}
+
+// onSwipe(dx, dy) is called once per gesture
+export function listenSwipes($card, onSwipe) {
+  let swipedFrom = null;
+  return listenDrags($card, SWIPE_DISTANCE, (from, to, start) => {
+    if (swipedFrom === start) return;
+    swipedFrom = start;
+    onSwipe(to[0] - start[0], to[1] - start[1]);
+  });
+}
+
+// onRub(from, to) is called all the time while the finger moves over the card,
+// the points are in % of the card circle
+export function listenRubs($card, onRub) {
+  return listenDrags($card, RUB_DISTANCE, (from, to) => {
+    const rect = $card.$circle.getBoundingClientRect();
+    const toPercent = ([x, y]) => [
+      ((x - rect.left) * 100) / rect.width,
+      ((y - rect.top) * 100) / rect.height,
+    ];
+    onRub(toPercent(from), toPercent(to));
+  });
 }
 
 // Distance from a point to the segment a-b

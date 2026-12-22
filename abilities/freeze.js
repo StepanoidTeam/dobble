@@ -141,6 +141,13 @@ export function animate($circle, state, onBreak) {
     { duration: DURATION_MS, fill: 'forwards' },
   );
   melt.currentTime = state.elapsed;
+  // The symbols fade under the ice. AbilityPlayback syncs and cancels this one.
+  const clear = { filter: 'saturate(1) blur(0px)' };
+  const frozen = { filter: 'saturate(0.35) blur(1.5px)' };
+  $circle.animate(
+    [clear, { ...frozen, offset: 0.05 }, { ...frozen, offset: 0.82 }, clear],
+    { duration: DURATION_MS },
+  );
   $ice.addEventListener('click', (event) => {
     event.preventDefault();
     event.stopPropagation();
