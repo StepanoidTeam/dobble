@@ -15,7 +15,6 @@ const CARD_OPTIONS = { emojiSetKey: 'classicSet' };
 
 const { deck } = buildDeck(EMOJIS_CLASSIC, 8);
 const guard = new Guard((key) => {
-  for (const $btn of $labSupport.children) setSelected($btn, $btn.key === key);
   if (key) $hand.dataset.guard = SUPPORT[key].ICON;
   else delete $hand.dataset.guard;
 });
@@ -30,15 +29,23 @@ let frame;
 // Use the top card as the attacker in the local reflection preview.
 const reflected = new AbilityPlayback(() => $deck.$circle, (current, immune) => {
   $deck.classList.toggle('reflected', !!current);
-  $reset.hidden = !(current || immune || effects.current || effects.immune);
+  updateReset();
 });
 const effects = new AbilityPlayback(() => $hand.$circle, showEffect);
 
-// The same highlight as for a chosen ability in a match
-function setSelected($btn, isSelected) {
-  if (isSelected) $btn.select();
-  else $btn.deselect();
-  $btn.setAttribute('aria-pressed', String(isSelected));
+const getButtons = () => [...$lab.querySelectorAll('button-ability')];
+
+// Reset also skips the cooldowns, so it stays until the last one is over
+function updateReset() {
+  $reset.hidden = ![effects, reflected].some(({ current, immune }) => current || immune) &&
+    !getButtons().some(($btn) => $btn.onCooldown);
+}
+
+// As in a match: a used ability has to recharge
+function startCooldown($btn) {
+  const { COOLDOWN_MS } = SUPPORT[$btn.key] ?? ABILITIES[$btn.key];
+  $btn.startCooldown(COOLDOWN_MS, updateReset);
+  updateReset();
 }
 
 function showQueue() {
@@ -51,13 +58,12 @@ function showQueue() {
 function showEffect(current, immune) {
   cancelAnimationFrame(frame);
   $title.hidden = !!current || !!immune;
-  $reset.hidden = !current && !immune && !reflected.current && !reflected.immune;
+  updateReset();
   $time.textContent = '';
   renderAbilityNotice($notice, current, immune);
   showQueue();
   for (const $btn of [...$effectsLeft.children, ...$effectsRight.children]) {
     $btn.setAttribute('aria-disabled', String(!!immune));
-    setSelected($btn, $btn.key === current?.ability.KEY);
   }
   if (!current && !immune) return;
 
@@ -112,6 +118,8 @@ function reset() {
   effects.reset();
   reflected.reset();
   guard.set(null);
+  getButtons().forEach(($btn) => $btn.reset());
+  updateReset();
   clearTimeout(hintTimer);
   removeHint?.();
 }
@@ -141,8 +149,10 @@ function renderEffectButtons() {
 await initI18n();
 renderEffectButtons();
 $lab.addEventListener('click', (event) => {
-  const key = event.target.closest('button-ability')?.key;
-  if (!ABILITIES[key] || effects.immune) return;
+  const $btn = event.target.closest('button-ability');
+  const key = $btn?.key;
+  if (!ABILITIES[key] || $btn.onCooldown || effects.immune) return;
+  startCooldown($btn);
   const defense = guard.intercept();
   if (defense) showGuardPop($hand, defense);
   // The attacker sees the guard too
@@ -156,10 +166,11 @@ $lab.addEventListener('click', (event) => {
   showQueue();
 });
 $labSupport.addEventListener('click', (event) => {
-  const key = event.target.closest('button-ability')?.key;
-  if (SUPPORT[key]?.guard) {
-    guard.set(guard.key === key ? null : key);
-  }
+  const $btn = event.target.closest('button-ability');
+  const key = $btn?.key;
+  if (!key || $btn.onCooldown) return;
+  startCooldown($btn);
+  if (SUPPORT[key].guard) guard.set(key);
   if (key === 'hint') {
     clearTimeout(hintTimer);
     removeHint?.();
