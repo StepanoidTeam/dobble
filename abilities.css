@@ -434,6 +434,21 @@
   }
 }
 
+/* A low screen: two messages at once must not lie on the symbols */
+@media (max-height: 860px), (max-width: 420px) {
+  .screen:has(.mp-players-panel:not([hidden])) {
+    .ability-messages {
+      gap: 2px;
+    }
+
+    .ability-notice {
+      padding: 1px 8px;
+      font-size: 11px;
+      line-height: 1.2;
+    }
+  }
+}
+
 /* A narrow screen: my panel must not lie on the card */
 @media (max-width: 380px) {
   .screen:has(.mp-players-panel:not([hidden])) .mp-current-player {
