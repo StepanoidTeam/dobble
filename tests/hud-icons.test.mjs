@@ -24,7 +24,7 @@ test('game and tutorial HUD use eight decorative PNGs', () => {
 test('shield, mirror and tornado resolve to PNGs in ability renderers', () => {
   for (const symbol of ['🌪️', '🛡️', '🪞']) {
     const path = getEmojiImageUrl(symbol, 'classicSet');
-    assert.match(path, /\?v=hud2$/);
+    assert.match(path, /\?v=hud3$/);
     isPng(path);
     assert.ok(renderEmojiHtml(symbol, 'classicSet').includes(`src="${path}"`));
     if (symbol !== '🌪️') {

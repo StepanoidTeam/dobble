@@ -37,7 +37,7 @@ export function getEmojiImageUrl(emoji, setKey) {
   if (!folder) return null;
   // Refresh new and redrawn UI artwork without invalidating all deck art.
   const version = folder === 'classic'
-    ? ['🌪️', '🛡️', '🪞'].includes(emoji) ? '?v=hud2'
+    ? ['🌪️', '🛡️', '🪞'].includes(emoji) ? '?v=hud3'
       : ['🏆', '🔥'].includes(emoji) ? '?v=stats3' : ''
     : '';
   return `./images/emojis/${folder}/${encodeURIComponent(emoji)}.png${version}`;

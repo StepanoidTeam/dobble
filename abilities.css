@@ -377,5 +377,5 @@
   pointer-events: none;
 }
 
-[data-guard="🛡️"]::after { background-image: url('./images/emojis/classic/🛡️.png?v=hud2'); }
-[data-guard="🪞"]::after { background-image: url('./images/emojis/classic/🪞.png?v=hud2'); }
+[data-guard="🛡️"]::after { background-image: url('./images/emojis/classic/🛡️.png?v=hud3'); }
+[data-guard="🪞"]::after { background-image: url('./images/emojis/classic/🪞.png?v=hud3'); }
