@@ -406,6 +406,19 @@
   }
 }
 
+.mp-current-player.ability-targetable {
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 0 0 0 2px #76ffd0;
+  border-color: white;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mp-current-player.ability-targetable {
+    animation: support-glow 650ms ease-in-out infinite alternate;
+  }
+}
+
 /* While a guard is on, the ring around my card is turquoise */
 .guarded .card-player {
   --ring-purple: #35c9a5;

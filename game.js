@@ -83,7 +83,6 @@ import './components/button-ability.js';
 
 const SHIELD_EVENT = 'shieldWorked';
 const GUARD_BUSY_EVENT = 'guardBusy';
-const LONG_PRESS_MS = 400;
 const MP_WRONG_PENALTY_MS = 2000;
 const MP_ROOM_CODE_KEY = 'dobble_mp_room';
 
@@ -424,35 +423,13 @@ const Game = {
     // ===== Ability Events =====
     $screenGame.addEventListener('click', (e) => {
       const $btn = e.target.closest('button-ability');
-      if (!$btn) return;
-      if (isLongPress) {
-        isLongPress = false;
-        return;
+      if ($btn) this.abilityToggleSelect($btn.key);
+    });
+    $mpCurrentPlayer.addEventListener('click', () => {
+      if (SUPPORT[this.abilitySelected]?.guard) {
+        this.abilityUseOnPlayer(auth.currentUser?.uid);
       }
-      const isGuard = SUPPORT[$btn.key]?.guard;
-      if (isGuard && !$btn.selected) this.abilityGuardSelf($btn.key);
-      else this.abilityToggleSelect($btn.key);
     });
-    // A tap puts the guard on me, a long press lets me give it to a friend
-    let isLongPress = false;
-    let longPressTimer;
-    $screenGame.addEventListener('pointerdown', (e) => {
-      const key = e.target.closest('button-ability')?.key;
-      isLongPress = false;
-      clearTimeout(longPressTimer);
-      if (!SUPPORT[key]?.guard) return;
-      longPressTimer = setTimeout(() => {
-        // In a match of two there are only opponents
-        if (Object.keys(this.mpPlayers).length < 3 || this.guard.key) return;
-        if (this.abilitySelected === key) return;
-        isLongPress = true;
-        this.abilityToggleSelect(key);
-      }, LONG_PRESS_MS);
-    });
-    for (const type of ['pointerup', 'pointercancel']) {
-      window.addEventListener(type, () => clearTimeout(longPressTimer));
-    }
-    $supportPanel.addEventListener('contextmenu', (e) => e.preventDefault());
     $mpPlayersList.addEventListener('click', (e) => {
       if (!this.abilitySelected) return;
       const $row = e.target.closest('.mp-player-row');
@@ -2265,6 +2242,7 @@ const Game = {
     if (!this.mpCanUseAbilities()) return;
     const $btn = this.getAbilityBtn(key);
     if (!$btn || $btn.onCooldown) return;
+    if (SUPPORT[key]?.guard && this.guard.key) return;
 
     if (this.abilitySelected === key) {
       this.abilityCancelSelection();
@@ -2291,7 +2269,8 @@ const Game = {
     });
     const support = this.mpAbilitiesEnabled ? SUPPORT[this.abilitySelected] : null;
     $mpPlayersList.classList.toggle('support-targets', !!support);
-    $abilityHint.hidden = !hasTarget;
+    $mpCurrentPlayer.classList.toggle('ability-targetable', !!support?.guard);
+    $abilityHint.hidden = !hasTarget && !support?.guard;
     $abilityHint.textContent = t(support?.guard ? 'mp.chooseGuard' : 'mp.chooseTarget');
   },
 
@@ -2331,18 +2310,12 @@ const Game = {
     });
   },
 
-  abilityGuardSelf(key) {
-    const $btn = this.getAbilityBtn(key);
-    if (!this.mpCanUseAbilities() || $btn.onCooldown || !this.guard.put(key)) return;
-    $btn.startCooldown(SUPPORT[key].COOLDOWN_MS);
-  },
-
   async abilityUseOnPlayer(targetUid) {
     if (!this.mpCanUseAbilities() || !this.abilitySelected || !targetUid) return;
     const currentUid = auth?.currentUser?.uid;
     if (
       !currentUid ||
-      targetUid === currentUid ||
+      (targetUid === currentUid && !SUPPORT[this.abilitySelected]?.guard) ||
       !this.mpPlayers[targetUid]?.connected
     ) return;
 
@@ -2357,6 +2330,10 @@ const Game = {
       if (!SUPPORT[key]) this.abilityDeal($btn);
     });
 
+    if (targetUid === currentUid) {
+      this.guard.put(key);
+      return;
+    }
     try {
       await this.mpSendAbility(targetUid, key);
     } catch (err) {
