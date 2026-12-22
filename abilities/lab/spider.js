@@ -7,6 +7,8 @@ import {
   createLayer,
   createShade,
   dropAndRemove,
+  getEmojis,
+  getMatchIndex,
   getSegmentDistance,
   randomBetween,
   syncAnimations,
@@ -21,6 +23,7 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 const SPOKES = 12;
 const RINGS = 6;
 const WEAVE_MS = 700;
+const CRAWL_MS = 450;
 const BLADE_RADIUS = 6; // % of the card
 const CUT_SHARE_TO_BREAK = 0.6;
 
@@ -101,21 +104,25 @@ export function animate($circle, state, onBreak) {
   });
   $layer.append($svg);
 
-  // The spider weaves from the center, then waits at the edge
+  // The spider weaves from the center to the edge, then stops on the match
   const $spider = createImage(ICON, 'fx-spider-body');
   $layer.append($spider);
-  $spider.animate(
-    Array.from({ length: 13 }, (_, i) => {
-      const f = i / 12;
-      const angle = f * Math.PI * 3 - Math.PI * 0.25;
-      return {
-        left: `${50 + Math.cos(angle) * 40 * f}%`,
-        top: `${50 + Math.sin(angle) * 40 * f}%`,
-        rotate: `${(angle * 180) / Math.PI + 180}deg`,
-      };
-    }),
-    { duration: WEAVE_MS, fill: 'forwards' },
-  );
+  const spiral = Array.from({ length: 13 }, (_, i) => {
+    const f = i / 12;
+    const angle = f * Math.PI * 3 - Math.PI * 0.25;
+    return {
+      left: `${50 + Math.cos(angle) * 40 * f}%`,
+      top: `${50 + Math.sin(angle) * 40 * f}%`,
+      rotate: `${(angle * 180) / Math.PI + 180}deg`,
+      offset: (f * WEAVE_MS) / (WEAVE_MS + CRAWL_MS),
+    };
+  });
+  const $match = getEmojis($circle)[getMatchIndex($circle)];
+  const { left, top } = $match?.style ?? spiral.at(-1);
+  $spider.animate([...spiral, { left, top, rotate: '720deg' }], {
+    duration: WEAVE_MS + CRAWL_MS,
+    fill: 'forwards',
+  });
   const $label = createLabel($layer, t('ability.cutWeb'));
   syncAnimations($layer, state.elapsed);
 

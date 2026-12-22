@@ -3,12 +3,15 @@ import { AbilityPlayback, IMMUNITY_MS, renderAbilityNotice } from './abilities/p
 import { LAB_ABILITIES } from './abilities/lab/index.js';
 import { Guard, SUPPORT, showGuardPop, showHint } from './abilities/support.js';
 import { initI18n, t } from './helpers/i18n.js';
+import { flyCardDown } from './helpers/card-animations.js';
 import { buildDeck, findCommonSymbol } from './helpers/deck.js';
 import { renderEmojiHtml } from './helpers/ui-utils.js';
 import { Random } from './helpers/seeded-random.js';
 import { EMOJIS_CLASSIC } from './emojis/emojis-classic.js';
 
 const LEFT_EFFECTS_COUNT = 4; // below the buffs, the rest go to the right
+
+const CARD_OPTIONS = { emojiSetKey: 'classicSet' };
 
 const { deck } = buildDeck(EMOJIS_CLASSIC, 8);
 const guard = new Guard((key) => {
@@ -18,7 +21,13 @@ const guard = new Guard((key) => {
   if (key) $hand.dataset.guard = SUPPORT[key].ICON;
   else delete $hand.dataset.guard;
 });
+const NEXT_ROUND_DELAY_MS = 350; // the tapped symbol shows its reaction
+
 let match;
+let topCard;
+let bottomCard;
+let session = 0; // stops a card flight when the cards are dealt again
+let isTurnOver = false;
 let frame;
 // Use the top card as the attacker in the local reflection preview.
 const reflected = new AbilityPlayback(() => $deck.$circle, (current, immune) => {
@@ -57,12 +66,39 @@ function showEffect(current, immune) {
 }
 
 function checkSymbol(symbol, $el) {
-  if (effects.locksInput) return;
+  if (effects.locksInput || isTurnOver) return;
   $el.classList.remove('correct', 'wrong');
   $el.classList.add(match === symbol ? 'correct' : 'wrong');
   $el.addEventListener('animationend', () => {
     $el.classList.remove('correct', 'wrong');
   }, { once: true });
+  if (match === symbol) nextRound();
+}
+
+// As in a match: the top card flies to the hand and the debuff stays behind
+async function nextRound() {
+  isTurnOver = true;
+  const current = session;
+  await new Promise((resolve) => setTimeout(resolve, NEXT_ROUND_DELAY_MS));
+  if (current !== session) return;
+
+  effects.endCurrent();
+  reflected.endCurrent();
+  removeHint?.();
+  const flight = flyCardDown($deck, $hand);
+  await flight.finished;
+  if (current === session) {
+    // Move the symbols themselves, so nothing blinks
+    $hand.$circle.replaceChildren(...$deck.$circle.childNodes);
+    bottomCard = topCard;
+    topCard = Random.sample(deck.filter((card) => card !== bottomCard));
+    match = findCommonSymbol(topCard, bottomCard);
+    $deck.setEmojis(topCard, true, checkSymbol, CARD_OPTIONS);
+    $deck.playAnimation('card-enter');
+    isTurnOver = false;
+  }
+  $deck.classList.remove('card-flying');
+  flight.cancel();
 }
 
 let removeHint;
@@ -77,11 +113,12 @@ function reset() {
 
 function deal() {
   reset();
-  const [top, bottom] = Random.shuffle(deck);
-  match = findCommonSymbol(top, bottom);
-  const options = { emojiSetKey: 'classicSet' };
-  $deck.setEmojis(top, true, checkSymbol, options);
-  $hand.setEmojis(bottom, true, checkSymbol, options);
+  session++;
+  isTurnOver = false;
+  [topCard, bottomCard] = Random.shuffle(deck);
+  match = findCommonSymbol(topCard, bottomCard);
+  $deck.setEmojis(topCard, true, checkSymbol, CARD_OPTIONS);
+  $hand.setEmojis(bottomCard, true, checkSymbol, CARD_OPTIONS);
   $deck.playAnimation('card-enter');
   $hand.playAnimation('card-enter');
 }

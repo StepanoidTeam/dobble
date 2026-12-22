@@ -1744,6 +1744,9 @@ const Game = {
 
       this.mpTransition = this.transitionCards({
         flyDirection,
+        onBeforeFly: () => {
+          if (playerCardChanged) this.effects.endCurrent();
+        },
         onSwapRoles: () => {
           if (playerCardChanged) {
             // Both cards change — same 3-way rotation as solo:
@@ -1754,7 +1757,6 @@ const Game = {
             this.$player = prevDeck;
             this.$deck = prevBuffer;
             this.$buffer = prevPlayer;
-            this.effects.attach();
 
             // Pre-render new player card on the now-buffer element (hidden)
             if (cards.isPlayerDone) {

@@ -39,6 +39,12 @@ export class AbilityPlayback {
     if (!this.current) this.advance();
   }
 
+  // A debuff belongs to the card it was thrown at: the next card is clean.
+  // Attacks from the queue still wait for their turn.
+  endCurrent() {
+    if (this.current) this.finish();
+  }
+
   finish() {
     clearTimeout(this.timer);
     this.cancelAnimations();
@@ -60,8 +66,8 @@ export class AbilityPlayback {
     this.timer = setTimeout(() => this.finish(), ability.DURATION_MS);
   }
 
-  // After a win the same DOM card becomes the buffer. Move the effect
-  // to the new hand without restarting its timer or cancelling card flights.
+  // Can be called again for the current effect: it continues from the same
+  // moment and does not cancel card flights.
   attach() {
     if (!this.current) return;
     this.cancelAnimations();
