@@ -78,7 +78,7 @@ test('fully occupied word pool does not cause recursion or steal a key', async (
 
 // Exercise the multiplayer entry points against an in-memory RTDB double.
 // No live Firebase calls; the double models the create-only atomic claim.
-test('create, join and rejoin use the exact normalized code, including a collision', async () => {
+test('create, join and rejoin use the exact normalized code, including a collision', async (t) => {
   const { registerHooks } = await import('node:module');
   const rooms = { 'БАНАН': { hostUid: 'other', status: 'waiting' } };
   const dbMock = {
@@ -120,10 +120,16 @@ test('create, join and rejoin use the exact normalized code, including a collisi
         const parent = keys.slice(0,-1).reduce((o,k) => o[k] ??= {}, mock);
         parent[keys.at(-1)] = obj;
       }
-      export const update = set;
+      export async function update(path, changes) {
+        for (const [key, val] of Object.entries(changes)) await set(path + '/' + key, val);
+      }
       export const rtdbOnValue = () => {};
       export const rtdbOnDisconnect = () => {};
-      export const remove = () => {};
+      export async function remove(path) {
+        const keys = path.split('/');
+        const parent = keys.slice(0,-1).reduce((o,k) => o?.[k], mock);
+        if (parent) delete parent[keys.at(-1)];
+      }
       export const push = () => {};
       export const query = () => {};
       export const orderByChild = () => {};
@@ -157,6 +163,76 @@ test('create, join and rejoin use the exact normalized code, including a collisi
     await Multiplayer.rejoinRoom('груша');
     assert.equal(Multiplayer.roomCode, code);
     await assert.rejects(Multiplayer.joinRoom('bad/path'), /ROOM_NOT_FOUND/);
+
+    await t.test('finish, reset, change deck and play a second match in the same room', async () => {
+      const { findCommonSymbol } = await import('../helpers/deck.js');
+      const firstSymbols = Array.from({length: 57}, (_, i) => 'first-' + i);
+      const nextSymbols = Array.from({length: 57}, (_, i) => 'next-' + i);
+      const room = () => rooms[code];
+      const selectUser = async uid => {
+        dbMock.auth.currentUser.uid = uid;
+        await Multiplayer.rejoinRoom(code);
+      };
+      await selectUser('host');
+      assert.equal(await Multiplayer.startGame(firstSymbols, 3, 'classicSet'), false, 'original room waits until full');
+      room().maxPlayers = 2;
+      assert.equal(await Multiplayer.startGame(firstSymbols, 3, 'classicSet'), true);
+      assert.equal(await Multiplayer.returnToLobby(), false, 'cannot reset a running match');
+
+      // Complete first match using the existing claimRound entry point.
+      function matchSymbol(uid) {
+        return findCommonSymbol(room().game.centralCard, room().game.playerCards[uid]);
+      }
+      let rounds = 0;
+      while (room().status === 'playing' && rounds < 20) {
+        const uid = rounds % 2 === 0 ? 'host' : 'guest';
+        await selectUser(uid);
+        assert.equal(await Multiplayer.claimRound(matchSymbol(uid)), true);
+        rounds++;
+      }
+      assert.equal(room().status, 'finished');
+      assert.ok(rounds > 0);
+      assert.equal(room().players.host.cardsWon + room().players.guest.cardsWon, rounds);
+      const finished = room();
+      finished.wrongTaps = { guest: 123 };
+      finished.abilities = { host: { old: { type: 'tornado' } } };
+      finished.players.offline = { ...finished.players.guest, connected: false };
+
+      await selectUser('guest');
+      assert.equal(await Multiplayer.returnToLobby(), false, 'only host can request rematch');
+      assert.equal(room().status, 'finished');
+      await selectUser('host');
+      assert.equal(await Multiplayer.returnToLobby(), true);
+      assert.equal(Multiplayer.roomCode, code);
+      assert.equal(room().status, 'waiting');
+      assert.equal(room().rematch, true);
+      assert.equal(room().players.offline, undefined);
+      assert.equal(room().players.host.cardsWon, 0);
+      assert.equal(room().players.guest.score, 0);
+      assert.equal(room().game, null);
+      assert.equal(room().rounds, null);
+      assert.equal(room().wrongTaps, null);
+      assert.equal(room().abilities, null);
+      assert.equal(room().settings.symbolsPerCard, 3);
+
+      await selectUser('guest');
+      assert.equal(await Multiplayer.startGame(nextSymbols, 5, 'plantsSet'), false);
+      await selectUser('host');
+      room().maxPlayers = 4;
+      assert.equal(await Multiplayer.startGame(nextSymbols, 5, 'plantsSet'), true, 'rematch can start with two connected players');
+      assert.equal(room().settings.emojiSet, 'plantsSet');
+      assert.equal(room().settings.symbolsPerCard, 5);
+      assert.equal(room().game.currentRound, 0);
+      for (const card of [room().game.centralCard, ...Object.values(room().game.playerCards)]) {
+        assert.equal(card.length, 5);
+        assert.ok(card.every(symbol => symbol.startsWith('next-')));
+      }
+      await selectUser('guest');
+      assert.equal(await Multiplayer.claimRound(matchSymbol('guest')), true, 'round 0 can be claimed again');
+      assert.equal(room().players.guest.cardsWon, 1);
+      assert.equal(room().players.host.cardsWon, 0);
+      assert.equal(Multiplayer.roomCode, code);
+    });
 
     rooms['ВЕСНА'] = { hostUid:'old', status:'waiting', maxPlayers:3, players:{} };
     assert.equal(await Multiplayer.joinRoom('весна'), 'ВЕСНА');

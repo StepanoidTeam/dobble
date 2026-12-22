@@ -244,63 +244,84 @@ export const Multiplayer = {
     }
   },
 
+  // ===== Return to the same lobby after a match (Host Only) =====
+  async returnToLobby() {
+    const uid = auth.currentUser?.uid;
+    if (!uid || !this.isHost || !this.roomRef) return false;
+
+    const result = await runTransaction(this.roomRef, (room) => {
+      if (!room || room.hostUid !== uid || room.status !== 'finished') return;
+      const players = Object.fromEntries(
+        Object.entries(room.players || {})
+          .filter(([id, player]) => id === uid || player.connected)
+          .map(([id, player]) => [id, { ...player, score: 0, cardsWon: 0 }]),
+      );
+      return {
+        ...room,
+        status: 'waiting',
+        rematch: true,
+        players,
+        settings: {
+          ...room.settings,
+          symbolsPerCard: room.settings?.symbolsPerCard || room.game?.centralCard?.length || 8,
+        },
+        game: null,
+        rounds: null,
+        wrongTaps: null,
+        abilities: null,
+        lastActive: Date.now(),
+      };
+    }, { applyLocally: false });
+    return result.committed;
+  },
+
   // ===== Start Game (Host Only) =====
   async startGame(symbols, symbolsPerCard, emojiSet) {
-    if (!this.isHost || !this.roomCode) return;
+    const uid = auth.currentUser?.uid;
+    if (!uid || !this.isHost || !this.roomRef) return false;
 
-    const roomSnapshot = await get(this.roomRef);
-    const roomData = roomSnapshot.val();
-    const playerUids = Object.keys(roomData.players || {});
-
-    // Generate and shuffle deck
+    // Shuffle once so transaction retries do not change the selected deck.
     const { deck } = buildDeck(symbols, symbolsPerCard);
     const shuffledDeck = Random.shuffle(deck);
+    const startedAt = Date.now();
 
-    // Take cards: first = central, rest = shared draw pile
-    const totalCardsNeeded = 1 + CARDS_PER_PLAYER * playerUids.length;
-    const cardsToUse = shuffledDeck.slice(
-      0,
-      Math.min(totalCardsNeeded, shuffledDeck.length),
-    );
+    const result = await runTransaction(this.roomRef, (room) => {
+      if (!room || room.hostUid !== uid || room.status !== 'waiting') return;
+      const playerUids = Object.keys(room.players || {}).filter(id => room.players[id].connected);
+      if (!playerUids.includes(uid) || playerUids.length < 2 ||
+          (!room.rematch && playerUids.length < room.maxPlayers) ||
+          shuffledDeck.length < playerUids.length + 1) return;
 
-    const centralCard = cardsToUse[0];
-    const drawPile = cardsToUse.slice(1);
+      const cardsToUse = shuffledDeck.slice(0, 1 + CARDS_PER_PLAYER * playerUids.length);
+      const centralCard = cardsToUse[0];
+      const drawPile = cardsToUse.slice(1);
+      const playerCards = {}, playerCardIndices = {}, players = {};
+      playerUids.forEach((id, i) => {
+        playerCards[id] = drawPile[i];
+        playerCardIndices[id] = i;
+        players[id] = { ...room.players[id], score: 0, cardsWon: 0 };
+      });
 
-    // Each player gets their own card from the draw pile
-    const playerCardIndices = {};
-    const playerCards = {};
-    playerUids.forEach((uid, i) => {
-      playerCards[uid] = drawPile[i];
-      playerCardIndices[uid] = i;
-    });
+      return {
+        ...room,
+        status: 'playing',
+        players,
+        game: {
+          centralCard, drawPile, nextDrawIndex: playerUids.length,
+          playerCards, playerCardIndices, totalRounds: drawPile.length,
+          currentRound: 0, startedAt,
+          ...(room.rematch ? { roundKeyPrefix: `m${startedAt}_` } : {}),
+        },
+        settings: { ...room.settings, emojiSet, symbolsPerCard },
+        rounds: null,
+        abilities: null,
+        wrongTaps: null,
+        lastActive: startedAt,
+      };
+    }, { applyLocally: false });
 
-    // Build the game state — shared draw pile model
-    const gameState = {
-      centralCard,
-      drawPile,
-      nextDrawIndex: playerUids.length, // next card to deal from pile
-      playerCards, // current card per player
-      playerCardIndices, // which index each player drew from
-      totalRounds: drawPile.length,
-      currentRound: 0,
-      startedAt: Date.now(),
-    };
-
-    // Reset player scores
-    const playerUpdates = {};
-    playerUids.forEach((uid) => {
-      playerUpdates[`players/${uid}/score`] = 0;
-      playerUpdates[`players/${uid}/cardsWon`] = 0;
-    });
-
-    await update(this.roomRef, {
-      status: 'playing',
-      game: gameState,
-      'settings/emojiSet': emojiSet,
-      ...playerUpdates,
-    });
-
-    console.log('🎮 Game started! Rounds:', gameState.totalRounds);
+    if (result.committed) console.log('🎮 Game started!');
+    return result.committed;
   },
 
   // ===== Claim Round (Player taps correct symbol) =====
@@ -308,16 +329,19 @@ export const Multiplayer = {
     const uid = auth.currentUser?.uid;
     if (!uid || !this.roomCode) return false;
 
-    const roomSnapshot = await get(this.roomRef);
+    const roomRef = this.roomRef;
+    const roomCode = this.roomCode;
+    const roomSnapshot = await get(roomRef);
     const roomData = roomSnapshot.val();
 
-    if (roomData.status !== 'playing') return false;
+    if (roomData?.status !== 'playing' || roomRef !== this.roomRef) return false;
 
     const game = roomData.game;
     const currentRound = game.currentRound;
 
     // Check if this round already claimed
-    const roundRef = ref(rtdb, `rooms/${this.roomCode}/rounds/${currentRound}`);
+    const roundKey = (game.roundKeyPrefix || '') + currentRound;
+    const roundRef = ref(rtdb, `rooms/${roomCode}/rounds/${roundKey}`);
     const roundSnapshot = await get(roundRef);
     if (roundSnapshot.exists()) {
       console.log('🎮 Round already claimed');
@@ -350,6 +374,13 @@ export const Multiplayer = {
       return false;
     }
 
+    // A delayed write from an old match must not mutate the new match.
+    const latest = (await get(roomRef)).val();
+    if (roomRef !== this.roomRef || latest?.status !== 'playing' ||
+        latest.game?.startedAt !== game.startedAt ||
+        latest.game?.roundKeyPrefix !== game.roundKeyPrefix ||
+        latest.game?.currentRound !== currentRound) return false;
+
     // Winner takes the central card (score), gets it as their new card
     // A new card from the draw pile becomes the new central card
     const nextDrawIndex = game.nextDrawIndex || 0;
@@ -372,7 +403,7 @@ export const Multiplayer = {
       updates['status'] = 'finished';
     }
 
-    await update(this.roomRef, updates);
+    await update(roomRef, updates);
 
     console.log('🎮 Round claimed by', uid, 'symbol:', symbol);
     return true;
@@ -625,7 +656,7 @@ export const Multiplayer = {
 
     // Only rejoin if game is still active and player is in the room
     if (!roomData.players?.[uid]) throw new Error('NOT_IN_ROOM');
-    if (roomData.status !== 'playing' && roomData.status !== 'waiting') {
+    if (!['playing', 'waiting', 'finished'].includes(roomData.status)) {
       throw new Error('GAME_NOT_ACTIVE');
     }
 

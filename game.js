@@ -17,6 +17,7 @@ import {
   getLang,
 } from './helpers/i18n.js';
 import { normalizeRoomCode } from './helpers/room-codes.js';
+import { rankPlayers } from './helpers/mp-rankings.js';
 import { roundUiNumber, renderAvatarHtml } from './helpers/ui-utils.js';
 import {
   EMOJI_SET_STORAGE_KEY,
@@ -212,6 +213,7 @@ const Game = {
     this.updateTimerDisplay(this.getTimePerCardSeconds());
     this.updateRotationDisplay(this.iconRotationDegrees);
     if ($langSelect) $langSelect.value = getLang();
+    if (this._mpRematchDraft) this.mpPopulateRematchSettings();
   },
 
   loadEmojiSetPreference() {
@@ -394,6 +396,16 @@ const Game = {
     $btnCopyCode.addEventListener('click', () => this.mpCopyCode());
     $btnLeaveLobby.addEventListener('click', () => this.mpLeaveRoom());
     $btnMpResultsMenu.addEventListener('click', () => this.quitGame());
+    $btnMpReplay.addEventListener('click', () => this.mpReturnToLobby());
+    $btnRematchStart.addEventListener('click', () => this.mpStartGame(this._mpRematchDraft));
+    $rematchDeck.addEventListener('change', () => {
+      if (!this._mpRematchDraft) return;
+      this._mpRematchDraft.emojiSet = $rematchDeck.value;
+      this.mpPopulateRematchSettings();
+    });
+    $rematchSymbols.addEventListener('change', () => {
+      if (this._mpRematchDraft) this._mpRematchDraft.symbolsPerCard = Number($rematchSymbols.value);
+    });
 
     // ===== Ability Events =====
     $screenGame.addEventListener('click', (e) => {
@@ -1015,6 +1027,9 @@ const Game = {
   },
 
   quitGame() {
+    clearTimeout(this._mpLetsPlayTimer);
+    this._mpLetsPlayTimer = null;
+    Multiplayer.onRoomUpdate = null;
     this.isPlaying = false;
     this.isInputLocked = false;
     this.stopCardTimer();
@@ -1213,10 +1228,19 @@ const Game = {
     }
   },
 
-  mpEnterLobby(roomCode) {
+  mpEnterLobby(roomCode, roomData = null) {
+    this.mpSession++;
+    this._mpStartingGame = false;
+    clearTimeout(this._mpLetsPlayTimer);
     this._mpLetsPlayShowing = false;
     this._mpLetsPlayTimer = null;
     this._mpLobbyPrevUids = new Set();
+    this._mpRematchDraft = null;
+    this._mpStartingRequest = false;
+    this._mpConnectedCount = 0;
+    this._mpReplayPending = false;
+    $rematchSettings.hidden = true;
+    $countdownOverlay.hidden = true;
     $lobbyLetsPlay.hidden = true;
     this.showScreen($screenLobby);
     $lobbyRoomCode.textContent = roomCode;
@@ -1227,12 +1251,48 @@ const Game = {
     Multiplayer.onPlayerLeft = (uid) => {
       console.log('🎮 Player timed out:', uid);
     };
+    if (roomData) this.mpRenderLobby(roomData);
+    else {
+      const session = this.mpSession;
+      Multiplayer.getRoomData().then(data => {
+        if (session === this.mpSession && Multiplayer.roomCode === roomCode &&
+            !$screenLobby.hidden) this.mpRenderLobby(data);
+      }).catch(console.warn);
+    }
+  },
+
+  mpPopulateRematchSettings() {
+    const draft = this._mpRematchDraft;
+    if (!draft) return;
+    $rematchDeck.replaceChildren(...EMOJI_SETS.map(set => {
+      const option = document.createElement('option');
+      option.value = set.key;
+      option.textContent = t('emojiSet.' + set.key);
+      return option;
+    }));
+    $rematchDeck.value = draft.emojiSet;
+    const orders = getValidOrders(this.getCurrentSymbols(draft.emojiSet).length);
+    const valid = orders.map(order => order.symbolsPerCard);
+    if (!valid.includes(draft.symbolsPerCard)) draft.symbolsPerCard = valid.at(-1);
+    $rematchSymbols.replaceChildren(...valid.map(count => {
+      const option = document.createElement('option');
+      option.value = count;
+      option.textContent = count;
+      return option;
+    }));
+    $rematchSymbols.value = draft.symbolsPerCard;
   },
 
   mpRenderLobby(roomData) {
     if (!roomData) return;
-    // Don't update lobby once Let's Play is showing
-    if (this._mpLetsPlayShowing) return;
+    if (roomData.status === 'playing') {
+      clearTimeout(this._mpLetsPlayTimer);
+      this._mpLetsPlayTimer = null;
+      $lobbyLetsPlay.hidden = true;
+      this.mpStartPlaying(roomData);
+      return;
+    }
+    if (roomData.status !== 'waiting' || this._mpLetsPlayShowing) return;
 
     const currentUid = auth?.currentUser?.uid;
     const players = roomData.players || {};
@@ -1295,8 +1355,31 @@ const Game = {
 
     // Update status text
     const connectedCount = playerEntries.filter(([, p]) => p.connected).length;
+    this._mpConnectedCount = connectedCount;
     $lobbyStatus.textContent =
       t('mp.waitingPlayers') + ` (${connectedCount}/${maxPlayers})`;
+
+    if (roomData.rematch) {
+      // Keep the lobby open until the host has chosen the next match's settings.
+      clearTimeout(this._mpLetsPlayTimer);
+      this._mpLetsPlayTimer = null;
+      $rematchSettings.hidden = !Multiplayer.isHost;
+      if (Multiplayer.isHost) {
+        if (!this._mpRematchDraft) {
+          const emojiSet = EMOJI_SETS.some(set => set.key === roomData.settings?.emojiSet)
+            ? roomData.settings.emojiSet : this.selectedEmojiSetKey;
+          this._mpRematchDraft = { emojiSet, symbolsPerCard: roomData.settings?.symbolsPerCard || 8 };
+          this.mpPopulateRematchSettings();
+        }
+        const ready = connectedCount >= 2;
+        $btnRematchStart.disabled = !ready || this._mpStartingRequest;
+        if (ready) $lobbyStatus.textContent = t('mp.ready') + ` (${connectedCount}/${maxPlayers})`;
+      } else {
+        this._mpRematchDraft = null;
+        $lobbyStatus.textContent = t('mp.hostSettings');
+      }
+      return;
+    }
 
     // Auto-start when room is full — show "Let's Play!" for everyone
     if (
@@ -1305,10 +1388,12 @@ const Game = {
       !this._mpLetsPlayTimer &&
       !this._mpLetsPlayShowing
     ) {
+      const session = this.mpSession;
       this._mpLetsPlayTimer = setTimeout(() => {
         this._mpLetsPlayTimer = null;
+        if (session !== this.mpSession || $screenLobby.hidden) return;
         this.mpShowLetsPlay(() => {
-          if (Multiplayer.isHost) this.mpStartGame();
+          if (session === this.mpSession && Multiplayer.isHost && !$screenLobby.hidden) this.mpStartGame();
         });
       }, 2000);
     }
@@ -1319,10 +1404,6 @@ const Game = {
       this._mpLetsPlayTimer = null;
     }
 
-    // If game started by host, transition to game screen
-    if (roomData.status === 'playing') {
-      this.mpStartPlaying(roomData);
-    }
   },
 
   _mpBuildLobbyList(roomData, playerEntries, maxPlayers, currentUid, newUids) {
@@ -1407,16 +1488,30 @@ const Game = {
       });
   },
 
-  async mpStartGame() {
-    if (!Multiplayer.isHost) return;
+  async mpStartGame(draft = null) {
+    if (!Multiplayer.isHost || this._mpStartingRequest) return;
+    this._mpStartingRequest = true;
+    $btnRematchStart.disabled = true;
+    const code = Multiplayer.roomCode;
     try {
-      await Multiplayer.startGame(
-        Random.shuffle(this.getCurrentSymbols()),
-        this.getEffectiveOrder() + 1,
-        this.selectedEmojiSetKey,
+      const emojiSet = draft?.emojiSet || this.selectedEmojiSetKey;
+      const symbolsPerCard = draft?.symbolsPerCard || this.getEffectiveOrder() + 1;
+      const started = await Multiplayer.startGame(
+        Random.shuffle(this.getCurrentSymbols(emojiSet)),
+        symbolsPerCard,
+        emojiSet,
       );
+      if (!started && Multiplayer.roomCode === code && !$screenLobby.hidden) {
+        $lobbyStatus.textContent = t('mp.restartError');
+      }
     } catch (err) {
       console.log('🎮 Start game error:', err.message);
+      if (Multiplayer.roomCode === code && !$screenLobby.hidden) $lobbyStatus.textContent = t('mp.restartError');
+    } finally {
+      this._mpStartingRequest = false;
+      if (Multiplayer.roomCode === code && !$screenLobby.hidden) {
+        $btnRematchStart.disabled = this._mpConnectedCount < 2;
+      }
     }
   },
 
@@ -1442,7 +1537,10 @@ const Game = {
         this.mpRejoinGame(roomData);
         return true;
       } else if (roomData.status === 'waiting') {
-        this.mpEnterLobby(savedRoom);
+        this.mpEnterLobby(savedRoom, roomData);
+        return true;
+      } else if (roomData.status === 'finished') {
+        this.mpOpenSavedResults(roomData);
         return true;
       }
     } catch (err) {
@@ -1461,7 +1559,9 @@ const Game = {
       if (roomData.status === 'playing') {
         this.mpRejoinGame(roomData);
       } else if (roomData.status === 'waiting') {
-        this.mpEnterLobby(savedRoom);
+        this.mpEnterLobby(savedRoom, roomData);
+      } else if (roomData.status === 'finished') {
+        this.mpOpenSavedResults(roomData);
       }
       return true;
     } catch {
@@ -1473,6 +1573,7 @@ const Game = {
   mpRejoinGame(roomData) {
     this.mpSession++;
     this.mpLastRenderedRound = -1;
+    this.mpMatchStartedAt = roomData.game?.startedAt;
     this.mpLastPopupRound = -1;
     this.mpLastPlayerCard = null;
     this.mpLastWrongTaps = {};
@@ -1488,6 +1589,7 @@ const Game = {
     this.assignCardRoles();
 
     this.showScreen($screenGame);
+    $countdownOverlay.hidden = true;
     this.mpToggleHud(true);
 
     $mpPlayersPanel.hidden = false;
@@ -1504,19 +1606,7 @@ const Game = {
     this.mpRenderCards(roomData);
     this.mpListenAbilities();
 
-    Multiplayer.onRoomUpdate = (data) => {
-      if (!data) return;
-      if (data.status === 'finished') {
-        this.mpRenderPlayersList(data);
-        this.mpShowRoundPopup(data);
-        this.mpFinishAfterTransition(data);
-        return;
-      }
-      this.mpRenderPlayersList(data);
-      this.mpShowRoundPopup(data);
-      this.mpShowWrongTapPopup(data);
-      this.mpRenderCards(data);
-    };
+    Multiplayer.onRoomUpdate = data => this.mpHandlePlayingUpdate(data);
 
     console.log('🎮 Rejoined active game');
   },
@@ -1525,9 +1615,13 @@ const Game = {
     // Prevent re-entry if already started
     if (this._mpStartingGame) return;
     this._mpStartingGame = true;
+    this._mpRematchDraft = null;
+    this._mpLetsPlayShowing = false;
+    this._mpLatestRoomData = roomData;
 
     this.mpSession++;
     this.mpLastRenderedRound = -1;
+    this.mpMatchStartedAt = roomData.game?.startedAt;
     this.mpLastPopupRound = -1;
     this.mpLastPlayerCard = null;
     this.mpLastWrongTaps = {};
@@ -1544,6 +1638,7 @@ const Game = {
     this.assignCardRoles();
 
     this.showScreen($screenGame);
+    $countdownOverlay.hidden = true;
     this.mpToggleHud(true);
 
     // Show player list panel
@@ -1554,33 +1649,42 @@ const Game = {
     $abilitiesPanel.hidden = false;
     this.abilityResetAll();
 
-    // Show countdown then start
+    // Keep the latest snapshot while the countdown is running.
+    const session = this.mpSession;
+    Multiplayer.onRoomUpdate = data => {
+      if (data) this._mpLatestRoomData = data;
+    };
     this.mpShowCountdown(() => {
+      if (session !== this.mpSession || !Multiplayer.roomCode) return;
       this.isPlaying = true;
       this.isInputLocked = false;
       this._mpStartingGame = false;
 
-      // Render initial cards
-      this.mpRenderCards(roomData);
-
-      // Listen for incoming abilities
-      this.mpListenAbilities();
-
-      // Listen for further updates
-      Multiplayer.onRoomUpdate = (data) => {
-        if (!data) return;
-        if (data.status === 'finished') {
-          this.mpRenderPlayersList(data);
-          this.mpShowRoundPopup(data);
-          this.mpFinishAfterTransition(data);
-          return;
-        }
-        this.mpRenderPlayersList(data);
-        this.mpShowRoundPopup(data);
-        this.mpShowWrongTapPopup(data);
-        this.mpRenderCards(data);
-      };
+      Multiplayer.onRoomUpdate = data => this.mpHandlePlayingUpdate(data);
+      const latest = this._mpLatestRoomData || roomData;
+      this.mpMatchStartedAt = latest.game?.startedAt;
+      if (latest.status === 'playing') this.mpListenAbilities();
+      this.mpHandlePlayingUpdate(latest);
     });
+  },
+
+  mpHandlePlayingUpdate(data) {
+    if (!data) return;
+    if (data.status === 'waiting' && data.rematch) {
+      this.isPlaying = false;
+      this.mpStopGameEffects();
+      this.mpEnterLobby(Multiplayer.roomCode, data);
+      return;
+    }
+    if (data.status !== 'finished' && data.status !== 'playing') return;
+    this.mpRenderPlayersList(data);
+    this.mpShowRoundPopup(data);
+    if (data.status === 'finished') {
+      this.mpFinishAfterTransition(data);
+      return;
+    }
+    this.mpShowWrongTapPopup(data);
+    this.mpRenderCards(data);
   },
 
   mpShowCountdown(onComplete) {
@@ -1589,9 +1693,11 @@ const Game = {
     $overlay.hidden = false;
 
     const steps = ['3', '2', '1', t('game.go')];
+    const session = this.mpSession;
     let index = 0;
 
     const showNext = () => {
+      if (session !== this.mpSession) return;
       if (index >= steps.length) {
         $overlay.hidden = true;
         onComplete();
@@ -1816,7 +1922,7 @@ const Game = {
     const prevRound = currentRound - 1;
     if (prevRound < 0 || prevRound <= this.mpLastPopupRound) return;
 
-    const roundData = roomData.rounds?.[prevRound];
+    const roundData = roomData.rounds?.[(game.roundKeyPrefix || '') + prevRound];
     if (!roundData) return;
 
     this.mpLastPopupRound = prevRound;
@@ -1861,7 +1967,8 @@ const Game = {
 
     for (const [uid, timestamp] of Object.entries(wrongTaps)) {
       if (uid === currentUid) continue;
-      if (timestamp <= (this.mpLastWrongTaps[uid] || 0)) continue;
+      if (timestamp <= (this.mpLastWrongTaps[uid] || 0) ||
+          timestamp < (roomData.game?.startedAt || 0)) continue;
 
       this.mpLastWrongTaps[uid] = timestamp;
       const name = roomData.players?.[uid]?.displayName || '???';
@@ -1884,14 +1991,8 @@ const Game = {
         )
         .finished.then(() => $popup.remove());
 
-      // Clear the wrong tap after showing
-      setTimeout(() => {
-        const wrongRef = ref(
-          rtdb,
-          `rooms/${Multiplayer.roomCode}/wrongTaps/${uid}`,
-        );
-        remove(wrongRef);
-      }, 1000);
+      // The host clears old wrong taps when starting another match.
+      // Do not delete another player's key (or a tap from a later match).
     }
   },
 
@@ -1949,27 +2050,24 @@ const Game = {
     $mpPlayersPanel.hidden = true;
     $abilitiesPanel.hidden = true;
     this.mpStopGameEffects();
-    localStorage.removeItem(MP_ROOM_CODE_KEY);
-    Multiplayer.cleanup();
+    // Keep room membership and heartbeat alive on the results screen.
+    this.mpWatchResults();
+    const session = this.mpSession;
 
-    // Sort players by cardsWon
-    const players = roomData.players || {};
-    const sorted = Object.entries(players).sort(
-      ([, a], [, b]) => (b.cardsWon || 0) - (a.cardsWon || 0),
-    );
-
+    const rankings = rankPlayers(roomData.players);
+    const winners = rankings.filter(player => player.place === 1);
     const uid = auth?.currentUser?.uid;
-    const winnerName = sorted[0]?.[1]?.displayName || '???';
-    const isWinner = sorted[0]?.[0] === uid;
+    const winnerName = winners[0]?.data?.displayName || '???';
+    const isWinner = winners.some(player => player.uid === uid);
 
     // Show winner announcement with countdown overlay
     const $overlay = $countdownOverlay;
     const $number = $countdownNumber;
     $overlay.hidden = false;
 
-    const winnerText = isWinner
-      ? t('gameover.win')
-      : `${winnerName} ${t('mp.wins')}`;
+    const winnerText = winners.length > 1
+      ? t('mp.tie')
+      : isWinner ? t('gameover.win') : `${winnerName} ${t('mp.wins')}`;
     $number.textContent = winnerText;
 
     if (isWinner) launchConfetti();
@@ -1985,26 +2083,74 @@ const Game = {
       )
       .finished.then(() => {
         setTimeout(() => {
+          if (session !== this.mpSession) return;
           $overlay.hidden = true;
           stopConfetti();
-          this.mpShowResults(sorted, uid);
+          this.mpShowResults(rankings, uid);
         }, 2000);
       });
   },
 
-  mpShowResults(sorted, currentUid) {
+  mpOpenSavedResults(roomData) {
+    this.isPlaying = false;
+    this.mpStopGameEffects();
+    this.mpWatchResults();
+    this.mpShowResults(rankPlayers(roomData.players), auth.currentUser?.uid);
+  },
+
+  mpWatchResults() {
+    this._mpReplayPending = false;
+    Multiplayer.onRoomUpdate = data => {
+      if (!data) return;
+      if (data.status === 'waiting' && data.rematch) {
+        this.mpEnterLobby(Multiplayer.roomCode, data);
+      } else if (data.status === 'playing') {
+        this.mpStartPlaying(data);
+      } else if (data.status === 'finished') {
+        this.mpUpdateReplayControls();
+      }
+    };
+  },
+
+  mpUpdateReplayControls() {
+    $btnMpReplay.hidden = !Multiplayer.isHost || !Multiplayer.roomCode;
+    $btnMpReplay.disabled = this._mpReplayPending;
+    $mpReplayWaiting.hidden = Multiplayer.isHost || !Multiplayer.roomCode;
+    $mpReplayWaiting.textContent = t('mp.waitingHost');
+  },
+
+  async mpReturnToLobby() {
+    if (!Multiplayer.isHost || this._mpReplayPending) return;
+    const code = Multiplayer.roomCode;
+    this._mpReplayPending = true;
+    this.mpUpdateReplayControls();
+    try {
+      if (!await Multiplayer.returnToLobby()) throw new Error('REMATCH_NOT_AVAILABLE');
+      // The existing room listener moves every player back to the lobby.
+    } catch (err) {
+      console.warn('Unable to return to lobby', err);
+      if (Multiplayer.roomCode === code && !$screenMpResults.hidden) {
+        this._mpReplayPending = false;
+        this.mpUpdateReplayControls();
+        $mpReplayWaiting.hidden = false;
+        $mpReplayWaiting.textContent = t('mp.restartError');
+      }
+    }
+  },
+
+  mpShowResults(rankings, currentUid) {
     const placeEmojis = ['🥇', '🥈', '🥉'];
 
     $mpResultsTitle.textContent = `🏆 ${t('mp.results')}`;
     $mpResultsList.innerHTML = '';
 
-    sorted.forEach(([uid, data], index) => {
+    rankings.forEach(({ uid, data, place }) => {
       const $row = document.createElement('div');
       $row.className = 'mp-result-row';
-      if (index === 0) $row.classList.add('mp-result-row--winner');
+      if (place === 1) $row.classList.add('mp-result-row--winner');
       if (uid === currentUid) $row.classList.add('mp-result-row--me');
 
-      const placeIcon = placeEmojis[index] || `${index + 1}`;
+      const placeIcon = placeEmojis[place - 1] || `${place}`;
       const avatarHtml = renderAvatarHtml(
         data.avatar,
         this.useCustomEmojiRender,
@@ -2022,6 +2168,7 @@ const Game = {
       $mpResultsList.appendChild($row);
     });
 
+    this.mpUpdateReplayControls();
     this.showScreen($screenMpResults);
   },
 
@@ -2041,6 +2188,8 @@ const Game = {
   },
 
   async mpLeaveRoom() {
+    this.mpSession++;
+    Multiplayer.onRoomUpdate = null;
     if (this._mpLetsPlayTimer) {
       clearTimeout(this._mpLetsPlayTimer);
       this._mpLetsPlayTimer = null;
@@ -2167,6 +2316,7 @@ const Game = {
     const eventRef = push(inbox);
     await set(eventRef, {
       type, from, ...extra, timestamp: Date.now(), round: this.mpLastRenderedRound,
+      ...(this.mpMatchStartedAt ? { matchStartedAt: this.mpMatchStartedAt } : {}),
     });
     console.log('🎮 Ability sent', type, targetUid);
     setTimeout(() => remove(eventRef).catch(console.warn), 2000);
@@ -2192,6 +2342,7 @@ const Game = {
   },
 
   async mpReceiveAbility(data) {
+    if (!this.isPlaying || (data.matchStartedAt && data.matchStartedAt !== this.mpMatchStartedAt)) return;
     const player = this.mpPlayers[data.from];
     if (!player || data.from === auth.currentUser?.uid) return;
     const sender = {

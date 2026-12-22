@@ -341,3 +341,19 @@
 .mp-result-cards-icon {
   font-size: 16px;
 }
+
+
+.rematch-settings {
+  width: min(100%, 380px);
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(20, 8, 36, 0.4);
+}
+.rematch-settings select { max-width: 55%; min-width: 0; }
+.rematch-settings .btn-primary { width: 100%; }
+#\$screenLobby:has(.rematch-settings:not([hidden])) {
+  justify-content: safe center;
+  padding: 12px;
+  gap: 12px;
+  overflow-y: auto;
+}

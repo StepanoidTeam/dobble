@@ -10,7 +10,7 @@ let currentLang = DEFAULT_LANG;
 let translations = {};
 
 async function loadTranslations(lang) {
-  const res = await fetch(`./i18n/${lang}.json?v=roomwords2`);
+  const res = await fetch(`./i18n/${lang}.json?v=rematch1`);
   return res.json();
 }
 
