@@ -18,10 +18,18 @@ import { Profile } from './profile.js';
 
 const LEADERBOARD_COLLECTION = 'leaderboard';
 const LEADERBOARD_LIMIT = 50;
+const SUBMIT_WAIT_MS = 3000; // offline the submit never ends
 
 export const Leaderboard = {
+  submitting: null,
+
   // ===== Submit Score =====
-  async submitScore({
+  submitScore(result) {
+    this.submitting = this.sendScore(result);
+    return this.submitting;
+  },
+
+  async sendScore({
     score,
     timeMs,
     bestStreak,
@@ -94,6 +102,11 @@ export const Leaderboard = {
     $leaderboardEmpty.hidden = true;
     $leaderboardList.innerHTML = '';
 
+    // The score of the game that has just ended must be in the list
+    await Promise.race([
+      this.submitting,
+      new Promise((resolve) => setTimeout(resolve, SUBMIT_WAIT_MS)),
+    ]);
     const entries = await this.fetchTopScores();
 
     $leaderboardLoading.hidden = true;

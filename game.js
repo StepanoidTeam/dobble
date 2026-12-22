@@ -418,9 +418,15 @@ const Game = {
     $btnMenuExit.addEventListener('click', () => this.quitGame());
     $btnPlayAgain.addEventListener('click', () => this.startGame());
     $btnMenu.addEventListener('click', () => this.quitGame());
-    $btnLeaderboard.addEventListener('click', () => this.showLeaderboard());
+    $btnLeaderboard.addEventListener('click', () => this.showLeaderboard($screenStart));
+    $btnGameOverLeaderboard.addEventListener('click', () =>
+      this.showLeaderboard($screenGameOver),
+    );
+    $btnMpResultsLeaderboard.addEventListener('click', () =>
+      this.showLeaderboard($screenMpResults),
+    );
     $btnLeaderboardBack.addEventListener('click', () =>
-      this.showScreen($screenStart),
+      this.showScreen(this.$leaderboardReturnTo),
     );
 
     // ===== Multiplayer Events =====
@@ -1178,7 +1184,8 @@ const Game = {
     $screenResetConfirm.hidden = true;
   },
 
-  showLeaderboard() {
+  showLeaderboard($returnTo) {
+    this.$leaderboardReturnTo = $returnTo;
     this.showScreen($screenLeaderboard);
     Leaderboard.render();
   },

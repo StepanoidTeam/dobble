@@ -12,7 +12,7 @@
       content="black-translucent"
     />
     <title data-i18n="game.title">Dobble</title>
-    <link rel="stylesheet" href="style.css?v=flat1" />
+    <link rel="stylesheet" href="style.css?v=leaders1" />
     <link rel="shortcut icon" href="./images/favicon.png" type="image/x-icon" />
     <script type="importmap">
       {
@@ -41,6 +41,7 @@
           "./abilities/playback.js": "./abilities/playback.js?v=guard1",
           "./abilities/support.js": "./abilities/support.js?v=ring1",
           "./abilities/index.js": "./abilities/index.js?v=debuffs9",
+          "./leaderboard.js": "./leaderboard.js?v=leaders1",
           "./tutorial.js": "./tutorial.js?v=mascot1",
           "./helpers/logo-animations.js": "./helpers/logo-animations.js?v=mascot1",
           "./helpers/confetti.js": "./helpers/confetti.js?v=confetti2",
@@ -54,7 +55,7 @@
         }
       }
     </script>
-    <script src="./game.js?v=pill1" type="module" defer></script>
+    <script src="./game.js?v=leaders1" type="module" defer></script>
   </head>
   <body>
     <!-- Pictures of the deck are loading, does not block anything -->
@@ -859,6 +860,10 @@
         >
           Играть снова
         </button>
+        <button id="$btnGameOverLeaderboard" class="btn-secondary">
+          <span aria-hidden="true">🏆</span>
+          <span data-i18n="btn.leaderboard">Лидерборд</span>
+        </button>
         <button id="$btnMenu" class="btn-secondary" data-i18n="btn.menu">
           В меню
         </button>
@@ -874,6 +879,10 @@
       <div class="flex-col gap-4">
         <button id="$btnMpReplay" class="btn-primary" data-i18n="btn.playAgain" hidden>Играть снова</button>
         <p id="$mpReplayWaiting" class="lobby-status" data-i18n="mp.waitingHost" hidden>Хост может начать новую игру</p>
+        <button id="$btnMpResultsLeaderboard" class="btn-secondary">
+          <span aria-hidden="true">🏆</span>
+          <span data-i18n="btn.leaderboard">Лидерборд</span>
+        </button>
         <button
           id="$btnMpResultsMenu"
           class="btn-secondary"
