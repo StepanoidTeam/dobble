@@ -1,6 +1,6 @@
 // ===== Spider: a web covers the card, swipe to cut it =====
 
-import { t } from '../../helpers/i18n.js';
+import { t } from '../helpers/i18n.js';
 import {
   createImage,
   createLabel,
@@ -15,9 +15,11 @@ import {
 } from './effect-utils.js';
 
 export const DURATION_MS = 10000;
+export const COOLDOWN_MS = 12000;
 export const ICON = '🕷️';
 export const KEY = 'spider';
 export const LOCKS_INPUT = true;
+export const TRACKS_MATCH = true;
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const SPOKES = 12;

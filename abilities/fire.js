@@ -10,6 +10,7 @@ import {
 } from './effect-utils.js';
 
 export const DURATION_MS = 7000;
+export const COOLDOWN_MS = 8000;
 export const ICON = '🔥';
 export const KEY = 'fire';
 

@@ -1,8 +1,11 @@
 // ===== <button-ability> Web Component =====
 // Self-contained ability button with SVG cooldown progress.
 // Usage: <button-ability data-ability="tornado" data-icon="🌪️"></button-ability>
-// API:  .select(), .deselect(), .startCooldown(ms), .reset()
+// API:  .select(), .deselect(), .startCooldown(ms, onReady), .reset()
+//       .setAbility({ key, icon, label }) — the button can change its ability
 //       .selected (bool), .onCooldown (bool), .key (string)
+
+import { renderEmojiHtml } from '../helpers/ui-utils.js';
 
 const CIRCLE_DASH = 150.8;
 
@@ -44,11 +47,28 @@ class ButtonAbility extends HTMLElement {
     svg.appendChild(this._$progress);
 
     // Icon
-    const $icon = document.createElement('span');
-    $icon.className = 'ability-icon';
-    $icon.textContent = this.dataset.icon || '';
+    this._$icon = document.createElement('span');
+    this._$icon.className = 'ability-icon';
+    this._renderIcon();
 
-    this.append(svg, $icon);
+    this.append(svg, this._$icon);
+  }
+
+  _renderIcon() {
+    const { icon } = this.dataset;
+    this._$icon.innerHTML = icon ? renderEmojiHtml(icon, 'classicSet') : '';
+  }
+
+  setAbility({ key, icon, label }) {
+    this._ensureBuilt();
+    this.dataset.ability = key;
+    this.dataset.icon = icon;
+    this.setAttribute('aria-label', label);
+    this._renderIcon();
+    this._$icon.animate(
+      [{ scale: 0 }, { scale: 1.3, offset: 0.6 }, { scale: 1 }],
+      { duration: 350, easing: 'ease-out' },
+    );
   }
 
   get key() {
@@ -75,7 +95,7 @@ class ButtonAbility extends HTMLElement {
     this.classList.remove('selected');
   }
 
-  startCooldown(durationMs) {
+  startCooldown(durationMs, onReady) {
     this._ensureBuilt();
     this._onCooldown = true;
     this.classList.add('cooldown');
@@ -94,6 +114,7 @@ class ButtonAbility extends HTMLElement {
         this.classList.remove('cooldown');
         this._$progress.style.strokeDashoffset = `${CIRCLE_DASH}`;
         this._cooldownRaf = null;
+        onReady?.();
       }
     };
 

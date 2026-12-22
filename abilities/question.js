@@ -15,6 +15,7 @@ import {
 } from './effect-utils.js';
 
 export const DURATION_MS = 4500;
+export const COOLDOWN_MS = 9000;
 export const ICON = '❓';
 export const KEY = 'question';
 

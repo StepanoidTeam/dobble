@@ -64,3 +64,28 @@ button-ability {
     box-shadow: 0 0 20px rgba(245, 197, 24, 0.8);
   }
 }
+
+.ability-icon img,
+.notice-icons img {
+  display: block;
+  width: 1.2em;
+  height: 1.2em;
+  object-fit: contain;
+}
+
+.notice-icons {
+  font-size: 1.35em;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* A used debuff leaves the slot, a new one comes when the ring is full */
+#\$abilitiesPanel button-ability.cooldown {
+  opacity: 0.75;
+
+  .ability-icon {
+    scale: 0;
+    transition: scale 200ms ease-in;
+  }
+}

@@ -1,14 +1,13 @@
 // ===== Rain: big drops soak into the card and dissolve the symbols, swipes dry it =====
 
-import { t } from '../../helpers/i18n.js';
-import { Random } from '../../helpers/seeded-random.js';
+import { t } from '../helpers/i18n.js';
+import { Random } from '../helpers/seeded-random.js';
 import {
   animateInOut,
   createImage,
   createLabel,
   createLayer,
   getEmojis,
-  getSegmentDistance,
   getSymbolElement,
   listenSwipes,
   placeAt,
@@ -17,6 +16,7 @@ import {
 } from './effect-utils.js';
 
 export const DURATION_MS = 8000;
+export const COOLDOWN_MS = 9000;
 export const ICON = '💧';
 export const KEY = 'rain';
 
@@ -28,7 +28,6 @@ const SOAK_MS = 650;
 const DISSOLVE_MS = 900;
 const DRY_MS = 900;
 const WIPE_MS = 260;
-const WIPE_RADIUS = 14; // % of the card
 const DRY = 'blur(0em) saturate(1)';
 
 function createBlobRadius() {
@@ -184,23 +183,25 @@ export function animate($circle, state, onBreak) {
 
   let finishTimer;
   const startedAt = performance.now() - state.elapsed;
-  const stopListening = listenSwipes($card, {
-    onMove(from, to) {
-      if (!state.active()) return;
-      const time = performance.now() - startedAt;
-      for (const spot of wetSpots) {
-        if (state.wiped.has(spot.emojiIndex)) continue;
-        if (time < spot.start + FALL_MS) continue; // the drop is still falling
-        if (getSegmentDistance([spot.x, spot.y], from, to) > WIPE_RADIUS)
-          continue;
-        state.wiped.add(spot.emojiIndex);
-        wipe(spot);
-        $tip.remove();
-      }
-      if (state.wiped.size < $$emojis.length) return;
-      stopListening();
-      finishTimer = setTimeout(onBreak, WIPE_MS);
-    },
+  // Any swipe dries one symbol: the nearest wet one to its start
+  const stopListening = listenSwipes($card, (dx, dy, [x, y]) => {
+    if (!state.active()) return;
+    const time = performance.now() - startedAt;
+    const getDistance = (spot) => Math.hypot(spot.x - x, spot.y - y);
+    const [spot] = wetSpots
+      .filter(
+        ({ emojiIndex, start }) =>
+          !state.wiped.has(emojiIndex) && time > start + FALL_MS,
+      )
+      .sort((a, b) => getDistance(a) - getDistance(b));
+    if (!spot) return;
+
+    state.wiped.add(spot.emojiIndex);
+    wipe(spot);
+    $tip.remove();
+    if (state.wiped.size < $$emojis.length) return;
+    stopListening();
+    finishTimer = setTimeout(onBreak, WIPE_MS);
   });
 
   return () => {

@@ -1,6 +1,6 @@
 // ===== Knight: a chess horse jumps from symbol to symbol =====
 
-import { Random } from '../../helpers/seeded-random.js';
+import { Random } from '../helpers/seeded-random.js';
 import {
   createImage,
   createLayer,
@@ -9,8 +9,10 @@ import {
 } from './effect-utils.js';
 
 export const DURATION_MS = 8000;
+export const COOLDOWN_MS = 7000;
 export const ICON = '♟️';
 export const KEY = 'knight';
+export const TRACKS_MATCH = true;
 
 const JUMP_MS = 340;
 const REST_MS = 330;
@@ -21,6 +23,7 @@ const JUMP_COUNT = Math.floor((DURATION_MS - LEAVE_MS) / (JUMP_MS + REST_MS));
 
 // Visits every symbol before it comes back to one, the last jump is on the match
 function createRoute(count, matchIndex) {
+  if (!count) return []; // the waiting card has no symbols
   const route = [];
   const length = matchIndex < 0 ? JUMP_COUNT : JUMP_COUNT - 1;
   while (route.length < length) {

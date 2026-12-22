@@ -1,6 +1,6 @@
 // ===== Lock: chains cover the card, one of three keys opens them =====
 
-import { t } from '../../helpers/i18n.js';
+import { t } from '../helpers/i18n.js';
 import {
   createImage,
   createLabel,
@@ -10,6 +10,7 @@ import {
 } from './effect-utils.js';
 
 export const DURATION_MS = 10000;
+export const COOLDOWN_MS = 12000;
 export const ICON = '🔒';
 export const KEY = 'lock';
 export const LOCKS_INPUT = true;

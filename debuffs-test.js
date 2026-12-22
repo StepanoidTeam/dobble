@@ -1,6 +1,6 @@
 import './components/card.js';
 import { AbilityPlayback, IMMUNITY_MS, renderAbilityNotice } from './abilities/playback.js';
-import { LAB_ABILITIES } from './abilities/lab/index.js';
+import { ABILITIES } from './abilities/index.js';
 import { Guard, SUPPORT, showGuardPop, showHint } from './abilities/support.js';
 import { initI18n, t } from './helpers/i18n.js';
 import { flyCardDown } from './helpers/card-animations.js';
@@ -33,8 +33,8 @@ let frame;
 const reflected = new AbilityPlayback(() => $deck.$circle, (current, immune) => {
   $deck.classList.toggle('reflected', !!current);
   $reset.hidden = !(current || immune || effects.current || effects.immune);
-}, LAB_ABILITIES);
-const effects = new AbilityPlayback(() => $hand.$circle, showEffect, LAB_ABILITIES);
+});
+const effects = new AbilityPlayback(() => $hand.$circle, showEffect);
 
 function showQueue() {
   const count = effects.queue.length;
@@ -124,7 +124,7 @@ function deal() {
 }
 
 function renderEffectButtons() {
-  Object.entries(LAB_ABILITIES).forEach(([key, { ICON }], i) => {
+  Object.entries(ABILITIES).forEach(([key, { ICON }], i) => {
     const $btn = document.createElement('button');
     $btn.dataset.effect = key;
     $btn.setAttribute('aria-label', t(`ability.${key}`));
@@ -141,9 +141,9 @@ $lab.addEventListener('click', (event) => {
   if (!$btn) return;
   const defense = guard.intercept();
   if (defense) showGuardPop($hand, defense);
+  // The attacker sees the guard too
+  if (defense) showGuardPop($deck, defense);
   if (defense === 'mirror') {
-    // The attacker sees the mirror too
-    showGuardPop($deck, defense);
     reflected.enqueue($btn.dataset.effect, { name: t('test.me'), avatar: '🪞' });
     return;
   }

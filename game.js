@@ -47,6 +47,8 @@ import {
   playLogoPress,
   startAutoPlay,
   stopAutoPlay,
+  isPreviewDebuffed,
+  stopPreviewDebuff,
 } from './helpers/logo-animations.js';
 import {
   flyCardDown,
@@ -77,6 +79,7 @@ import './components/card.js';
 import './components/player.js';
 import './components/button-ability.js';
 
+const SHIELD_EVENT = 'shieldWorked';
 const MP_WRONG_PENALTY_MS = 2000;
 const MP_ROOM_CODE_KEY = 'dobble_mp_room';
 
@@ -550,7 +553,12 @@ const Game = {
 
       $cardPreview.updateRingProgress(remaining);
 
-      if (remaining <= 0 && !this.isPreviewTransitioning) {
+      // The next card waits until the debuff is over
+      if (
+        remaining <= 0 &&
+        !this.isPreviewTransitioning &&
+        !isPreviewDebuffed()
+      ) {
         this.isPreviewTransitioning = true;
         const exitAnim = $cardPreview.playAnimation('card-exit');
 
@@ -577,6 +585,7 @@ const Game = {
   },
 
   renderPreviewCard() {
+    stopPreviewDebuff();
     const stats = this.getCurrentDeckStats();
     const symbolsPerCard = stats ? stats.symbolsPerCard : 8;
     const previewSymbols = Random.shuffle(this.getCurrentSymbols()).slice(
@@ -698,6 +707,7 @@ const Game = {
     } else {
       this.stopPreviewCycle();
       stopAutoPlay();
+      stopPreviewDebuff();
     }
   },
 
@@ -1780,7 +1790,10 @@ const Game = {
       try {
         await this.mpTransition;
       } finally {
-        if (session === this.mpSession) this.mpTransition = null;
+        if (session === this.mpSession) {
+          this.mpTransition = null;
+          if (!playerCardChanged) this.effects.retarget();
+        }
       }
     }
   },
@@ -2085,6 +2098,27 @@ const Game = {
     $screenGame.querySelectorAll('button-ability').forEach(($btn) => {
       $btn.reset();
     });
+    this.abilityDealAll();
+  },
+
+  // Every player starts with three random debuffs
+  abilityDealAll() {
+    const $$slots = [...$abilitiesPanel.children];
+    for (const $slot of $$slots) delete $slot.dataset.ability;
+    for (const $slot of $$slots) this.abilityDeal($slot);
+  },
+
+  // A new debuff for the slot: not the used one and not from the other slots
+  abilityDeal($slot) {
+    const taken = [...$abilitiesPanel.children].map(($btn) => $btn.key);
+    const key = Random.sample(
+      Object.keys(ABILITIES).filter((name) => !taken.includes(name)),
+    );
+    $slot.setAbility({
+      key,
+      icon: ABILITIES[key].ICON,
+      label: t(`ability.${key}`),
+    });
   },
 
   async abilityUseOnPlayer(targetUid) {
@@ -2103,7 +2137,9 @@ const Game = {
     const $btn = this.getAbilityBtn(key);
     this.abilityCancelSelection();
 
-    $btn.startCooldown(ability.COOLDOWN_MS);
+    $btn.startCooldown(ability.COOLDOWN_MS, () => {
+      if (!SUPPORT[key]) this.abilityDeal($btn);
+    });
 
     if (targetUid === currentUid) {
       this.guard.set(key);
@@ -2117,14 +2153,15 @@ const Game = {
     }
   },
 
-  async mpSendAbility(targetUid, type, reflected = false) {
+  // extra: { reflected } for a returned attack, { attack } for a blocked one
+  async mpSendAbility(targetUid, type, extra = {}) {
     const from = auth.currentUser?.uid;
     if (!from || !Multiplayer.roomCode || from === targetUid) return;
     // Separate IDs prevent simultaneous attacks and hints from erasing each other.
     const inbox = ref(rtdb, `rooms/${Multiplayer.roomCode}/abilities/${targetUid}`);
     const eventRef = push(inbox);
     await set(eventRef, {
-      type, from, reflected, timestamp: Date.now(), round: this.mpLastRenderedRound,
+      type, from, ...extra, timestamp: Date.now(), round: this.mpLastRenderedRound,
     });
     console.log('🎮 Ability sent', type, targetUid);
     setTimeout(() => remove(eventRef).catch(console.warn), 2000);
@@ -2174,6 +2211,13 @@ const Game = {
       this.hintTimer = setTimeout(() => this.clearFriendHint(), 2200);
       return;
     }
+    // My attack has hit a shield. Older versions ignore this event.
+    if (data.type === SHIELD_EVENT) {
+      if (Object.hasOwn(ABILITIES, data.attack)) {
+        this.showGuardWork('shield', data.attack, sender);
+      }
+      return;
+    }
     if (!Object.hasOwn(ABILITIES, data.type)) return;
     // The attacker also sees whose mirror has worked, even while immune
     if (data.reflected) this.showGuardWork('mirror', data.type, sender);
@@ -2181,12 +2225,15 @@ const Game = {
     const guard = this.guard.intercept(data.reflected);
     if (guard) {
       this.showGuardWork(guard, data.type, sender);
-      if (guard === 'mirror' && player.connected) {
-        try {
-          await this.mpSendAbility(data.from, data.type, true);
-        } catch (err) {
-          console.warn('Unable to return debuff', err);
+      if (!player.connected) return;
+      try {
+        if (guard === 'mirror') {
+          await this.mpSendAbility(data.from, data.type, { reflected: true });
+        } else {
+          await this.mpSendAbility(data.from, SHIELD_EVENT, { attack: data.type });
         }
+      } catch (err) {
+        console.warn('Unable to answer the attack', err);
       }
       return;
     }
@@ -2196,15 +2243,12 @@ const Game = {
 
   showGuardWork(guardKey, abilityKey, sender) {
     showGuardPop(this.$player, guardKey);
-    this.showSupportNotice(
-      { ICON: ABILITIES[abilityKey].ICON + ' ' + SUPPORT[guardKey].ICON },
-      sender,
-    );
+    this.showSupportNotice(ABILITIES[abilityKey], sender, SUPPORT[guardKey]);
   },
 
-  showSupportNotice(ability, sender) {
+  showSupportNotice(ability, sender, guard) {
     clearTimeout(this.supportTimer);
-    renderAbilityNotice($supportNotice, { ability, sender });
+    renderAbilityNotice($supportNotice, { ability, sender, guard });
     this.supportTimer = setTimeout(() => {
       $supportNotice.hidden = true;
     }, 2200);

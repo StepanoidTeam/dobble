@@ -1,6 +1,6 @@
 // ===== Shared Helpers for Lab Abilities =====
 
-import { getEmojiImageUrl } from '../../emojis/emoji-images.js';
+import { getEmojiImageUrl } from '../emojis/emoji-images.js';
 
 export function randomBetween(min, max) {
   return min + Math.random() * (max - min);
@@ -23,10 +23,13 @@ export function getSymbolElement($item) {
 
 // Index of the symbol that is also on the other card, -1 if there is none
 export function getMatchIndex($circle) {
-  const $$cards = $circle
-    .closest('.game-area')
-    .querySelectorAll('.card-deck, .card-player');
+  // There is no second card in the menu
+  const $$cards =
+    $circle
+      .closest('.game-area')
+      ?.querySelectorAll('.card-deck, .card-player') ?? [];
   const $other = [...$$cards].find(($card) => !$card.contains($circle));
+  if (!$other) return -1;
   const symbols = new Set(
     getEmojis($other.$circle).map(($el) => $el.dataset.symbol),
   );
@@ -124,12 +127,11 @@ export function dropAndRemove($layer, duration = 550) {
 
 const SWIPE_DISTANCE = 0.15; // share of the card width
 
-// onSwipe(dx, dy) is called once per gesture, onMove(from, to) for every part
-// of its path, in % of the card circle. Short taps still reach the symbols.
-export function listenSwipes($card, { onSwipe, onMove }) {
+// onSwipe(dx, dy, from) is called once per gesture, from is its start in % of
+// the card circle. Short taps still reach the symbols.
+export function listenSwipes($card, onSwipe) {
   const listeners = new AbortController();
   const { signal } = listeners;
-  let last = null;
   let start = null;
   let isSwiped = false;
 
@@ -145,7 +147,6 @@ export function listenSwipes($card, { onSwipe, onMove }) {
     'pointerdown',
     (event) => {
       start = { x: event.clientX, y: event.clientY };
-      last = start;
       isSwiped = false;
     },
     { signal },
@@ -153,17 +154,12 @@ export function listenSwipes($card, { onSwipe, onMove }) {
   window.addEventListener(
     'pointermove',
     (event) => {
-      if (!start) return;
-      const point = { x: event.clientX, y: event.clientY };
-      const dx = point.x - start.x;
-      const dy = point.y - start.y;
-      if (!isSwiped) {
-        if (Math.hypot(dx, dy) < $card.offsetWidth * SWIPE_DISTANCE) return;
-        isSwiped = true;
-        onSwipe?.(dx, dy);
-      }
-      onMove?.(toPercent(last), toPercent(point));
-      last = point;
+      if (!start || isSwiped) return;
+      const dx = event.clientX - start.x;
+      const dy = event.clientY - start.y;
+      if (Math.hypot(dx, dy) < $card.offsetWidth * SWIPE_DISTANCE) return;
+      isSwiped = true;
+      onSwipe(dx, dy, toPercent(start));
     },
     { signal },
   );

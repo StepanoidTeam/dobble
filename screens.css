@@ -83,6 +83,12 @@
 .card-preview {
   width: min(40vw, 180px);
   height: min(40vw, 180px);
+  isolation: isolate; /* debuffs stay under the menu buttons */
+
+  /* the play button covers this place */
+  .card-label {
+    display: none;
+  }
 }
 
 /* ===== Play Type Screen ===== */

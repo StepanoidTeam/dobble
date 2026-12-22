@@ -1,5 +1,6 @@
 import { ABILITIES } from './index.js';
 import { t } from '../helpers/i18n.js';
+import { renderEmojiHtml } from '../helpers/ui-utils.js';
 
 export const IMMUNITY_MS = 1500;
 
@@ -23,8 +24,7 @@ export class AbilityPlayback {
   immune = false;
   animations = [];
 
-  constructor(getCircle, onChange, abilities = ABILITIES) {
-    this.abilities = abilities;
+  constructor(getCircle, onChange) {
     this.getCircle = getCircle;
     this.onChange = onChange;
   }
@@ -34,8 +34,8 @@ export class AbilityPlayback {
   }
 
   enqueue(type, sender) {
-    if (this.immune || !Object.hasOwn(this.abilities, type)) return;
-    this.queue.push({ ability: this.abilities[type], sender });
+    if (this.immune || !Object.hasOwn(ABILITIES, type)) return;
+    this.queue.push({ ability: ABILITIES[type], sender });
     if (!this.current) this.advance();
   }
 
@@ -64,6 +64,11 @@ export class AbilityPlayback {
     this.startedAt = performance.now();
     this.attach();
     this.timer = setTimeout(() => this.finish(), ability.DURATION_MS);
+  }
+
+  // A rival has won the round: my card stays, but the match on it is new
+  retarget() {
+    if (this.current?.ability.TRACKS_MATCH) this.attach();
   }
 
   // Can be called again for the current effect: it continues from the same
@@ -118,8 +123,15 @@ export function renderAbilityNotice($notice, current, immune) {
   }
   if (!current) return;
 
-  const { ability, sender } = current;
+  const { ability, sender, guard } = current;
   const $name = document.createElement('span');
   $name.textContent = sender.name;
-  $notice.append(sender.avatar || '👤', $name, '→', ability.ICON);
+  const $icons = document.createElement('span');
+  $icons.className = 'notice-icons';
+  // Pictures, because the native ♟️ is a pawn, not a horse
+  $icons.innerHTML = [ability, guard]
+    .filter(Boolean)
+    .map(({ ICON }) => renderEmojiHtml(ICON, 'classicSet'))
+    .join('');
+  $notice.append(sender.avatar || '👤', $name, '→', $icons);
 }

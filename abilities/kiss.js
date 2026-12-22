@@ -1,7 +1,7 @@
 // ===== Kiss: lipstick prints cover the card, every swipe wipes one off =====
 
-import { t } from '../../helpers/i18n.js';
-import { Random } from '../../helpers/seeded-random.js';
+import { t } from '../helpers/i18n.js';
+import { Random } from '../helpers/seeded-random.js';
 import {
   animateInOut,
   createImage,
@@ -13,6 +13,7 @@ import {
 } from './effect-utils.js';
 
 export const DURATION_MS = 7000;
+export const COOLDOWN_MS = 8000;
 export const ICON = '💋';
 export const KEY = 'kiss';
 
@@ -69,38 +70,34 @@ export function animate($circle, state, onBreak) {
   // After a card change: the wiped ones do not come back
   $$kisses.splice(0, state.wiped).forEach(($kiss) => $kiss.remove());
 
-  const stopListening = listenSwipes($card, {
-    onSwipe(dx, dy) {
-      // Only the prints that have already landed
-      const landed =
-        Math.floor((performance.now() - state.startedAt) / KISS_INTERVAL_MS) +
-        1;
-      if (!state.active() || state.wiped >= Math.min(landed, KISS_COUNT))
-        return;
-      state.wiped++;
-      $tip.remove();
+  const stopListening = listenSwipes($card, (dx, dy) => {
+    // Only the prints that have already landed
+    const landed =
+      Math.floor((performance.now() - state.startedAt) / KISS_INTERVAL_MS) + 1;
+    if (!state.active() || state.wiped >= Math.min(landed, KISS_COUNT)) return;
+    state.wiped++;
+    $tip.remove();
 
-      const $kiss = $$kisses.shift();
-      const length = Math.hypot(dx, dy);
-      // Outer transform: the print itself is rotated
-      $kiss
-        .animate(
-          [
-            { opacity: 0.93, marginLeft: '0', marginTop: '0' },
-            {
-              opacity: 0,
-              marginLeft: `${(dx / length) * 45}%`,
-              marginTop: `${(dy / length) * 45}%`,
-              filter: 'blur(8px)',
-            },
-          ],
-          { duration: WIPE_MS, easing: 'ease-out', fill: 'forwards' },
-        )
-        .finished.then(() => {
-          $kiss.remove();
-          if (state.wiped === KISS_COUNT && state.active()) onBreak();
-        });
-    },
+    const $kiss = $$kisses.shift();
+    const length = Math.hypot(dx, dy);
+    // Outer transform: the print itself is rotated
+    $kiss
+      .animate(
+        [
+          { opacity: 0.93, marginLeft: '0', marginTop: '0' },
+          {
+            opacity: 0,
+            marginLeft: `${(dx / length) * 45}%`,
+            marginTop: `${(dy / length) * 45}%`,
+            filter: 'blur(8px)',
+          },
+        ],
+        { duration: WIPE_MS, easing: 'ease-out', fill: 'forwards' },
+      )
+      .finished.then(() => {
+        $kiss.remove();
+        if (state.wiped === KISS_COUNT && state.active()) onBreak();
+      });
   });
   state.startedAt ??= performance.now() - state.elapsed;
 

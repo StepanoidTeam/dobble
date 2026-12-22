@@ -1,7 +1,7 @@
 // ===== Logo Icon Animations (Web Animations API) =====
 
 import { Random } from './seeded-random.js';
-import { Acid } from '../abilities/index.js';
+import { ABILITIES } from '../abilities/index.js';
 import { AbilityPlayback } from '../abilities/playback.js';
 
 // The preview card gets the same effects as cards in the game
@@ -9,6 +9,14 @@ const previewPlayback = new AbilityPlayback(
   () => document.querySelector('#\\$cardPreview').$circle,
   () => {},
 );
+
+export function isPreviewDebuffed() {
+  return !!previewPlayback.current;
+}
+
+export function stopPreviewDebuff() {
+  previewPlayback.reset();
+}
 
 const EFFECTS = {
   sepia: {
@@ -73,19 +81,11 @@ const EFFECTS = {
     keyframes: [{ scale: 1.1 }, { scale: 0.9 }],
     options: { duration: 3000, easing: 'ease-in-out', direction: 'alternate' },
   },
-  tornado: {
-    ability: 'tornado',
-  },
-  acidTrip: {
-    ability: 'acid',
-    applyToLogo($el) {
-      Acid.animate($el);
-    },
-  },
-  freeze: {
-    ability: 'freeze',
-  },
 };
+
+// Debuffs play on the preview card
+for (const key of Object.keys(ABILITIES)) EFFECTS[key] = { ability: key };
+EFFECTS.acid.applyToLogo = ($el) => ABILITIES.acid.animate($el);
 
 // todo(vmyshko): debug
 window.EFFECTS = EFFECTS;
@@ -167,7 +167,9 @@ export function playLogoEffect($logoIcon, { fromClick = false } = {}) {
   $logoIcon.style.filter = '';
 
   // Pick a new random effect (different from current)
-  currentEffect = Random.sample(effectNames.filter((e) => e !== currentEffect));
+  // By itself the menu shows only debuffs, a tap on the logo can give anything
+  const names = fromClick ? effectNames : Object.keys(ABILITIES);
+  currentEffect = Random.sample(names.filter((e) => e !== currentEffect));
 
   const effect = EFFECTS[currentEffect];
 
