@@ -24,9 +24,13 @@ export class AbilityPlayback {
   immune = false;
   animations = [];
 
-  constructor(getCircle, onChange) {
+  // tryGuard(type, sender) returns true if a guard has stopped the attack.
+  // An attack from the queue meets the guard only when its turn comes: the
+  // guard may have been put on after the attack arrived.
+  constructor(getCircle, onChange, tryGuard = () => false) {
     this.getCircle = getCircle;
     this.onChange = onChange;
+    this.tryGuard = tryGuard;
   }
 
   get locksInput() {
@@ -35,8 +39,9 @@ export class AbilityPlayback {
 
   enqueue(type, sender) {
     if (this.immune || !Object.hasOwn(ABILITIES, type)) return;
-    this.queue.push({ ability: ABILITIES[type], sender });
+    this.queue.push({ type, ability: ABILITIES[type], sender });
     if (!this.current) this.advance();
+    else this.queue.at(-1).waited = true;
   }
 
   // A debuff belongs to the card it was thrown at: the next card is clean.
@@ -56,7 +61,11 @@ export class AbilityPlayback {
 
   advance() {
     this.immune = false;
-    this.current = this.queue.shift() ?? null;
+    let next = this.queue.shift();
+    while (next?.waited && this.tryGuard(next.type, next.sender)) {
+      next = this.queue.shift();
+    }
+    this.current = next ?? null;
     this.onChange(this.current);
     if (!this.current) return;
 

@@ -31,7 +31,7 @@ const reflected = new AbilityPlayback(() => $deck.$circle, (current, immune) => 
   $deck.classList.toggle('reflected', !!current);
   updateReset();
 });
-const effects = new AbilityPlayback(() => $hand.$circle, showEffect);
+const effects = new AbilityPlayback(() => $hand.$circle, showEffect, tryGuard);
 
 const getButtons = () => [...$lab.querySelectorAll('button-ability')];
 
@@ -39,6 +39,19 @@ const getButtons = () => [...$lab.querySelectorAll('button-ability')];
 function updateReset() {
   $reset.hidden = ![effects, reflected].some(({ current, immune }) => current || immune) &&
     !getButtons().some(($btn) => $btn.onCooldown);
+}
+
+// Returns true if the guard has stopped the attack
+function tryGuard(type) {
+  const defense = guard.intercept();
+  if (!defense) return false;
+  showGuardPop($hand, defense);
+  // The attacker sees the guard too
+  showGuardPop($deck, defense);
+  if (defense === 'mirror') {
+    reflected.enqueue(type, { name: t('test.me'), avatar: '🪞' });
+  }
+  return true;
 }
 
 // As in a match: a used ability has to recharge
@@ -153,15 +166,7 @@ $lab.addEventListener('click', (event) => {
   const key = $btn?.key;
   if (!ABILITIES[key] || $btn.onCooldown || effects.immune) return;
   startCooldown($btn);
-  const defense = guard.intercept();
-  if (defense) showGuardPop($hand, defense);
-  // The attacker sees the guard too
-  if (defense) showGuardPop($deck, defense);
-  if (defense === 'mirror') {
-    reflected.enqueue(key, { name: t('test.me'), avatar: '🪞' });
-    return;
-  }
-  if (defense) return;
+  if (tryGuard(key)) return;
   effects.enqueue(key, { name: t('test.me'), avatar: '🐼' });
   showQueue();
 });

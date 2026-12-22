@@ -144,6 +144,7 @@ const Game = {
   effects: new AbilityPlayback(
     () => Game.$player.$circle,
     (current, immune) => renderAbilityNotice($abilityNotice, current, immune),
+    (type, sender) => Game.mpTryGuard(type, sender),
   ),
 
   init() {
@@ -2406,23 +2407,24 @@ const Game = {
     // The attacker also sees whose mirror has worked, even while immune
     if (data.reflected) this.showGuardWork('mirror', data.type, sender);
     if (this.effects.immune) return;
-    const guard = this.guard.intercept(data.reflected);
-    if (guard) {
-      this.showGuardWork(guard, data.type, sender);
-      if (!player.connected) return;
-      try {
-        if (guard === 'mirror') {
-          await this.mpSendAbility(data.from, data.type, { reflected: true });
-        } else {
-          await this.mpSendAbility(data.from, SHIELD_EVENT, { attack: data.type });
-        }
-      } catch (err) {
-        console.warn('Unable to answer the attack', err);
-      }
-      return;
-    }
+    sender.reflected = !!data.reflected;
+    if (this.mpTryGuard(data.type, sender)) return;
     if (data.reflected) sender.name = '↩ ' + sender.name;
     this.effects.enqueue(data.type, sender);
+  },
+
+  // Returns true if my guard has stopped the attack
+  mpTryGuard(type, sender) {
+    const guard = this.guard.intercept(sender.reflected);
+    if (!guard) return false;
+    this.showGuardWork(guard, type, sender);
+    if (this.mpPlayers[sender.uid]?.connected) {
+      const answer = guard === 'mirror'
+        ? this.mpSendAbility(sender.uid, type, { reflected: true })
+        : this.mpSendAbility(sender.uid, SHIELD_EVENT, { attack: type });
+      answer.catch((err) => console.warn('Unable to answer the attack', err));
+    }
+    return true;
   },
 
   showGuardWork(guardKey, abilityKey, sender) {
