@@ -1,0 +1,52 @@
+main {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.stage {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 120px;
+  font-size: 96px;
+}
+
+.sliders {
+  display: grid;
+  gap: 4px;
+  margin: 12px 0;
+
+  label {
+    display: grid;
+    grid-template-columns: 96px 1fr 40px;
+    align-items: center;
+    gap: 8px;
+    min-height: 34px;
+    font-size: 14px;
+  }
+
+  .slow {
+    display: flex;
+  }
+
+  input {
+    accent-color: var(--gold);
+    min-width: 0;
+  }
+
+  [type='checkbox'] {
+    width: 20px;
+    height: 20px;
+  }
+
+  output {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    color: var(--gold);
+  }
+}
+
+#\$launch {
+  margin-left: auto;
+}

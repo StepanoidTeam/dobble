@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Тест конфетти · Dobble</title>
+    <link rel="icon" href="./images/favicon.png" />
+    <link rel="stylesheet" href="./fonts.css" />
+    <link rel="stylesheet" href="./lab-tools.css" />
+    <link rel="stylesheet" href="./confetti-test.css?v=confetti1" />
+    <script type="importmap">
+      {
+        "imports": {
+          "./helpers/confetti.js": "./helpers/confetti.js?v=confetti1"
+        }
+      }
+    </script>
+    <script type="module" src="./confetti-test.js?v=confetti1"></script>
+  </head>
+  <body>
+    <main>
+      <div class="heading">
+        <div><small>DOBBLE / КОНФЕТТИ</small><h1>Тест конфетти</h1></div>
+        <img src="./images/favicon.png" width="46" height="46" alt="" />
+      </div>
+      <div class="stage" aria-hidden="true">🏆</div>
+      <section>
+        <nav id="$presets">
+          <button data-preset="cannons">Пушки</button>
+          <button data-preset="burst">Салют</button>
+          <button data-preset="rain">Дождь</button>
+        </nav>
+        <div id="$sliders" class="sliders">
+          <label>Количество <input type="range" name="count" min="20" max="200" step="10" /><output></output></label>
+          <label>Сила <input type="range" name="power" min="0.4" max="1.6" step="0.1" /><output></output></label>
+          <label>Падение <input type="range" name="fall" min="0.1" max="0.8" step="0.05" /><output></output></label>
+          <label>Качание <input type="range" name="sway" min="0" max="3" step="0.2" /><output></output></label>
+          <label>Размер <input type="range" name="size" min="0.5" max="2" step="0.1" /><output></output></label>
+          <label class="slow"><input type="checkbox" id="$slow" /> Медленно, ×0.25</label>
+        </div>
+        <div class="actions">
+          <button id="$reset">Сбросить</button>
+          <button id="$copy">Скопировать</button>
+          <button id="$launch" class="primary">Запустить</button>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
