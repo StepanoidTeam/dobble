@@ -246,9 +246,16 @@
 }
 
 /* ===== Lock ===== */
+@keyframes fx-shade-in {
+  from {
+    opacity: 0;
+  }
+}
+
 .fx-lock {
   .fx-shade {
     background: #2a174099;
+    animation: fx-shade-in 500ms ease-out;
   }
 
   pointer-events: auto;
@@ -274,17 +281,24 @@
 
 .fx-padlock {
   position: absolute;
-  left: 34%;
-  top: 18%;
-  width: 32%;
+  left: 50%;
+  top: 48%;
+  width: 34%;
+  translate: -50% -50%;
   filter: drop-shadow(0 4px 4px #000a);
+}
+
+@keyframes fx-key-float {
+  50% {
+    translate: 0 -9%;
+  }
 }
 
 .fx-keys {
   position: absolute;
-  bottom: 11%;
-  left: 14%;
-  right: 14%;
+  bottom: 9%;
+  left: 17%;
+  right: 17%;
   display: flex;
   justify-content: center;
   gap: 4%;
@@ -296,6 +310,8 @@
     padding: 0;
     border: none;
     background: none;
+    cursor: pointer;
+    animation: fx-key-float 1.8s ease-in-out infinite;
   }
 
   img {

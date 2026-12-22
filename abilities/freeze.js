@@ -1,4 +1,5 @@
 import { t } from '../helpers/i18n.js';
+import { getEmojiImageUrl } from '../emojis/emoji-images.js';
 
 export const DURATION_MS = 5000;
 export const COOLDOWN_MS = 10000;
@@ -6,6 +7,60 @@ export const ICON = '❄️';
 export const KEY = 'freeze';
 export const LOCKS_INPUT = true;
 export const HITS = 5;
+
+const FLAKE_COUNT = 16;
+const GLINT_COUNT = 6;
+const FLAKES_FADE_MS = 400;
+
+function randomBetween(min, max) {
+  return min + Math.random() * (max - min);
+}
+
+// Snow falls over the card and around it for the whole effect
+function createSnow($card, elapsed) {
+  const $snow = document.createElement('div');
+  $snow.className = 'ice-snow';
+  $snow.setAttribute('aria-hidden', 'true');
+  for (let i = 0; i < FLAKE_COUNT; i++) {
+    const $flake = document.createElement('img');
+    $flake.src = getEmojiImageUrl(ICON, 'classicSet');
+    $flake.alt = '';
+    $flake.style.left = ((i + Math.random()) / FLAKE_COUNT) * 100 + '%';
+    $flake.style.width = randomBetween(6, 13) + '%';
+    $snow.append($flake);
+
+    const fall = randomBetween(1700, 3000);
+    const sway = randomBetween(30, 90) * (i % 2 ? 1 : -1);
+    const turn = randomBetween(90, 260) * (i % 2 ? 1 : -1);
+    const frames = [0, 0.25, 0.5, 0.75, 1].map((f) => ({
+      top: -12 + f * 124 + '%',
+      transform:
+        'translateX(' + Math.sin(f * Math.PI * 2) * sway + '%) rotate(' + turn * f + 'deg)',
+      opacity: f === 0 || f === 1 ? 0 : 1,
+    }));
+    $flake.animate(frames, {
+      duration: fall,
+      delay: randomBetween(0, 1500),
+      iterations: Infinity,
+      fill: 'backwards',
+    }).currentTime = elapsed;
+  }
+  $card.append($snow);
+  return $snow;
+}
+
+// Sunlight twinkles at random points of the ice
+function addGlints($ice) {
+  for (let i = 0; i < GLINT_COUNT; i++) {
+    const $glint = document.createElement('b');
+    const [x, y] = point(50, 50, (i / GLINT_COUNT) * Math.PI * 2 + Math.random(), randomBetween(16, 40));
+    $glint.style.left = x + '%';
+    $glint.style.top = y + '%';
+    $glint.style.width = randomBetween(9, 17) + '%';
+    $glint.style.animationDelay = -randomBetween(0, 1900) + 'ms';
+    $ice.append($glint);
+  }
+}
 
 function point(x, y, angle, radius) {
   return [x + Math.cos(angle) * radius, y + Math.sin(angle) * radius];
@@ -77,7 +132,10 @@ export function animate($circle, state, onBreak) {
     $label.textContent = t('ability.breakIce') + ' · ' + state.hits + '/' + HITS;
   };
   refresh();
+  const isCalm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!isCalm) addGlints($ice);
   $card.append($ice, $label);
+  const $snow = isCalm ? null : createSnow($card, state.elapsed);
   const melt = $ice.animate(
     [{ opacity: 0 }, { opacity: 1, offset: 0.05 }, { opacity: 1, offset: 0.82 }, { opacity: 0 }],
     { duration: DURATION_MS, fill: 'forwards' },
@@ -115,5 +173,9 @@ export function animate($circle, state, onBreak) {
   return () => {
     $ice.remove();
     $label.remove();
+    // the last flakes melt in the air
+    $snow
+      ?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FLAKES_FADE_MS, fill: 'forwards' })
+      .finished.then(() => $snow.remove());
   };
 }

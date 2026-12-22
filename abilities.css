@@ -172,6 +172,75 @@
   filter: drop-shadow(1px 2px 0 #135887);
 }
 
+/* The sun plays on the ice: a slow rainbow and a running gleam */
+.ice-shell::before,
+.ice-shell::after {
+  content: '';
+  position: absolute;
+  inset: -30%;
+  pointer-events: none;
+}
+
+.ice-shell::before {
+  background: conic-gradient(
+    from 0deg,
+    #ff9ad550, #fff3a050, #9dffc950, #8fd0ff50, #d7a6ff50, #ff9ad550,
+    #fff3a050, #9dffc950, #8fd0ff50, #d7a6ff50, #ff9ad550
+  );
+  mix-blend-mode: hard-light;
+  animation: ice-rainbow 5s linear infinite;
+}
+
+.ice-shell::after {
+  background: linear-gradient(
+    115deg,
+    transparent 38%, #ffffff50 44%, #ffffffe0 49%, #ffffff50 53%,
+    transparent 57%, transparent 60%, #ffffff80 62%, transparent 65%
+  );
+  animation: ice-gleam 2.2s ease-in-out infinite;
+}
+
+.ice-shell b {
+  position: absolute;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: radial-gradient(circle, white 30%, #d9fbff);
+  clip-path: polygon(50% 0, 56% 44%, 100% 50%, 56% 56%, 50% 100%, 44% 56%, 0 50%, 44% 44%);
+  pointer-events: none;
+  animation: ice-glint 1.9s ease-in-out infinite;
+}
+
+.ice-snow {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.ice-snow img {
+  position: absolute;
+  filter: drop-shadow(0 1px 2px #1b5fa080);
+}
+
+@keyframes ice-rainbow {
+  to { rotate: 360deg; }
+}
+
+@keyframes ice-gleam {
+  0% { translate: -75% 0; }
+  70%, 100% { translate: 75% 0; }
+}
+
+@keyframes ice-glint {
+  0%, 55%, 100% { scale: 0; rotate: 0deg; }
+  25% { scale: 1; rotate: 45deg; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ice-shell::before { animation: none; }
+  .ice-shell::after { display: none; }
+}
+
 /* Sits on the bottom edge of the card and leaves the symbols visible */
 .card-label {
   position: absolute;
