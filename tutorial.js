@@ -1,6 +1,6 @@
 // ===== Interactive Tutorial =====
 // Short guided match: every round adds symbols and reveals one more part of the HUD.
-// Explains with icons only, so the single text line reuses an existing i18n key.
+// One short phrase per round, i18n keys live under tutorial.*
 
 import { AudioManager } from './audio-manager.js';
 import { EMOJIS_CLASSIC } from './emojis/emojis-classic.js';
@@ -30,14 +30,15 @@ const IDLE_HINT_DELAY_MS = 6000;
 const GUIDE_DELAY_MS = 350; // wait for the card-enter animation to settle
 const FINISH_DELAY_MS = 700;
 const TIMER_WARNING_RATIO = 0.7;
+const READING_TIME_MS = 2000; // the timer waits until the caption is read
 
 // size: symbols on the card that is dealt for the round
 const ROUNDS = [
-  { size: 3, captionKey: 'game.subtitle', guided: true },
-  { size: 4, caption: '✅ +⭐  ❌ −⭐', reveals: ['score'] },
-  { size: 6, caption: '✅✅✅ = 🔥 +⭐', reveals: ['streak'] },
-  { size: 8, caption: '⚡ ⭐⭐⭐  🐌 ⭐', reveals: ['timer'], timed: true },
-  { size: 8, timed: true },
+  { size: 3, captionKey: 'tutorial.match', guided: true },
+  { size: 4, captionKey: 'tutorial.score', reveals: ['score'] },
+  { size: 6, captionKey: 'tutorial.streak', reveals: ['streak'] },
+  { size: 8, captionKey: 'tutorial.timer', reveals: ['timer'], timed: true },
+  { size: 8, captionKey: 'tutorial.final', timed: true },
 ];
 
 // Each card shares exactly one symbol with the previous one,
@@ -142,10 +143,10 @@ export const Tutorial = {
   },
 
   startRound() {
-    const { caption, captionKey, reveals = [], guided, timed } =
+    const { captionKey, reveals = [], guided, timed } =
       ROUNDS[this.round];
 
-    this.setCaption(captionKey ? t(captionKey) : caption);
+    this.setCaption(t(captionKey));
     for (const part of reveals) this.revealHud(part);
 
     if (timed) this.startTimer();
@@ -281,18 +282,22 @@ export const Tutorial = {
     const session = this.session;
     const animation = $tutorialTimerFill.animate(
       [{ width: '100%' }, { width: '0%' }],
-      { duration: DEFAULT_TIME_PER_CARD_MS, fill: 'forwards' },
+      {
+        delay: READING_TIME_MS,
+        duration: DEFAULT_TIME_PER_CARD_MS,
+        fill: 'both',
+      },
     );
     this.timerAnimation = animation;
 
     this.warningTimer = setTimeout(
       () => $tutorialTimerFill.classList.add('warning'),
-      DEFAULT_TIME_PER_CARD_MS * TIMER_WARNING_RATIO,
+      READING_TIME_MS + DEFAULT_TIME_PER_CARD_MS * TIMER_WARNING_RATIO,
     );
     // In the game this ends the match, here the player gets the hint
     animation.onfinish = () => {
       if (session !== this.session) return;
-      this.setCaption('⏱️ 0 = 💀');
+      this.setCaption(t('tutorial.timeout'));
       this.showGuide();
     };
   },
@@ -302,13 +307,14 @@ export const Tutorial = {
     clearTimeout(this.warningTimer);
     $tutorialTimerFill.classList.remove('warning');
     const elapsed =
-      (this.timerAnimation?.currentTime ?? 0) / DEFAULT_TIME_PER_CARD_MS;
+      ((this.timerAnimation?.currentTime ?? 0) - READING_TIME_MS) /
+      DEFAULT_TIME_PER_CARD_MS;
     this.timerAnimation?.cancel();
     this.timerAnimation = null;
-    return elapsed;
+    return Math.max(0, elapsed);
   },
 
-  // ===== Guide: hand, highlighted pair and the line between it =====
+  // ===== Guide: hand and highlighted pair =====
 
   showGuide() {
     $tutorialArea.classList.add('guided');
@@ -335,18 +341,9 @@ export const Tutorial = {
 
   placeGuide() {
     const areaRect = $tutorialArea.getBoundingClientRect();
-    const [from, to] = this.getMatchElements().map(($el) => {
-      const rect = $el.getBoundingClientRect();
-      return {
-        x: rect.left + rect.width / 2 - areaRect.left,
-        y: rect.top + rect.height / 2 - areaRect.top,
-      };
-    });
-    $tutorialLine.setAttribute('x1', from.x);
-    $tutorialLine.setAttribute('y1', from.y);
-    $tutorialLine.setAttribute('x2', to.x);
-    $tutorialLine.setAttribute('y2', to.y);
-    $tutorialHand.style.left = `${to.x}px`;
-    $tutorialHand.style.top = `${to.y}px`;
+    const [, $target] = this.getMatchElements();
+    const rect = $target.getBoundingClientRect();
+    $tutorialHand.style.left = `${rect.left + rect.width / 2 - areaRect.left}px`;
+    $tutorialHand.style.top = `${rect.top + rect.height / 2 - areaRect.top}px`;
   },
 };

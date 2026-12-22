@@ -114,5 +114,12 @@
   "ability.hint": "Hint",
   "ability.shield": "Shield",
   "mp.chooseGuard": "You or a friend",
-  "ability.mirror": "Reflect"
+  "ability.mirror": "Reflect",
+  "tutorial.match": "Find the matching symbol and tap it",
+  "tutorial.score": "Right answers score, mistakes cost points",
+  "tutorial.streak": "A streak with no mistakes scores more",
+  "tutorial.timer": "The faster you answer, the more you score",
+  "tutorial.timeout": "Time’s up! In a real game, that ends the match",
+  "tutorial.final": "Now just like the real game!",
+  "tutorial.done": "Great! Now you know the rules"
 }

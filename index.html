@@ -12,21 +12,22 @@
       content="black-translucent"
     />
     <title data-i18n="game.title">Dobble</title>
-    <link rel="stylesheet" href="style.css?v=tutorial1" />
+    <link rel="stylesheet" href="style.css?v=tutorial2" />
     <link rel="shortcut icon" href="./images/favicon.png" type="image/x-icon" />
     <script type="importmap">
       {
         "imports": {
-          "./abilities/playback.js": "./abilities/playback.js?v=tutorial1",
-          "./abilities/index.js": "./abilities/index.js?v=tutorial1",
-          "./abilities/freeze.js": "./abilities/freeze.js?v=tutorial1",
-          "./helpers/card-animations.js": "./helpers/card-animations.js?v=tutorial1",
-          "./helpers/i18n.js": "./helpers/i18n.js?v=tutorial1",
-          "./components/button-ability.js": "./components/button-ability.js?v=tutorial1"
+          "./abilities/playback.js": "./abilities/playback.js?v=tutorial2",
+          "./abilities/index.js": "./abilities/index.js?v=tutorial2",
+          "./abilities/freeze.js": "./abilities/freeze.js?v=tutorial2",
+          "./tutorial.js": "./tutorial.js?v=tutorial2",
+          "./helpers/card-animations.js": "./helpers/card-animations.js?v=tutorial2",
+          "./helpers/i18n.js": "./helpers/i18n.js?v=tutorial2",
+          "./components/button-ability.js": "./components/button-ability.js?v=tutorial2"
         }
       }
     </script>
-    <script src="./game.js?v=tutorial1" type="module" defer></script>
+    <script src="./game.js?v=tutorial2" type="module" defer></script>
   </head>
   <body>
     <!-- ===== background layer ===== -->
@@ -444,7 +445,6 @@
           aria-hidden="true"
           hidden
         >
-          <svg><line id="$tutorialLine" /></svg>
           <span id="$tutorialHand" class="tutorial-hand">👆</span>
         </div>
 
@@ -468,6 +468,9 @@
         hidden
       >
         <span class="tutorial-finish-icon" aria-hidden="true">🏆</span>
+        <h2 class="tutorial-finish-title" data-i18n="tutorial.done">
+          Отлично! Теперь ты знаешь правила
+        </h2>
         <button
           id="$btnTutorialPlay"
           class="btn-primary btn-hero"
