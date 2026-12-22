@@ -1,10 +1,13 @@
-import { avatar, parts } from './avatar-art.js';
+const animals = new URLSearchParams(location.search).has('animals');
+const { avatar, parts, examples } = await (animals
+  ? import('./avatar-art.js')
+  : import('./avatar-emoji.js?v=mix1'));
 
 const byId = (id) => document.getElementById(id);
-const storage = 'dobble_avatar_preview_v1';
+const storage = animals ? 'dobble_avatar_preview_v1' : 'dobble_avatar_mix_v1';
 const history = [];
 let current = 'face';
-let state = { face: 0, eyes: 1, mouth: 0, hat: 1, bg: 0 };
+let state = animals ? { face: 0, eyes: 1, mouth: 0, hat: 1, bg: 0 } : { ...examples[0][1] };
 try {
   const saved = JSON.parse(localStorage.getItem(storage));
   for (const key of Object.keys(parts)) {
@@ -13,14 +16,17 @@ try {
 } catch {}
 
 function apply(next) {
+  if (Object.keys(parts).every(key => next[key] === state[key])) return;
   history.push(state);
   state = next;
   render();
 }
 
 function render() {
-  const svg = avatar(state);
-  for (const id of ['portrait', 'mini', 'tiny']) byId(id).innerHTML = svg;
+  byId('error').hidden = true;
+  byId('portrait').setAttribute('aria-label', Object.keys(parts)
+    .map(key => parts[key][1][state[key]]).join(', '));
+  for (const id of ['portrait', 'mini', 'tiny']) byId(id).innerHTML = avatar(state);
   byId('undo').disabled = history.length === 0;
   for (const $tab of byId('parts').children) {
     $tab.setAttribute('aria-pressed', $tab.dataset.key === current);
@@ -36,6 +42,20 @@ function render() {
     byId('choices').append($btn);
   });
   try { localStorage.setItem(storage, JSON.stringify(state)); } catch {}
+}
+
+if (animals) {
+  byId('switch').href = './avatar-test.html?v=mix1';
+  byId('switch').textContent = 'Собрать из эмоджи';
+} else {
+  byId('examples').hidden = false;
+  for (const [label, preset] of examples) {
+    const button = document.createElement('button');
+    button.setAttribute('aria-label', label);
+    button.innerHTML = avatar(preset);
+    button.onclick = () => apply(preset);
+    byId('examples').append(button);
+  }
 }
 
 for (const [key, [label]] of Object.entries(parts)) {
@@ -56,16 +76,42 @@ byId('undo').onclick = () => {
   if (history.length) state = history.pop();
   render();
 };
+// SVG rendered as an Image cannot load external files. Embed the card artwork
+// only in the exported copy so thumbnails can share the original PNGs.
+async function embedArtwork(element) {
+  const response = await fetch(element.getAttribute('href'));
+  if (!response.ok) throw new Error('Missing emoji');
+  const blob = await response.blob();
+  const data = await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+  element.setAttribute('href', data);
+}
+
 byId('save').onclick = async () => {
-  const image = new Image();
-  image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(avatar(state));
-  await image.decode();
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 512;
-  canvas.getContext('2d').drawImage(image, 0, 0);
-  const $link = document.createElement('a');
-  $link.download = 'dobble-avatar.png';
-  $link.href = canvas.toDataURL('image/png');
-  $link.click();
+  byId('save').disabled = true;
+  byId('error').hidden = true;
+  try {
+    const copy = byId('portrait').firstElementChild.cloneNode(true);
+    await Promise.all(Array.from(copy.querySelectorAll('image'), embedArtwork));
+    const image = new Image();
+    const svg = new XMLSerializer().serializeToString(copy);
+    image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    await image.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 512;
+    canvas.getContext('2d').drawImage(image, 0, 0);
+    const link = document.createElement('a');
+    link.download = 'dobble-avatar.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  } catch {
+    byId('error').hidden = false;
+  } finally {
+    byId('save').disabled = false;
+  }
 };
 render();
