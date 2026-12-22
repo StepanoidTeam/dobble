@@ -12,7 +12,7 @@
       content="black-translucent"
     />
     <title data-i18n="game.title">Dobble</title>
-    <link rel="stylesheet" href="style.css?v=abilitymode1" />
+    <link rel="stylesheet" href="style.css?v=steps1" />
     <link rel="shortcut icon" href="./images/favicon.png" type="image/x-icon" />
     <script type="importmap">
       {
@@ -21,6 +21,7 @@
           "./emojis/emoji-images.js": "./emojis/emoji-images.js?v=hud3",
           "./multiplayer.js": "./multiplayer.js?v=abilitymode1",
           "./helpers/room-codes.js": "./helpers/room-codes.js?v=roomwords2",
+          "./components/input-range.js": "./components/input-range.js?v=steps1",
           "./helpers/deck.js": "./helpers/deck.js?v=pair1",
           "./helpers/dobble-math.js": "./helpers/dobble-math.js?v=pair1",
           "./abilities/tornado.js": "./abilities/tornado.js?v=debuffs9",
@@ -49,7 +50,7 @@
         }
       }
     </script>
-    <script src="./game.js?v=abilitymode1" type="module" defer></script>
+    <script src="./game.js?v=steps1" type="module" defer></script>
   </head>
   <body>
     <!-- ===== background layer ===== -->
@@ -187,10 +188,12 @@
       <div class="mp-actions flex-col items-center gap-2">
         <div class="mp-options">
           <div class="setting-row">
-            <span data-i18n="mp.maxPlayers">Макс. игроков</span>
+            <span id="$maxPlayersLabel" data-i18n="mp.maxPlayers">Макс. игроков</span>
             <div class="mp-max-players-control">
               <input-range
                 id="$selectMaxPlayers"
+                discrete
+                data-label-id="$maxPlayersLabel"
                 min="2"
                 max="6"
                 step="1"
@@ -304,10 +307,12 @@
           <span data-i18n="settings.emojiSet">Колода</span>
           <select id="$rematchDeck"></select>
         </label>
-        <label class="setting-row">
-          <span data-i18n="settings.symbolsPerCard">Символов на карте</span>
-          <select id="$rematchSymbols"></select>
-        </label>
+        <div class="setting-row">
+          <span id="$rematchSymbolsLabel" data-i18n="settings.symbolsPerCard">Символов на карте</span>
+          <span id="$rematchSymbolsValue" class="setting-value">8</span>
+        </div>
+        <input-range id="$rematchSymbols" discrete data-label-id="$rematchSymbolsLabel"
+          min="3" max="8" step="1" value="8"></input-range>
         <label class="setting-row">
           <span data-i18n="mp.abilities">Способности</span>
           <span class="toggle">
@@ -638,11 +643,13 @@
             </label>
           </div>
           <div class="setting-row setting-row-symbols-per-card">
-            <span data-i18n="settings.symbolsPerCard">Символов на карте</span>
+            <span id="$symbolsPerCardLabel" data-i18n="settings.symbolsPerCard">Символов на карте</span>
             <span class="setting-value" id="$symbolsPerCardValue">8</span>
           </div>
           <input-range
             id="$symbolsPerCardRange"
+            discrete
+            data-label-id="$symbolsPerCardLabel"
             min="3"
             max="8"
             step="1"

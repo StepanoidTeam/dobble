@@ -34,7 +34,7 @@ function client(uid, multiplayer, dispatch) {
     document: { createElement: element, addEventListener() {}, querySelector: () => null },
   };
   for (const key of [
-    '$screenLobby','$screenMpResults','$screenGame','$rematchSettings','$rematchDeck','$rematchSymbols','$rematchAbilities','$lobbyAbilityMode',
+    '$screenLobby','$screenMpResults','$screenGame','$rematchSettings','$rematchDeck','$rematchSymbols','$rematchSymbolsValue','$rematchAbilities','$lobbyAbilityMode',
     '$timerBar','$mpPlayersPanel','$mpCurrentPlayer','$supportPanel','$abilitiesPanel',
     '$lobbyLetsPlay','$lobbyRoomCode','$inputRoomCode','$lobbyStatus','$btnRematchStart',
     '$countdownOverlay','$btnMpReplay','$mpReplayWaiting','$mpResultsTitle','$mpResultsList',
@@ -81,6 +81,7 @@ test('host and guest see tied results, return to same lobby, choose deck and sta
   host.game._mpRematchDraft.abilitiesEnabled=false;
   host.game.mpPopulateRematchSettings();
   assert.equal(host.ctx.$rematchAbilities.checked,false);
+  assert.equal(host.ctx.$rematchSymbolsValue.textContent,5);
   await host.game.mpStartGame(host.game._mpRematchDraft);
   assert.equal(host.game.started.settings.emojiSet,'plantsSet');
   assert.equal(guest.game.started.settings.symbolsPerCard,5);

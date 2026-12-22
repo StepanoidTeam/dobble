@@ -1,5 +1,5 @@
 @import './utils.css';
-@import './components/input-range.css';
+@import './components/input-range.css?v=steps1';
 @import './components/select.css';
 @import './screens.css?v=debuffs9';
 @import './logo.css';

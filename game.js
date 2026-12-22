@@ -404,8 +404,10 @@ const Game = {
       this._mpRematchDraft.emojiSet = $rematchDeck.value;
       this.mpPopulateRematchSettings();
     });
-    $rematchSymbols.addEventListener('change', () => {
-      if (this._mpRematchDraft) this._mpRematchDraft.symbolsPerCard = Number($rematchSymbols.value);
+    $rematchSymbols.addEventListener('input', () => {
+      if (!this._mpRematchDraft) return;
+      this._mpRematchDraft.symbolsPerCard = Number($rematchSymbols.value);
+      $rematchSymbolsValue.textContent = $rematchSymbols.value;
     });
     $rematchAbilities.addEventListener('change', () => {
       if (this._mpRematchDraft) this._mpRematchDraft.abilitiesEnabled = $rematchAbilities.checked;
@@ -1280,13 +1282,11 @@ const Game = {
     const orders = getValidOrders(this.getCurrentSymbols(draft.emojiSet).length);
     const valid = orders.map(order => order.symbolsPerCard);
     if (!valid.includes(draft.symbolsPerCard)) draft.symbolsPerCard = valid.at(-1);
-    $rematchSymbols.replaceChildren(...valid.map(count => {
-      const option = document.createElement('option');
-      option.value = count;
-      option.textContent = count;
-      return option;
-    }));
+    $rematchSymbols.min = valid[0];
+    $rematchSymbols.max = valid.at(-1);
+    $rematchSymbols.step = 1;
     $rematchSymbols.value = draft.symbolsPerCard;
+    $rematchSymbolsValue.textContent = draft.symbolsPerCard;
     $rematchAbilities.checked = draft.abilitiesEnabled !== false;
   },
 
