@@ -5,7 +5,7 @@
   min-height: 0;
 }
 
-/* ===== Cards: same size as in a multiplayer match ===== */
+/* ===== Cards ===== */
 .lab .game-area {
   container-type: size;
   height: 100%;

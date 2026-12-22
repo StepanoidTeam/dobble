@@ -75,7 +75,7 @@
     }
   }
 
-  .screen:has(.mp-players-panel:not([hidden])) .game-area {
+  .screen:has(.mp-players-panel:not([hidden])) {
     --players-height: 104px;
   }
 }
@@ -114,18 +114,10 @@
   }
 }
 
-/* Reserve the space between the local score and ability buttons. */
-.screen:has(.mp-players-panel:not([hidden])) {
-  .mp-current-player {
-    max-width: 84px;
-  }
-}
-
 .ability-messages {
   position: absolute;
-  bottom: calc(10px + env(safe-area-inset-bottom));
-  left: 100px;
-  right: 70px;
+  left: 62px;
+  right: 62px;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   justify-items: center;
@@ -331,12 +323,6 @@
   color: #bcffe8;
 }
 
-.support-panel {
-  right: auto;
-  left: 10px;
-  bottom: calc(96px + env(safe-area-inset-bottom));
-}
-
 .support-panel button-ability,
 .support-notice {
   border-color: #71fcd5;
@@ -386,23 +372,88 @@
   object-fit: contain;
 }
 
+/* ===== Match layout =====
+   The cards take all the height between the rivals and the bottom edge.
+   The buttons and messages lie over them, in the middle between the two cards:
+   the circles leave free room there on both sides. */
 .screen:has(.mp-players-panel:not([hidden])) {
+  --area-top: var(--players-height, 86px);
+  --area-bottom: calc(12px + env(safe-area-inset-bottom));
+  --between-cards: calc(50% + (var(--area-top) - var(--area-bottom)) / 2);
+
   .game-area {
     container-type: size;
     min-height: 0;
-    padding-top: var(--players-height, 86px);
-    padding-bottom: calc(80px + env(safe-area-inset-bottom));
+    gap: 4px;
+    padding-top: var(--area-top);
+    padding-bottom: var(--area-bottom);
   }
 
+  /* The ring takes the whole width of the card */
   .card-container {
-    --card-size: min(46cqh, calc((100cqw - 112px) / 0.85), 460px);
+    --card-size: min(calc((100cqh - 4px) / 2), calc(100cqw - 8px), 560px);
     height: var(--card-size);
     width: var(--card-size);
+  }
+
+  .feedback-icon {
+    top: var(--between-cards);
+  }
+
+  /* Above the messages */
+  .score-popup {
+    top: calc(var(--between-cards) - 52px);
+  }
+
+  .abilities-panel,
+  .ability-messages {
+    top: var(--between-cards);
+    bottom: auto;
+    translate: 0 -50%;
+  }
+
+  /* Not too far from the cards on a wide screen */
+  .abilities-panel {
+    right: max(8px, calc(50% - 300px));
+  }
+
+  .support-panel {
+    right: auto;
+    left: max(8px, calc(50% - 300px));
   }
 
   button-ability {
     width: 46px;
     height: 46px;
+  }
+
+  .mp-current-player {
+    max-width: 84px;
+    left: max(8px, calc(50% - 300px));
+    bottom: max(env(safe-area-inset-bottom), 8px);
+  }
+}
+
+/* A narrow screen: my panel must not lie on the card */
+@media (max-width: 380px) {
+  .screen:has(.mp-players-panel:not([hidden])) .mp-current-player {
+    padding: 4px 7px;
+    left: 5px;
+    bottom: max(env(safe-area-inset-bottom), 5px);
+
+    .mp-player-top {
+      gap: 4px;
+    }
+
+    .mp-player-avatar {
+      width: 30px;
+      height: 30px;
+      font-size: 21px;
+    }
+
+    .mp-player-score {
+      font-size: 17px;
+    }
   }
 }
 
