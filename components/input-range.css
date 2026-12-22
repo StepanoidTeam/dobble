@@ -65,8 +65,8 @@ input[type='range'] {
    The native input lies on top and is invisible, so touch, tap, arrows and
    screen readers all work. The fill and the thumb below it are only a picture. */
 input-range[discrete] {
-  --pill-padding: 6px;
-  --fill-height: 38px;
+  --pill-padding: 5px;
+  --fill-height: 30px;
   --thumb-gap: 3px;
   --range-fraction: 0;
   /* From the left edge of the pill to the left edge of the thumb's place */
@@ -81,10 +81,9 @@ input-range[discrete] {
   width: 100%;
   height: calc(var(--fill-height) + 2 * var(--pill-padding));
   border-radius: 999px;
-  background: #ffffff1c;
-  box-shadow:
-    inset 0 1px 1px #ffffff59,
-    inset 0 0 0 1px #ffffff24;
+  /* Flat, the same colours as in select.css and in the toggle */
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.25);
 
   /* Fill */
   &::before {
@@ -95,7 +94,7 @@ input-range[discrete] {
     width: calc(var(--fill-height) + var(--fill-offset));
     height: var(--fill-height);
     border-radius: inherit;
-    background: linear-gradient(#ffd83d, var(--accent));
+    background: var(--accent);
     transition: width 200ms ease-out;
   }
 
@@ -109,7 +108,7 @@ input-range[discrete] {
     height: calc(var(--fill-height) - 2 * var(--thumb-gap));
     border-radius: 50%;
     background: white;
-    box-shadow: 0 2px 6px #00000047;
+    border: 2px solid var(--bg-primary);
     transition:
       left 200ms ease-out,
       scale 150ms;
@@ -151,8 +150,8 @@ input-range[discrete] > input[type='range'] {
 .range-tick {
   position: absolute;
   top: 0;
-  width: 9px;
-  height: 9px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: #ffffff57;
   transform: translate(-50%, -50%);
@@ -172,11 +171,6 @@ input-range[discrete] > input[type='range'] {
 }
 
 /* Little room there: the dots must not touch the thumb */
-.mp-max-players-control > input-range[discrete] {
-  --pill-padding: 4px;
-  --fill-height: 30px;
-}
-
 .mp-max-players-control .range-tick {
   width: 7px;
   height: 7px;
