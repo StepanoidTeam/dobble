@@ -12,7 +12,7 @@
       content="black-translucent"
     />
     <title data-i18n="game.title">Dobble</title>
-    <link rel="stylesheet" href="style.css?v=preload1" />
+    <link rel="stylesheet" href="style.css?v=mascot1" />
     <link rel="shortcut icon" href="./images/favicon.png" type="image/x-icon" />
     <script type="importmap">
       {
@@ -41,8 +41,8 @@
           "./abilities/playback.js": "./abilities/playback.js?v=guard1",
           "./abilities/support.js": "./abilities/support.js?v=ring1",
           "./abilities/index.js": "./abilities/index.js?v=debuffs9",
-          "./tutorial.js": "./tutorial.js?v=debuffs9",
-          "./helpers/logo-animations.js": "./helpers/logo-animations.js?v=debuffs9",
+          "./tutorial.js": "./tutorial.js?v=mascot1",
+          "./helpers/logo-animations.js": "./helpers/logo-animations.js?v=mascot1",
           "./helpers/confetti.js": "./helpers/confetti.js?v=confetti2",
           "./helpers/card-animations.js": "./helpers/card-animations.js?v=debuffs9",
           "./helpers/i18n.js": "./helpers/i18n.js?v=offer1",
@@ -501,6 +501,19 @@
           hidden
         >
           <span id="$tutorialHand" class="tutorial-hand">👆</span>
+        </div>
+
+        <!-- The mascot floats beside the gap between the cards and talks -->
+        <div id="$tutorialMascot" class="tutorial-mascot">
+          <div class="logo-container" id="$tutorialMascotBody">
+            <img
+              id="$tutorialMascotIcon"
+              class="logo-icon"
+              src="./images/favicon.png"
+              alt=""
+              draggable="false"
+            />
+          </div>
         </div>
 
         <div

@@ -103,7 +103,12 @@ const EASTER_SRC = './images/logo-easter-ff.png';
 let clickTimestamps = [];
 let easterEggActive = false;
 
-function checkEasterEgg($logoIcon) {
+// The mascot is the same in the menu and in the tutorial
+function setMascotSrc(src) {
+  for (const $icon of document.querySelectorAll('.logo-icon')) $icon.src = src;
+}
+
+function checkEasterEgg() {
   const now = Date.now();
   clickTimestamps.push(now);
   clickTimestamps = clickTimestamps.filter(
@@ -112,15 +117,15 @@ function checkEasterEgg($logoIcon) {
 
   if (clickTimestamps.length >= EASTER_EGG_CLICKS && !easterEggActive) {
     easterEggActive = true;
-    $logoIcon.src = EASTER_SRC;
+    setMascotSrc(EASTER_SRC);
     console.log('🥚 easter egg activated!');
   }
 }
 
-export function resetEasterEgg($logoIcon) {
+export function resetEasterEgg() {
   if (easterEggActive) {
     easterEggActive = false;
-    $logoIcon.src = ORIGINAL_SRC;
+    setMascotSrc(ORIGINAL_SRC);
     clickTimestamps = [];
   }
 }
@@ -150,7 +155,7 @@ export function stopAutoPlay() {
 
 export function playLogoEffect($logoIcon, { fromClick = false } = {}) {
   // Check easter egg on manual clicks
-  if (fromClick) checkEasterEgg($logoIcon);
+  if (fromClick) checkEasterEgg();
 
   // After easter egg, ignore manual clicks
   if (fromClick && easterEggActive) return;
@@ -195,6 +200,20 @@ export function playLogoEffect($logoIcon, { fromClick = false } = {}) {
   if (fromClick) animatePreviewEmojis(effect);
 
   console.log('🖐️ logo effect:', currentEffect);
+}
+
+// A tap on the mascot outside the menu: only its own look changes
+let pokeAnimation = null;
+
+export function pokeMascot($icon, $container) {
+  checkEasterEgg();
+  playLogoPress($container);
+  if (easterEggActive) return;
+  const { keyframes, options } = Random.sample(
+    Object.values(EFFECTS).filter((effect) => effect.keyframes),
+  );
+  pokeAnimation?.cancel();
+  pokeAnimation = $icon.animate(keyframes, options);
 }
 
 // ===== Preview Card Emoji Animations =====

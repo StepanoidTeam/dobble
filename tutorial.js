@@ -22,12 +22,14 @@ import {
   showScorePopup,
 } from './helpers/feedback.js';
 import { t } from './helpers/i18n.js';
+import { pokeMascot } from './helpers/logo-animations.js';
 import { Random } from './helpers/seeded-random.js';
 
 const FIRST_CARD_SIZE = 3;
 const STREAK_FOR_BONUS = 3;
 const IDLE_HINT_DELAY_MS = 6000;
 const GUIDE_DELAY_MS = 350; // wait for the card-enter animation to settle
+const POINT_MS = 550; // the pointer flies from the mascot to the symbol
 const FINISH_DELAY_MS = 700;
 const TIMER_WARNING_RATIO = 0.7;
 const READING_TIME_MS = 2000; // the timer waits until the caption is read
@@ -82,6 +84,9 @@ export const Tutorial = {
     $btnTutorialExit.addEventListener('click', () => onExit());
     $btnTutorialMenu.addEventListener('click', () => onExit());
     $btnTutorialPlay.addEventListener('click', () => onPlay());
+    $tutorialMascot.addEventListener('click', () => {
+      pokeMascot($tutorialMascotIcon, $tutorialMascotBody);
+    });
     window.addEventListener('resize', () => {
       if (!$tutorialGuide.hidden) this.placeGuide();
     });
@@ -98,6 +103,7 @@ export const Tutorial = {
     this.score = 0;
     this.streak = 0;
 
+    this.moveMascot(0);
     $tutorialFinish.hidden = true;
     $tutorialScoreItem.hidden = true;
     $tutorialStreakItem.hidden = true;
@@ -191,6 +197,7 @@ export const Tutorial = {
     hudBump($tutorialProgress);
 
     if (this.round < ROUNDS.length) {
+      this.moveMascot(this.round);
       this.dealNextCard();
     } else {
       this.finishTimer = setTimeout(() => this.finish(), FINISH_DELAY_MS);
@@ -252,6 +259,13 @@ export const Tutorial = {
     $tutorialFinish.hidden = false;
     AudioManager.play('gameover');
     launchConfetti();
+  },
+
+  // ===== Mascot =====
+
+  // It flies to the other side for every round, see tutorial.css
+  moveMascot(round) {
+    $tutorialArea.classList.toggle('mascot-right', round % 2 === 1);
   },
 
   // ===== HUD =====
@@ -321,6 +335,23 @@ export const Tutorial = {
     for (const $el of this.getMatchElements()) $el.classList.add('pair');
     $tutorialGuide.hidden = false;
     this.placeGuide();
+    this.sendPointer();
+  },
+
+  // The mascot shows where to tap
+  sendPointer() {
+    const from = $tutorialMascot.getBoundingClientRect();
+    const to = $tutorialHand.getBoundingClientRect();
+    const x = from.left + from.width / 2 - (to.left + to.width / 2);
+    const y = from.top + from.height / 2 - (to.top + to.height / 2);
+    $tutorialGuide.animate(
+      [
+        { transform: `translate(${x}px, ${y}px)`, opacity: 0 },
+        { opacity: 1, offset: 0.3 },
+        { transform: 'none', opacity: 1 },
+      ],
+      { duration: POINT_MS, easing: 'cubic-bezier(0.3, 0, 0.2, 1)' },
+    );
   },
 
   hideGuide() {
