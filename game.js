@@ -87,6 +87,8 @@ const SHIELD_EVENT = 'shieldWorked';
 const GUARD_BUSY_EVENT = 'guardBusy';
 const MP_WRONG_PENALTY_MS = 2000;
 const MP_ROOM_CODE_KEY = 'dobble_mp_room';
+const BEST_SCORE_KEY = 'dobble_best_score';
+const TUTORIAL_OFFERED_KEY = 'dobble_tutorial_offered';
 
 // ===== Scoring Constants =====
 const SCORE_BASE = 100;
@@ -348,7 +350,12 @@ const Game = {
       startAutoPlay($logoIcon, $logoContainer);
     });
 
-    $btnPlay.addEventListener('click', () => this.showScreen($screenPlayType));
+    $btnPlay.addEventListener('click', () => {
+      if (this.isNewPlayer()) this.offerTutorial();
+      else this.showScreen($screenPlayType);
+    });
+    $btnOfferTutorial.addEventListener('click', () => this.openTutorial());
+    $btnOfferSkip.addEventListener('click', () => this.showScreen($screenPlayType));
     $btnSolo.addEventListener('click', () =>
       this.showScreen($screenModeSelect),
     );
@@ -524,7 +531,19 @@ const Game = {
     if ($radio) $radio.checked = true;
   },
 
+  isNewPlayer() {
+    return ![TUTORIAL_OFFERED_KEY, BEST_SCORE_KEY].some((key) => localStorage.getItem(key));
+  },
+
+  // Over the menu, only once: before the very first game
+  offerTutorial() {
+    localStorage.setItem(TUTORIAL_OFFERED_KEY, 'true');
+    $screenTutorialOffer.hidden = false;
+    $btnOfferTutorial.focus();
+  },
+
   openTutorial() {
+    localStorage.setItem(TUTORIAL_OFFERED_KEY, 'true');
     this.showScreen($screenTutorial);
     Tutorial.start(this.getLayoutOptions());
   },
@@ -1097,7 +1116,7 @@ const Game = {
     $finalStreak.textContent = this.bestStreak;
 
     // Best score from localStorage
-    const bestKey = 'dobble_best_score';
+    const bestKey = BEST_SCORE_KEY;
     const prevBest = parseInt(localStorage.getItem(bestKey) || '0', 10);
     if (this.score > prevBest) {
       localStorage.setItem(bestKey, this.score.toString());
@@ -1121,7 +1140,7 @@ const Game = {
   },
 
   resetProgress() {
-    localStorage.removeItem('dobble_best_score');
+    localStorage.removeItem(BEST_SCORE_KEY);
     $screenResetConfirm.hidden = true;
   },
 

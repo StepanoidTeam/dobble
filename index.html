@@ -45,7 +45,7 @@
           "./helpers/logo-animations.js": "./helpers/logo-animations.js?v=debuffs9",
           "./helpers/confetti.js": "./helpers/confetti.js?v=confetti2",
           "./helpers/card-animations.js": "./helpers/card-animations.js?v=debuffs9",
-          "./helpers/i18n.js": "./helpers/i18n.js?v=preload1",
+          "./helpers/i18n.js": "./helpers/i18n.js?v=offer1",
           "./helpers/ui-utils.js": "./helpers/ui-utils.js?v=preload1",
           "./settings-options/custom-emoji-render-option.js": "./settings-options/custom-emoji-render-option.js?v=preload1",
           "./components/player.js": "./components/player.js?v=debuff1",
@@ -54,7 +54,7 @@
         }
       }
     </script>
-    <script src="./game.js?v=preload1" type="module" defer></script>
+    <script src="./game.js?v=offer1" type="module" defer></script>
   </head>
   <body>
     <!-- Pictures of the deck are loading, does not block anything -->
@@ -727,6 +727,20 @@
         </button>
         <button id="$btnCancelReset" class="btn-primary" data-i18n="btn.cancel">
           Отмена
+        </button>
+      </div>
+    </div>
+
+    <!-- Tutorial Offer: the first tap on "Play" -->
+    <div id="$screenTutorialOffer" class="screen overlay" role="dialog" aria-labelledby="$tutorialOfferTitle" hidden>
+      <div class="confirm-panel flex-col items-center text-center">
+        <h2 id="$tutorialOfferTitle" data-i18n="tutorial.offerTitle">Первый раз здесь?</h2>
+        <p data-i18n="tutorial.offerText">Покажем правила за пять коротких раундов</p>
+        <button id="$btnOfferTutorial" class="btn-primary" data-i18n="tutorial.offerYes">
+          Показать
+        </button>
+        <button id="$btnOfferSkip" class="btn-secondary" data-i18n="tutorial.offerNo">
+          Сразу играть
         </button>
       </div>
     </div>
