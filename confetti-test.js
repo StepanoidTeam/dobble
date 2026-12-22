@@ -1,12 +1,11 @@
 import {
   CONFETTI_PRESETS,
-  DEFAULT_CONFETTI_PRESET,
   launchConfetti,
 } from './helpers/confetti.js';
 
 const COPY_FEEDBACK_MS = 1600;
 const $$ranges = [...$sliders.querySelectorAll('input[type="range"]')];
-let preset = DEFAULT_CONFETTI_PRESET;
+let preset = 'cannons';
 
 function getOptions() {
   return Object.fromEntries(

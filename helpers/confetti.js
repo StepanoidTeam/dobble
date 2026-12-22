@@ -1,6 +1,9 @@
 // ===== Confetti Effect =====
+// Every launch picks a random preset unless one is passed.
 // Physics runs in seconds, so the speed is the same on 60 Hz and 120 Hz screens.
 // Test page: confetti-test.html
+
+import { Random } from './seeded-random.js';
 
 export const CONFETTI_PRESETS = {
   // two cannons in the bottom corners
@@ -10,7 +13,6 @@ export const CONFETTI_PRESETS = {
   // calm fall from above
   rain: { count: 80, power: 1, fall: 0.3, sway: 1.4, size: 1 },
 };
-export const DEFAULT_CONFETTI_PRESET = 'cannons';
 
 const DRAG = 2.2; // 1/s, how fast the air stops a particle
 const MAX_FRAME_SECONDS = 1 / 30; // no jumps after a background tab
@@ -187,7 +189,7 @@ function tick(now) {
 }
 
 export function launchConfetti({
-  preset = DEFAULT_CONFETTI_PRESET,
+  preset = Random.sample(Object.keys(CONFETTI_PRESETS)),
   speed = 1,
   ...overrides
 } = {}) {
