@@ -25,6 +25,7 @@
   "settings.rotateByPosition": "Rotate from center",
   "settings.customEmojiRender": "Use PNGs if available",
   "settings.emojiSet": "Deck",
+  "deck.loading": "Loading the deck",
   "settings.nextDeck": "Deck changes apply next game",
   "settings.resetProgress": "Reset progress",
   "settings.language": "Language",

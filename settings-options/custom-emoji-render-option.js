@@ -23,6 +23,7 @@ export const customEmojiRenderOption = {
         `${game.useCustomEmojiRender}`,
       );
       game.renderPreviewCard();
+      game.preloadDeck();
     });
   },
 };

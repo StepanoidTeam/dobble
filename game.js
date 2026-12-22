@@ -17,6 +17,8 @@ import {
   getLang,
 } from './helpers/i18n.js';
 import { normalizeRoomCode } from './helpers/room-codes.js';
+import { preloadDeck } from './helpers/deck-preloader.js';
+import { getEmojiImageUrl } from './emojis/emoji-images.js';
 import { rankPlayers } from './helpers/mp-rankings.js';
 import { roundUiNumber, renderAvatarHtml } from './helpers/ui-utils.js';
 import {
@@ -172,6 +174,7 @@ const Game = {
     });
     initI18n(() => this.onLangApplied());
     this.renderPreviewCard();
+    this.preloadDeck();
     this.startPreviewCycle();
     this.updateCardsRemaining();
     this.updateElapsedTime();
@@ -300,6 +303,17 @@ const Game = {
     SettingsOptionsManager.syncControls(this);
   },
 
+  // In multiplayer the pictures of the abilities are needed too
+  preloadDeck(key = this.selectedEmojiSetKey, withAbilities = false) {
+    const set = EMOJI_SETS.find((x) => x.key === key);
+    if (!set || !this.useCustomEmojiRender) return;
+    const icons = withAbilities
+      ? [...Object.values(ABILITIES), ...Object.values(SUPPORT)].map(({ ICON }) =>
+          getEmojiImageUrl(ICON, 'classicSet'))
+      : [];
+    preloadDeck(set, icons);
+  },
+
   getCurrentSymbols(key = this.selectedEmojiSetKey) {
     const setConfig =
       EMOJI_SETS.find((x) => x.key === key) ||
@@ -412,6 +426,8 @@ const Game = {
     $rematchDeck.addEventListener('change', () => {
       if (!this._mpRematchDraft) return;
       this._mpRematchDraft.emojiSet = $rematchDeck.value;
+      // The other players start loading this deck too
+      Multiplayer.setDeck($rematchDeck.value).catch(console.warn);
       this.mpPopulateRematchSettings();
     });
     $rematchSymbols.addEventListener('input', () => {
@@ -486,6 +502,7 @@ const Game = {
       localStorage.setItem(EMOJI_SET_STORAGE_KEY, this.selectedEmojiSetKey);
       SettingsOptionsManager.syncControls(this);
       this.renderPreviewCard();
+      this.preloadDeck();
     });
 
     if ($langSelect) {
@@ -1377,6 +1394,7 @@ const Game = {
     $lobbyStatus.textContent =
       t('mp.waitingPlayers') + ` (${connectedCount}/${maxPlayers})`;
 
+    this.preloadDeck(roomData.settings?.emojiSet, roomData.settings?.abilitiesEnabled !== false);
     $lobbyAbilityMode.hidden = !!roomData.rematch;
     $lobbyAbilityMode.textContent = t(roomData.settings?.abilitiesEnabled === false ? 'mp.abilitiesOff' : 'mp.abilitiesOn');
 
@@ -1625,6 +1643,7 @@ const Game = {
 
     this.showScreen($screenGame);
     $countdownOverlay.hidden = true;
+    this.preloadDeck(roomData.settings?.emojiSet, roomData.settings?.abilitiesEnabled !== false);
     this.mpSetRoomAbilityMode(roomData);
     this.mpToggleHud(true);
 
@@ -1674,6 +1693,7 @@ const Game = {
 
     this.showScreen($screenGame);
     $countdownOverlay.hidden = true;
+    this.preloadDeck(roomData.settings?.emojiSet, roomData.settings?.abilitiesEnabled !== false);
     this.mpSetRoomAbilityMode(roomData);
     this.mpToggleHud(true);
 

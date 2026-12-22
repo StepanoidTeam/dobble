@@ -14,6 +14,8 @@ export function renderAvatarHtml(emoji, useCustomImages = false) {
 // ===== Generic Emoji → HTML =====
 // Returns an <img> with PNG fallback to native text.
 // Parent element should set font-size; img uses 1em × 1em.
+const FALLBACK_DELAY_MS = 250;
+
 export function renderEmojiHtml(emoji, setKey, className = '') {
   const cls = className ? ` class="${className}"` : '';
   const url = getEmojiImageUrl(emoji, setKey);
@@ -149,6 +151,22 @@ function computeGreedyScales(positions) {
   return scales;
 }
 
+// A slow picture must not leave a hole on the card
+function showFallbackWhileLoading($el, $img, symbol) {
+  const $fallback = document.createElement('span');
+  const timer = setTimeout(() => {
+    $fallback.textContent = symbol;
+    $img.style.display = 'none';
+    $el.prepend($fallback);
+  }, FALLBACK_DELAY_MS);
+  $img.addEventListener('load', () => {
+    clearTimeout(timer);
+    $fallback.remove();
+    $img.style.display = '';
+  });
+  $img.addEventListener('error', () => clearTimeout(timer));
+}
+
 export function positionEmojis(
   card,
   containerEl,
@@ -188,10 +206,10 @@ export function positionEmojis(
       $img.alt = symbol;
       $img.draggable = false;
       $img.onerror = () => {
-        $el.removeChild($img);
         $el.textContent = symbol;
       };
       $el.appendChild($img);
+      if (!$img.complete) showFallbackWhileLoading($el, $img, symbol);
     } else {
       $el.textContent = symbol;
     }

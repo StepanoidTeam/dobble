@@ -434,6 +434,12 @@ export const Multiplayer = {
     };
   },
 
+  // ===== Deck chosen for the next match (Host Only) =====
+  async setDeck(emojiSet) {
+    if (!this.roomCode || !this.isHost) return;
+    await set(ref(rtdb, `rooms/${this.roomCode}/settings/emojiSet`), emojiSet);
+  },
+
   // ===== Tell everyone which debuff I have now (null — none) =====
   async reportDebuff(debuff) {
     const uid = auth.currentUser?.uid;

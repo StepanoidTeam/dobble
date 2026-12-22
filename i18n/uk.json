@@ -25,6 +25,7 @@
   "settings.rotateByPosition": "Поворот від центру",
   "settings.customEmojiRender": "PNG, якщо є",
   "settings.emojiSet": "Колода",
+  "deck.loading": "Завантажуємо колоду",
   "settings.nextDeck": "Колода зміниться в наступній грі",
   "settings.resetProgress": "Прогрес",
   "settings.language": "Мова",

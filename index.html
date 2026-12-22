@@ -12,14 +12,14 @@
       content="black-translucent"
     />
     <title data-i18n="game.title">Dobble</title>
-    <link rel="stylesheet" href="style.css?v=debuff1" />
+    <link rel="stylesheet" href="style.css?v=preload1" />
     <link rel="shortcut icon" href="./images/favicon.png" type="image/x-icon" />
     <script type="importmap">
       {
         "imports": {
           "./settings.js": "./settings.js?v=themes1",
           "./emojis/emoji-images.js": "./emojis/emoji-images.js?v=hud3",
-          "./multiplayer.js": "./multiplayer.js?v=debuff1",
+          "./multiplayer.js": "./multiplayer.js?v=preload1",
           "./helpers/room-codes.js": "./helpers/room-codes.js?v=roomwords2",
           "./components/input-range.js": "./components/input-range.js?v=steps1",
           "./helpers/deck.js": "./helpers/deck.js?v=pair1",
@@ -45,16 +45,23 @@
           "./helpers/logo-animations.js": "./helpers/logo-animations.js?v=debuffs9",
           "./helpers/confetti.js": "./helpers/confetti.js?v=confetti2",
           "./helpers/card-animations.js": "./helpers/card-animations.js?v=debuffs9",
-          "./helpers/i18n.js": "./helpers/i18n.js?v=guard3",
+          "./helpers/i18n.js": "./helpers/i18n.js?v=preload1",
+          "./helpers/ui-utils.js": "./helpers/ui-utils.js?v=preload1",
+          "./settings-options/custom-emoji-render-option.js": "./settings-options/custom-emoji-render-option.js?v=preload1",
           "./components/player.js": "./components/player.js?v=debuff1",
           "./components/card.js": "./components/card.js?v=ring1",
           "./components/button-ability.js": "./components/button-ability.js?v=debuffs9"
         }
       }
     </script>
-    <script src="./game.js?v=debuff1" type="module" defer></script>
+    <script src="./game.js?v=preload1" type="module" defer></script>
   </head>
   <body>
+    <!-- Pictures of the deck are loading, does not block anything -->
+    <div class="deck-loading" id="$deckLoading" role="status" hidden>
+      <span id="$deckLoadingText"></span>
+    </div>
+
     <!-- ===== background layer ===== -->
     <div class="bg-layer" aria-hidden="true">
       <div class="bg-gradient"></div>

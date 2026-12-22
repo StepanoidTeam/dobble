@@ -47,6 +47,8 @@ function client(uid, multiplayer, dispatch) {
   };
   game.mpStopGameEffects=()=>{game.mpSession++;};
   game._mpBuildLobbyList=()=>{};
+  game.preloaded=[];
+  game.preloadDeck=key=>{game.preloaded.push(key);};
   game.mpStartPlaying=data=>{game.started=data;game.showScreen(ctx.$screenGame);};
   return {ctx,game};
 }
