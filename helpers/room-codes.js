@@ -1,5 +1,13 @@
 // Short words are easier to say aloud. Use the host's current language;
 // a guest enters the exact displayed word, regardless of their own locale.
+// Russian and Ukrainian share a pool of familiar words with identical spelling.
+const CYRILLIC_ROOM_WORDS = [
+  'БАНАН', 'БУК', 'ГРУША', 'ДУБ', 'ЖУК', 'ЗЕБРА', 'ЗУБ', 'КИТ',
+  'КОД', 'КОЗА', 'КРАН', 'КУБ', 'ЛАК', 'ЛАМПА', 'ЛИМОН', 'МАК',
+  'МОРЕ', 'ОЗЕРО', 'ПАНДА', 'ПАРК', 'ПЛАН', 'РАК', 'РИС', 'РОБОТ',
+  'САД', 'СЛОН', 'СОВА', 'СОМ', 'СОН', 'СУП', 'ТИГР', 'ШУМ',
+];
+
 const ROOM_WORDS = {
   en: [
     'APPLE', 'BIRD', 'CLOUD', 'DANCE', 'EAGLE', 'FISH', 'FLOWER', 'FROG',
@@ -7,18 +15,8 @@ const ROOM_WORDS = {
     'OCEAN', 'PANDA', 'PEACH', 'PIANO', 'PIZZA', 'PLANT', 'RABBIT', 'RAIN',
     'RIVER', 'ROBOT', 'ROCKET', 'SNAKE', 'STAR', 'STONE', 'TIGER', 'TRAIN',
   ],
-  ru: [
-    'АИСТ', 'БАНАН', 'БАРС', 'БЕЛКА', 'ВОЛК', 'ВОЛНА', 'ГРУША', 'ДОМ',
-    'ДУБ', 'ЗЕБРА', 'ЗОНТ', 'КИНО', 'КИТ', 'КОТ', 'ЛАМПА', 'ЛИМОН',
-    'ЛИСА', 'ЛУНА', 'МАК', 'МОРЕ', 'МОСТ', 'МЯЧ', 'ОЗЕРО', 'ПАНДА',
-    'ПИЦЦА', 'РОБОТ', 'РОЗА', 'САД', 'СЛОН', 'СОВА', 'ТИГР', 'ФРУКТ',
-  ],
-  uk: [
-    'БАНАН', 'БІЛКА', 'ВЕСНА', 'ВОВК', 'ГРУША', 'ГУСКА', 'ДЕРЕВО', 'ДУБ',
-    'ЖАБА', 'ЗЕБРА', 'КАЗКА', 'КЛЕН', 'КОЗА', 'КОЛО', 'КОМЕТА', 'КРИЛО',
-    'ЛАМПА', 'ЛИМОН', 'ЛИС', 'ЛІС', 'МАК', 'МЕД', 'МОРЕ', 'МРІЯ',
-    'НЕБО', 'ОЗЕРО', 'ПАНДА', 'ПІЦА', 'РОБОТ', 'САД', 'СЛОН', 'ХМАРА',
-  ],
+  ru: CYRILLIC_ROOM_WORDS,
+  uk: CYRILLIC_ROOM_WORDS,
 };
 
 const LEGACY_CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';

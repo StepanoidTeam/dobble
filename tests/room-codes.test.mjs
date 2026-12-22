@@ -15,6 +15,14 @@ test('each locale offers 32 unique words before the bounded legacy fallback', ()
   assert.equal([...roomCodeCandidates('unsupported', () => 0)][0], 'APPLE');
 });
 
+test('Russian and Ukrainian use the same short word pool', () => {
+  const ru = [...roomCodeCandidates('ru', () => 0)].slice(0, 32);
+  const uk = [...roomCodeCandidates('uk', () => 0)].slice(0, 32);
+  assert.deepEqual(ru, uk);
+  assert.ok(ru.every(word => /^[А-Я]{3,5}$/u.test(word)));
+  assert.ok(ru.includes('МАК') && ru.includes('СОН'));
+});
+
 test('join normalization is locale independent and preserves old codes', () => {
   for (const [input, expected] of [
     ['  bird ', 'BIRD'],
@@ -42,6 +50,22 @@ test('concurrent claims never allocate the same active room and do not overwrite
   ]);
   assert.deepEqual(codes.sort(), ['BIRD', 'CLOUD']);
   assert.equal(rooms.get('APPLE'), 'existing');
+});
+
+test('Russian and Ukrainian hosts safely claim from the same pool', async () => {
+  const rooms = new Set();
+  const reserve = async code => {
+    await Promise.resolve();
+    if (rooms.has(code)) return false;
+    rooms.add(code);
+    return true;
+  };
+  const [ru, uk] = await Promise.all([
+    claimRoomCode('ru', reserve, () => 0),
+    claimRoomCode('uk', reserve, () => 0),
+  ]);
+  assert.notEqual(ru, uk);
+  assert.equal(rooms.size, 2);
 });
 
 test('fully occupied word pool does not cause recursion or steal a key', async () => {
@@ -73,16 +97,16 @@ test('create, join and rejoin use the exact normalized code, including a collisi
       export const ref = (_, path) => path;
       const value = path => path.split('/').reduce((obj, key) => obj?.[key], mock);
       export async function get(path) {
-        if (path === 'rooms/БІЛКА' && mock.injectRace) {
+        if (path === 'rooms/БУК' && mock.injectRace) {
           mock.injectRace = false;
-          mock.rooms['БІЛКА'] = { hostUid:'racer', status:'waiting' };
+          mock.rooms['БУК'] = { hostUid:'racer', status:'waiting' };
           return {exists: () => false, val: () => null};
         }
         const obj = value(path);
         return {exists: () => obj != null, val: () => obj};
       }
       export async function runTransaction(path, fn) {
-        if (path === 'rooms/БІЛКА') {
+        if (path === 'rooms/БУК') {
           throw new Error('permission_denied');
         }
         const current = value(path) ?? null;
@@ -122,17 +146,20 @@ test('create, join and rejoin use the exact normalized code, including a collisi
     Multiplayer.listenToRoom = () => {};
     Multiplayer.startHeartbeat = () => {};
     const code = await Multiplayer.createRoom({ lang:'uk', maxPlayers:3 });
-    assert.equal(code, 'ВЕСНА');
+    assert.equal(code, 'ГРУША');
     assert.equal(rooms['БАНАН'].hostUid, 'other');
-    assert.equal(rooms['БІЛКА'].hostUid, 'racer');
+    assert.equal(rooms['БУК'].hostUid, 'racer');
     assert.equal(rooms[code].hostUid, 'host');
     dbMock.auth.currentUser.uid = 'guest';
-    assert.equal(await Multiplayer.joinRoom(' весна '), code);
+    assert.equal(await Multiplayer.joinRoom(' груша '), code);
     assert.equal(Multiplayer.roomCode, code);
     assert.equal(rooms[code].players.guest.displayName, 'Player');
-    await Multiplayer.rejoinRoom('весна');
+    await Multiplayer.rejoinRoom('груша');
     assert.equal(Multiplayer.roomCode, code);
     await assert.rejects(Multiplayer.joinRoom('bad/path'), /ROOM_NOT_FOUND/);
+
+    rooms['ВЕСНА'] = { hostUid:'old', status:'waiting', maxPlayers:3, players:{} };
+    assert.equal(await Multiplayer.joinRoom('весна'), 'ВЕСНА');
 
     rooms.A2B3C = { hostUid:'legacy', status:'waiting', maxPlayers:3, players:{} };
     assert.equal(await Multiplayer.joinRoom('a2b3c'), 'A2B3C');
