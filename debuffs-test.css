@@ -70,9 +70,9 @@
   color: #ffde64;
 }
 
-/* ===== Buttons on both sides of the cards ===== */
+/* ===== Buttons on both sides of the cards: same size as in a multiplayer match ===== */
 .lab-column {
-  --button-size: min(46px, calc((100dvh - 80px) / 8 - 6px));
+  --button-size: min(46px, calc((100dvh - 80px) / 8 - 8px));
 
   position: absolute;
   top: 58px;
@@ -93,60 +93,25 @@
   right: 5px;
 }
 
+/* The look of the buttons comes from the game, see components/ability-btn.css */
 .lab-group {
   display: grid;
-  gap: 6px;
+  gap: 8px;
 
-  button {
-    display: grid;
-    place-items: center;
+  button-ability {
     width: var(--button-size);
     height: var(--button-size);
-    padding: 0;
-    border: 2px solid #f5c518b0;
-    border-radius: 14px;
-    background: linear-gradient(#6a3a8c, #43206a);
-    box-shadow: 0 2px 6px #2a0a5080;
-    font-size: calc(var(--button-size) * 0.6);
-    line-height: 1;
-    cursor: pointer;
     pointer-events: auto;
     touch-action: manipulation;
 
-    &:active {
-      scale: 0.92;
-    }
-
-    &:disabled {
-      opacity: 0.5;
-      cursor: default;
-    }
-
-    &.active {
-      background: #8b4fb5;
-      box-shadow:
-        0 0 0 2px var(--accent),
-        0 0 12px var(--accent);
+    &[aria-disabled='true'] {
+      opacity: 0.4;
+      pointer-events: none;
     }
   }
 
-  img {
-    display: block;
-    width: 1em;
-    height: 1em;
-    object-fit: contain;
-  }
-}
-
-#\$labSupport button {
-  border-color: #74e9c7;
-  background: #14515b;
-
-  &[aria-pressed='true'] {
-    background: #087866;
-    box-shadow:
-      0 0 0 2px #9bffda,
-      0 0 12px #44ffb86e;
+  .ability-icon {
+    font-size: calc(var(--button-size) * 0.52);
   }
 }
 

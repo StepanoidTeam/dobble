@@ -1,11 +1,11 @@
 import './components/card.js';
+import './components/button-ability.js';
 import { AbilityPlayback, IMMUNITY_MS, renderAbilityNotice } from './abilities/playback.js';
 import { ABILITIES } from './abilities/index.js';
 import { Guard, SUPPORT, showGuardPop, showHint } from './abilities/support.js';
 import { initI18n, t } from './helpers/i18n.js';
 import { flyCardDown } from './helpers/card-animations.js';
 import { buildDeck, findCommonSymbol } from './helpers/deck.js';
-import { renderEmojiHtml } from './helpers/ui-utils.js';
 import { Random } from './helpers/seeded-random.js';
 import { EMOJIS_CLASSIC } from './emojis/emojis-classic.js';
 
@@ -15,9 +15,7 @@ const CARD_OPTIONS = { emojiSetKey: 'classicSet' };
 
 const { deck } = buildDeck(EMOJIS_CLASSIC, 8);
 const guard = new Guard((key) => {
-  for (const $btn of $labSupport.children) {
-    $btn.setAttribute('aria-pressed', String($btn.dataset.support === key));
-  }
+  for (const $btn of $labSupport.children) setSelected($btn, $btn.key === key);
   if (key) $hand.dataset.guard = SUPPORT[key].ICON;
   else delete $hand.dataset.guard;
 });
@@ -36,6 +34,13 @@ const reflected = new AbilityPlayback(() => $deck.$circle, (current, immune) => 
 });
 const effects = new AbilityPlayback(() => $hand.$circle, showEffect);
 
+// The same highlight as for a chosen ability in a match
+function setSelected($btn, isSelected) {
+  if (isSelected) $btn.select();
+  else $btn.deselect();
+  $btn.setAttribute('aria-pressed', String(isSelected));
+}
+
 function showQueue() {
   const count = effects.queue.length;
   $queued.hidden = count === 0;
@@ -50,9 +55,9 @@ function showEffect(current, immune) {
   $time.textContent = '';
   renderAbilityNotice($notice, current, immune);
   showQueue();
-  for (const $btn of $lab.querySelectorAll('[data-effect]')) {
-    $btn.disabled = !!immune;
-    $btn.classList.toggle('active', $btn.dataset.effect === current?.ability.KEY);
+  for (const $btn of [...$effectsLeft.children, ...$effectsRight.children]) {
+    $btn.setAttribute('aria-disabled', String(!!immune));
+    setSelected($btn, $btn.key === current?.ability.KEY);
   }
   if (!current && !immune) return;
 
@@ -125,11 +130,10 @@ function deal() {
 
 function renderEffectButtons() {
   Object.entries(ABILITIES).forEach(([key, { ICON }], i) => {
-    const $btn = document.createElement('button');
-    $btn.dataset.effect = key;
-    $btn.setAttribute('aria-label', t(`ability.${key}`));
-    $btn.title = t(`ability.${key}`);
-    $btn.innerHTML = renderEmojiHtml(ICON, 'classicSet');
+    const label = t(`ability.${key}`);
+    const $btn = document.createElement('button-ability');
+    $btn.setAbility({ key, icon: ICON, label });
+    $btn.title = label;
     (i < LEFT_EFFECTS_COUNT ? $effectsLeft : $effectsRight).append($btn);
   });
 }
@@ -137,22 +141,22 @@ function renderEffectButtons() {
 await initI18n();
 renderEffectButtons();
 $lab.addEventListener('click', (event) => {
-  const $btn = event.target.closest('[data-effect]');
-  if (!$btn) return;
+  const key = event.target.closest('button-ability')?.key;
+  if (!ABILITIES[key] || effects.immune) return;
   const defense = guard.intercept();
   if (defense) showGuardPop($hand, defense);
   // The attacker sees the guard too
   if (defense) showGuardPop($deck, defense);
   if (defense === 'mirror') {
-    reflected.enqueue($btn.dataset.effect, { name: t('test.me'), avatar: '🪞' });
+    reflected.enqueue(key, { name: t('test.me'), avatar: '🪞' });
     return;
   }
   if (defense) return;
-  effects.enqueue($btn.dataset.effect, { name: t('test.me'), avatar: '🐼' });
+  effects.enqueue(key, { name: t('test.me'), avatar: '🐼' });
   showQueue();
 });
 $labSupport.addEventListener('click', (event) => {
-  const key = event.target.closest('[data-support]')?.dataset.support;
+  const key = event.target.closest('button-ability')?.key;
   if (SUPPORT[key]?.guard) {
     guard.set(guard.key === key ? null : key);
   }

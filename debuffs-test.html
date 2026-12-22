@@ -6,7 +6,7 @@
     <title data-i18n="test.title">Тест дебаффов</title>
     <link rel="icon" href="./images/favicon.png" />
     <link rel="stylesheet" href="./style.css?v=ice1" />
-    <link rel="stylesheet" href="./debuffs-test.css?v=hud3" />
+    <link rel="stylesheet" href="./debuffs-test.css?v=buttons1" />
     <script type="importmap">
       {
         "imports": {
@@ -28,11 +28,12 @@
           "./abilities/playback.js": "./abilities/playback.js?v=debuffs9",
           "./abilities/support.js": "./abilities/support.js?v=hud3",
           "./abilities/index.js": "./abilities/index.js?v=debuffs9",
+          "./components/button-ability.js": "./components/button-ability.js?v=debuffs9",
           "./helpers/i18n.js": "./helpers/i18n.js?v=hud3"
         }
       }
     </script>
-    <script type="module" src="./debuffs-test.js?v=debuffs9"></script>
+    <script type="module" src="./debuffs-test.js?v=buttons1"></script>
   </head>
   <body>
     <div class="bg-layer" aria-hidden="true">
@@ -63,10 +64,10 @@
         <dobble-card id="$hand" class="card-player"></dobble-card>
       </section>
       <div class="lab-column lab-column--left">
-        <div class="lab-group" id="$labSupport">
-          <button data-support="mirror" data-i18n-aria-label="ability.mirror" aria-label="Отражение"><img src="./images/emojis/classic/🪞.png?v=hud3" alt="" aria-hidden="true" draggable="false" /></button>
-          <button data-support="shield" data-i18n-aria-label="ability.shield" aria-label="Щит"><img src="./images/emojis/classic/🛡️.png?v=hud3" alt="" aria-hidden="true" draggable="false" /></button>
-          <button data-support="hint" data-i18n-aria-label="ability.hint" aria-label="Подсказка"><img src="./images/emojis/classic/💡.png" alt="" aria-hidden="true" draggable="false" /></button>
+        <div class="lab-group support-panel" id="$labSupport">
+          <button-ability data-ability="mirror" data-icon="🪞" data-i18n-aria-label="ability.mirror" aria-label="Отражение"></button-ability>
+          <button-ability data-ability="shield" data-icon="🛡️" data-i18n-aria-label="ability.shield" aria-label="Щит"></button-ability>
+          <button-ability data-ability="hint" data-icon="💡" data-i18n-aria-label="ability.hint" aria-label="Подсказка"></button-ability>
         </div>
         <div class="lab-group" id="$effectsLeft"></div>
       </div>
