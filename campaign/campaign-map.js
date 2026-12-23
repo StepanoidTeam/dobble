@@ -7,6 +7,7 @@ import { t } from '../helpers/i18n.js';
 import { renderEmojiHtml } from '../helpers/ui-utils.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
+const IMAGES_WAIT_MS = 5000; // on a slow connection the flight starts anyway
 const BOSS_LOOK_MS = 1100; // the boss is on the screen before the flight
 const INTRO_MS = 6200;
 const LANDING_START = 0.74; // share of the time when the flight begins to brake
@@ -311,6 +312,14 @@ export class CampaignMap {
     });
   }
 
+  waitForImages() {
+    const images = [...this.$world.querySelectorAll('img')];
+    return Promise.race([
+      Promise.allSettled(images.map(($img) => $img.decode())),
+      new Promise((resolve) => setTimeout(resolve, IMAGES_WAIT_MS)),
+    ]);
+  }
+
   // New game: from the final boss down to the hero
   async playIntro() {
     if (this.isBusy) return;
@@ -322,6 +331,7 @@ export class CampaignMap {
     this.$scroll.scrollTop = 0;
     this.moveSky();
 
+    await this.waitForImages();
     await this.animate(BOSS_LOOK_MS, () => {}, isSkipped);
     await this.animate(
       INTRO_MS,
