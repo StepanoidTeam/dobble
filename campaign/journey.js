@@ -1,6 +1,7 @@
 // ===== Journey =====
 // One seamless map from the bottom to the top, one boss for every biome.
 // row counts from the start, x is a percentage of the map width.
+// image is a file from images/campaign, icon is an emoji until there is a picture.
 // attack is the debuff of the boss, the same keys as in abilities/index.js
 
 export const BIOMES = [
@@ -56,29 +57,29 @@ export const BIOMES = [
 ];
 
 export const LEVELS = [
-  { id: 'start', biome: 'park', type: 'start', icon: '🏠', row: 0, x: 50, next: ['ladybug'] },
+  { id: 'start', biome: 'park', type: 'start', image: 'nodes/start', row: 0, x: 50, next: ['ladybug'] },
   { id: 'ladybug', biome: 'park', type: 'duel', icon: '🐞', row: 1, x: 50, next: ['parkChest', 'frog'] },
-  { id: 'parkChest', biome: 'park', type: 'chest', icon: '🎁', row: 2, x: 25, next: ['knight'] },
+  { id: 'parkChest', biome: 'park', type: 'chest', image: 'nodes/treasure', row: 2, x: 25, next: ['knight'] },
   { id: 'frog', biome: 'park', type: 'duel', icon: '🐸', row: 2, x: 75, next: ['knight'] },
   { id: 'knight', biome: 'park', type: 'boss', icon: '♟️', attack: 'knight', row: 3.15, x: 50, next: ['owl', 'autumnEvent'] },
 
   { id: 'owl', biome: 'autumn', type: 'duel', icon: '🦉', row: 4.3, x: 24, next: ['parrot', 'autumnRest'] },
-  { id: 'autumnEvent', biome: 'autumn', type: 'event', icon: '❓', row: 4.3, x: 74, next: ['autumnRest', 'turtle'] },
+  { id: 'autumnEvent', biome: 'autumn', type: 'event', image: 'nodes/event', row: 4.3, x: 74, next: ['autumnRest', 'turtle'] },
   { id: 'parrot', biome: 'autumn', type: 'elite', icon: '🦜', row: 5.3, x: 18, next: ['maple'] },
-  { id: 'autumnRest', biome: 'autumn', type: 'rest', icon: '❤️', row: 5.3, x: 50, next: ['maple'] },
+  { id: 'autumnRest', biome: 'autumn', type: 'rest', image: 'nodes/rest', row: 5.3, x: 50, next: ['maple'] },
   { id: 'turtle', biome: 'autumn', type: 'duel', icon: '🐢', row: 5.3, x: 82, next: ['maple'] },
   { id: 'maple', biome: 'autumn', type: 'boss', icon: '🍁', attack: 'tornado', row: 6.45, x: 50, next: ['penguin', 'winterChest'] },
 
   { id: 'penguin', biome: 'winter', type: 'duel', icon: '🐧', row: 7.6, x: 26, next: ['whale', 'winterRest'] },
-  { id: 'winterChest', biome: 'winter', type: 'chest', icon: '🎁', row: 7.6, x: 74, next: ['winterRest'] },
+  { id: 'winterChest', biome: 'winter', type: 'chest', image: 'nodes/treasure', row: 7.6, x: 74, next: ['winterRest'] },
   { id: 'whale', biome: 'winter', type: 'elite', icon: '🐳', row: 8.6, x: 24, next: ['snowman'] },
-  { id: 'winterRest', biome: 'winter', type: 'rest', icon: '❤️', row: 8.6, x: 76, next: ['snowman'] },
+  { id: 'winterRest', biome: 'winter', type: 'rest', image: 'nodes/rest', row: 8.6, x: 76, next: ['snowman'] },
   { id: 'snowman', biome: 'winter', type: 'boss', icon: '⛄', attack: 'freeze', row: 9.75, x: 50, next: ['dinosaur', 'volcanoEvent'] },
 
   { id: 'dinosaur', biome: 'volcano', type: 'duel', icon: '🦖', row: 10.9, x: 25, next: ['dragon', 'volcanoChest'] },
-  { id: 'volcanoEvent', biome: 'volcano', type: 'event', icon: '❓', row: 10.9, x: 75, next: ['volcanoChest', 'volcanoRest'] },
+  { id: 'volcanoEvent', biome: 'volcano', type: 'event', image: 'nodes/event', row: 10.9, x: 75, next: ['volcanoChest', 'volcanoRest'] },
   { id: 'dragon', biome: 'volcano', type: 'elite', icon: '🐉', row: 11.9, x: 18, next: ['flame'] },
-  { id: 'volcanoChest', biome: 'volcano', type: 'chest', icon: '🎁', row: 11.9, x: 50, next: ['flame'] },
-  { id: 'volcanoRest', biome: 'volcano', type: 'rest', icon: '❤️', row: 11.9, x: 82, next: ['flame'] },
-  { id: 'flame', biome: 'volcano', type: 'boss', icon: '🔥', attack: 'fire', row: 13.05, x: 50, next: [] },
+  { id: 'volcanoChest', biome: 'volcano', type: 'chest', image: 'nodes/treasure', row: 11.9, x: 50, next: ['flame'] },
+  { id: 'volcanoRest', biome: 'volcano', type: 'rest', image: 'nodes/rest', row: 11.9, x: 82, next: ['flame'] },
+  { id: 'flame', biome: 'volcano', type: 'boss', image: 'bosses/flame-lord', attack: 'fire', row: 13.05, x: 50, next: [] },
 ];

@@ -33,6 +33,11 @@ function flightEase(time) {
 
 const smooth = (time) => time * time * (3 - 2 * time);
 
+function renderLevelImage({ image, icon }) {
+  if (!image) return renderEmojiHtml(icon, 'classicSet');
+  return `<img src="./images/campaign/${image}.png" alt="" draggable="false">`;
+}
+
 export class CampaignMap {
   // onArrive(level) is called when the hero has reached a level
   constructor($map, { biomes, levels, hero, onArrive }) {
@@ -92,7 +97,7 @@ export class CampaignMap {
       $level.style.setProperty('--delay', `${-(level.row * 1.3 + level.x / 30)}s`);
       $level.innerHTML = `
         <span class="map-island"></span>
-        <span class="map-icon">${renderEmojiHtml(level.icon, 'classicSet')}</span>
+        <span class="map-icon">${renderLevelImage(level)}</span>
         <span class="map-label"></span>`;
       const $label = $level.querySelector('.map-label');
       $label.textContent = t(level.type === 'boss' ? `map.boss.${level.id}` : `map.${level.type}`);
