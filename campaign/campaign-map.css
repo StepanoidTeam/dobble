@@ -146,6 +146,10 @@
     background-image: url('./art/island-autumn.svg');
   }
 
+  [data-biome='dark'] & {
+    background-image: url('./art/island-dark.svg');
+  }
+
   [data-biome='winter'] & {
     background-image: url('./art/island-winter.svg');
   }
@@ -296,6 +300,10 @@
 
   &[data-image='tree'][data-biome='autumn']::after {
     background-image: url('./art/tree-autumn.svg');
+  }
+
+  &[data-image='tree'][data-biome='dark']::after {
+    background-image: url('./art/tree-dark.svg');
   }
 
   &[data-image='fir']::after {

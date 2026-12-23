@@ -1,0 +1,210 @@
+/* ===== Bottom bar ===== */
+/* The next levels are at the top of the screen, so the bar is below */
+.campaign-bar {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px max(10px, env(safe-area-inset-bottom));
+  background: linear-gradient(#1c0a3000, #1c0a30d9 45%);
+  pointer-events: none;
+
+  .map--intro ~ & {
+    visibility: hidden;
+  }
+}
+
+.campaign-restart {
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 2px solid #b375e5;
+  border-radius: 22px;
+  background: #3a1a5ce6;
+  color: white;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+
+.campaign-things {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.campaign-thing,
+.campaign-lives {
+  position: relative;
+  display: flex;
+  align-items: center;
+  font-size: 24px;
+  line-height: 1;
+
+  img {
+    display: block;
+    width: 1em;
+    height: 1em;
+    object-fit: contain;
+    filter: drop-shadow(0 0 1.5px #fff); /* black icons on the dark bar */
+  }
+}
+
+.campaign-thing b {
+  position: absolute;
+  right: -3px;
+  bottom: -5px;
+  min-width: 15px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #3a1a5c;
+  font-size: 11px;
+  line-height: 15px;
+  text-align: center;
+}
+
+.campaign-lives {
+  gap: 5px;
+  margin-left: 6px;
+  font-size: 30px;
+
+  b {
+    font-size: 24px;
+  }
+}
+
+/* ===== Duel over the map ===== */
+.campaign-duel {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  background: radial-gradient(circle, #d9a63f 8%, #7d35d8 52%, #2c0a4c 100%);
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+/* ===== Dialog ===== */
+.campaign-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 3; /* the confetti comes later and falls above */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: 14px;
+  padding: 20px;
+  overflow-y: auto;
+  background: radial-gradient(circle at 50% 35%, #6a35a3f2, #2a1048f2 70%);
+  text-align: center;
+  animation: campaign-dialog 220ms ease-out;
+
+  h2 {
+    color: var(--accent);
+    font-size: clamp(26px, 8vw, 38px);
+    font-weight: 900;
+    line-height: 1.1;
+  }
+
+  p {
+    max-width: 320px;
+    font-size: 17px;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+}
+
+@keyframes campaign-dialog {
+  from {
+    opacity: 0;
+    scale: 1.04;
+  }
+}
+
+.campaign-dialog-picture {
+  width: min(40vw, 22vh, 180px);
+  font-size: min(40vw, 22vh, 180px);
+  line-height: 1;
+  filter: drop-shadow(0 0 3px #fff9) drop-shadow(0 8px 14px #0009);
+
+  img {
+    display: block;
+    width: 100%;
+  }
+}
+
+.campaign-options {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  width: min(100%, 320px);
+  margin-top: 4px;
+}
+
+.campaign-btn,
+.campaign-card {
+  min-height: 50px;
+  padding: 8px 18px;
+  border: 2px solid #b375e5;
+  border-radius: 25px;
+  background: #3a1a5c;
+  color: white;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.campaign-btn--main {
+  border-color: #fff3b0;
+  background: var(--accent);
+  color: #3a1a5c;
+}
+
+.campaign-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  border-radius: 18px;
+  text-align: left;
+
+  &:active {
+    background: #5b2f86;
+  }
+
+  small {
+    display: block;
+    margin-top: 2px;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.25;
+    opacity: 0.88;
+  }
+}
+
+.campaign-card-icon {
+  flex: none;
+  width: 44px;
+  font-size: 40px;
+  line-height: 1;
+  filter: drop-shadow(0 0 2px #fff9);
+
+  img {
+    display: block;
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .campaign-dialog {
+    animation: none;
+  }
+}

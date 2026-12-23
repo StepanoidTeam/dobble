@@ -5,19 +5,21 @@
 import { ABILITIES } from '../abilities/index.js';
 import { t } from '../helpers/i18n.js';
 import { renderEmojiHtml } from '../helpers/ui-utils.js';
+import { renderPicture } from './dialog.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const IMAGES_WAIT_MS = 5000; // on a slow connection the flight starts anyway
 const BOSS_LOOK_MS = 1100; // the boss is on the screen before the flight
-const INTRO_MS = 6200;
+const INTRO_MS = 7000;
 const LANDING_START = 0.74; // share of the time when the flight begins to brake
 const SPEED_UP_POWER = 2.4;
 const STEP_MS = 1300;
 const HOPS = 4;
+const FIGHT_STOP = 0.7; // share of the road: the hero stops before the rival
 const HOP_HEIGHT = 16;
 const HERO_VIEW = 0.62; // where the hero stands on the screen, from the top
 const SKY_SHARE = 0.45; // the sky moves slower than the islands
-const CLOUDS = 20;
+const CLOUDS = 25;
 const FALLING_COUNT = 9; // leaves, snowflakes or sparks in every biome
 const BIOME_BLEND = 0.7; // rows on which one sky turns into another
 
@@ -34,23 +36,20 @@ function flightEase(time) {
 
 const smooth = (time) => time * time * (3 - 2 * time);
 
-function renderLevelImage({ image, icon }) {
-  if (!image) return renderEmojiHtml(icon, 'classicSet');
-  return `<img src="./images/campaign/${image}.png" alt="" draggable="false">`;
-}
-
 export class CampaignMap {
-  // onArrive(level) is called when the hero has reached a level
-  constructor($map, { biomes, levels, hero, onArrive }) {
+  // onArrive(level) returns true if the hero has won the level. Otherwise he
+  // goes back.
+  constructor($map, { biomes, levels, hero, onArrive, onRoute }) {
     this.$map = $map;
     this.biomes = biomes;
     this.levels = new Map(levels.map((level) => [level.id, level]));
     this.startId = levels[0].id;
     this.onArrive = onArrive;
+    this.onRoute = onRoute;
     this.isBusy = false;
     this.render(hero);
     this.bindEvents();
-    this.reset();
+    this.setRoute();
   }
 
   // ===== Render =====
@@ -98,7 +97,7 @@ export class CampaignMap {
       $level.style.setProperty('--delay', `${-(level.row * 1.3 + level.x / 30)}s`);
       $level.innerHTML = `
         <span class="map-island"></span>
-        <span class="map-icon">${renderLevelImage(level)}</span>
+        <span class="map-icon">${renderPicture(level)}</span>
         <span class="map-label"></span>`;
       const $label = $level.querySelector('.map-label');
       $label.textContent = t(level.type === 'boss' ? `map.boss.${level.id}` : `map.${level.type}`);
@@ -249,8 +248,8 @@ export class CampaignMap {
 
   // ===== Route =====
 
-  reset() {
-    this.route = [this.startId];
+  setRoute(route = [this.startId]) {
+    this.route = [...route];
     this.renderRoute();
     this.layout();
   }
@@ -323,7 +322,7 @@ export class CampaignMap {
   // New game: from the final boss down to the hero
   async playIntro() {
     if (this.isBusy) return;
-    this.reset();
+    this.setRoute();
     this.isBusy = true;
     this.intro = { skipped: matchMedia('(prefers-reduced-motion: reduce)').matches };
     const isSkipped = () => this.intro.skipped;
@@ -353,22 +352,51 @@ export class CampaignMap {
   async goTo(id) {
     if (this.isBusy || !this.levels.get(this.currentId).next.includes(id)) return;
     this.isBusy = true;
-    const { $road } = this.roads.find(({ from, to }) => from === this.currentId && to === id);
+    const from = this.currentId;
+    const level = this.levels.get(id);
+    const isFight = ['duel', 'elite', 'boss'].includes(level.type);
+    const stop = isFight ? FIGHT_STOP : 1;
+    await this.walk(from, id, 0, stop);
+    const isWin = await this.onArrive(level);
+    // The run could have ended while the level was played
+    if (this.returnRoute) {
+      this.setRoute(this.returnRoute);
+      this.returnRoute = null;
+    } else {
+      if (isWin) {
+        if (isFight) await this.walk(from, id, stop, 1);
+        this.route.push(id);
+        this.renderRoute();
+      } else {
+        await this.walk(from, id, stop, 0);
+      }
+    }
+    this.isBusy = false;
+    this.layout();
+    this.onRoute?.(this.route);
+  }
+
+  // The end of the run: after the level the hero stands where this route ends
+  returnTo(route) {
+    this.returnRoute = route;
+  }
+
+  // The hero hops along the road, the camera follows him
+  async walk(from, to, startShare, endShare) {
+    const { $road } = this.roads.find((road) => road.from === from && road.to === to);
     const length = $road.getTotalLength();
     const scrollFrom = this.$scroll.scrollTop;
+    const part = Math.abs(endShare - startShare);
+    const hops = Math.max(1, Math.round(HOPS * part));
     this.$map.classList.add('map--walking');
-    await this.animate(STEP_MS, (time) => {
+    await this.animate(STEP_MS * part, (time) => {
       const share = smooth(time);
-      const hop = Math.abs(Math.sin(time * Math.PI * HOPS)) * HOP_HEIGHT;
-      this.placeHero($road.getPointAtLength(length * share), hop);
-      const scrollTo = Math.max(0, this.points.get(id).y - this.viewHeight * HERO_VIEW);
+      const point = $road.getPointAtLength(length * (startShare + (endShare - startShare) * share));
+      this.placeHero(point, Math.abs(Math.sin(time * Math.PI * hops)) * HOP_HEIGHT);
+      const target = this.points.get(endShare === 0 ? from : to).y;
+      const scrollTo = Math.max(0, target - this.viewHeight * HERO_VIEW);
       this.$scroll.scrollTop = scrollFrom + (scrollTo - scrollFrom) * share;
     });
     this.$map.classList.remove('map--walking');
-    this.route.push(id);
-    this.renderRoute();
-    this.isBusy = false;
-    this.layout();
-    this.onArrive?.(this.levels.get(id));
   }
 }

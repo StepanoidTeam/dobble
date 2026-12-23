@@ -27,7 +27,12 @@ const DEBUFF_EFFECTS = {
   cookie: { speed: 0.65 },
 };
 
-function randomBetween([min, max]) {
+const ANGRY_PAUSE = 0.65; // the boss with little health throws more often
+
+// null means never
+function randomBetween(range) {
+  if (!range) return Infinity;
+  const [min, max] = range;
   // the middle comes up more often than the edges
   return min + ((Math.random() + Math.random()) / 2) * (max - min);
 }
@@ -43,6 +48,7 @@ export class DuelBot {
     this.immuneLeft = 0;
     this.penaltyLeft = 0;
     this.windup = null;
+    this.isAngry = false;
     this.attackLeft = randomBetween(level.attackMs);
     this.guardLeft = randomBetween(level.guardMs);
     this.startRound();
@@ -98,13 +104,14 @@ export class DuelBot {
     }
     // The pause starts when the player's card is clean again, attacks do not pile up
     if (!this.on.canAttack()) return;
-    this.attackLeft -= ms;
+    this.attackLeft -= this.isAngry ? ms / ANGRY_PAUSE : ms;
     if (this.attackLeft > 0) return;
     const { favourite, favouriteChance, debuffs } = this.bot;
+    const others = debuffs.filter((key) => key !== favourite);
     const type =
-      Math.random() < favouriteChance
+      favourite && (!others.length || Math.random() < favouriteChance)
         ? favourite
-        : Random.sample(debuffs.filter((key) => key !== favourite));
+        : Random.sample(others);
     this.windup = { type, left: WINDUP_MS };
     this.on.windup(type);
   }

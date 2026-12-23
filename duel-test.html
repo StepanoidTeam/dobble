@@ -6,12 +6,14 @@
     <title data-i18n="duel.title">Дуэль с ботом</title>
     <link rel="icon" href="./images/favicon.png" />
     <link rel="stylesheet" href="./style.css?v=leaders1" />
-    <link rel="stylesheet" href="./duel-test.css?v=duel1" />
+    <link rel="stylesheet" href="./duel/duel.css?v=duel3" />
+    <link rel="stylesheet" href="./duel-test.css?v=duel3" />
     <script type="importmap">
       {
         "imports": {
           "./duel/bots.js": "./duel/bots.js?v=duel1",
-          "./duel/duel-bot.js": "./duel/duel-bot.js?v=duel2",
+          "./duel/duel.js": "./duel/duel.js?v=duel3",
+          "./duel/duel-bot.js": "./duel/duel-bot.js?v=duel3",
           "./settings.js": "./settings.js?v=themes1",
           "./emojis/emoji-images.js": "./emojis/emoji-images.js?v=claude1",
           "./multiplayer.js": "./multiplayer.js?v=preload1",
@@ -41,7 +43,7 @@
           "./helpers/logo-animations.js": "./helpers/logo-animations.js?v=mascot1",
           "./helpers/confetti.js": "./helpers/confetti.js?v=confetti2",
           "./helpers/card-animations.js": "./helpers/card-animations.js?v=debuffs9",
-          "./helpers/i18n.js": "./helpers/i18n.js?v=map1",
+          "./helpers/i18n.js": "./helpers/i18n.js?v=run1",
           "./helpers/ui-utils.js": "./helpers/ui-utils.js?v=preload1",
           "./settings-options/custom-emoji-render-option.js": "./settings-options/custom-emoji-render-option.js?v=preload1",
           "./components/player.js": "./components/player.js?v=debuff1",
@@ -50,7 +52,7 @@
         }
       }
     </script>
-    <script type="module" src="./duel-test.js?v=duel2"></script>
+    <script type="module" src="./duel-test.js?v=duel3"></script>
   </head>
   <body>
     <div class="bg-layer" aria-hidden="true">
@@ -58,48 +60,7 @@
       <div class="bg-pattern"></div>
     </div>
 
-    <!-- Same markup as the match screen in index.html -->
-    <div id="$screenGame" class="screen">
-      <header class="flex-row items-center justify-between w-full">
-        <button id="$btnQuit" class="icon-btn" data-i18n-aria-label="btn.exit" aria-label="Выйти">
-          <svg viewBox="0 0 24 24" fill="white" width="28" height="28" aria-hidden="true">
-            <path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z" />
-          </svg>
-        </button>
-        <div class="mp-players-panel">
-          <div class="mp-players-list">
-            <dobble-player id="$bot" class="mp-player-row"></dobble-player>
-          </div>
-        </div>
-      </header>
-
-      <div id="$area" class="game-area">
-        <dobble-card id="$cardA" class="card-deck"></dobble-card>
-        <dobble-card id="$cardB" class="card-buffer"></dobble-card>
-        <div id="$feedbackIcon" class="feedback-icon" hidden>
-          <img class="icon-correct" src="./images/check.png" alt="✅" hidden />
-          <img class="icon-wrong" src="./images/cross.png" alt="❌" hidden />
-        </div>
-        <dobble-card id="$cardC" class="card-player"></dobble-card>
-      </div>
-
-      <dobble-player id="$me" class="mp-current-player"></dobble-player>
-
-      <div class="ability-messages" role="status">
-        <div id="$supportNotice" class="ability-notice support-notice" hidden></div>
-        <div id="$abilityNotice" class="ability-notice" hidden></div>
-      </div>
-
-      <div id="$supportPanel" class="abilities-panel support-panel">
-        <button-ability data-ability="mirror" data-icon="🪞" data-i18n-aria-label="ability.mirror" aria-label="Отражение"></button-ability>
-        <button-ability data-ability="shield" data-icon="🛡️" data-i18n-aria-label="ability.shield" aria-label="Щит"></button-ability>
-      </div>
-      <div id="$abilitiesPanel" class="abilities-panel">
-        <button-ability></button-ability>
-        <button-ability></button-ability>
-        <button-ability></button-ability>
-      </div>
-    </div>
+    <div id="$screenGame" class="screen"></div>
 
     <!-- Before and after the duel -->
     <div id="$dialog" class="duel-dialog">

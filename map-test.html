@@ -6,13 +6,19 @@
     <title data-i18n="map.title">Карта кампании</title>
     <link rel="icon" href="./images/favicon.png" />
     <link rel="stylesheet" href="./style.css?v=leaders1" />
-    <link rel="stylesheet" href="./campaign/campaign-map.css?v=map1" />
-    <link rel="stylesheet" href="./map-test.css?v=map1" />
+    <link rel="stylesheet" href="./campaign/campaign-map.css?v=run1" />
+    <link rel="stylesheet" href="./duel/duel.css?v=duel3" />
+    <link rel="stylesheet" href="./campaign/campaign.css?v=run1" />
     <script type="importmap">
       {
         "imports": {
-          "./campaign/journey.js": "./campaign/journey.js?v=map1",
-          "./campaign/campaign-map.js": "./campaign/campaign-map.js?v=map2",
+          "./campaign/campaign.js": "./campaign/campaign.js?v=run1",
+          "./campaign/bonuses.js": "./campaign/bonuses.js?v=run1",
+          "./campaign/dialog.js": "./campaign/dialog.js?v=run1",
+          "./duel/duel.js": "./duel/duel.js?v=duel3",
+          "./duel/duel-bot.js": "./duel/duel-bot.js?v=duel3",
+          "./campaign/journey.js": "./campaign/journey.js?v=run1",
+          "./campaign/campaign-map.js": "./campaign/campaign-map.js?v=run1",
           "./settings.js": "./settings.js?v=themes1",
           "./emojis/emoji-images.js": "./emojis/emoji-images.js?v=claude1",
           "./multiplayer.js": "./multiplayer.js?v=preload1",
@@ -42,7 +48,7 @@
           "./helpers/logo-animations.js": "./helpers/logo-animations.js?v=mascot1",
           "./helpers/confetti.js": "./helpers/confetti.js?v=confetti2",
           "./helpers/card-animations.js": "./helpers/card-animations.js?v=debuffs9",
-          "./helpers/i18n.js": "./helpers/i18n.js?v=map1",
+          "./helpers/i18n.js": "./helpers/i18n.js?v=run1",
           "./helpers/ui-utils.js": "./helpers/ui-utils.js?v=preload1",
           "./settings-options/custom-emoji-render-option.js": "./settings-options/custom-emoji-render-option.js?v=preload1",
           "./components/player.js": "./components/player.js?v=debuff1",
@@ -51,10 +57,11 @@
         }
       }
     </script>
-    <script type="module" src="./map-test.js?v=map1"></script>
+    <script type="module" src="./map-test.js?v=run1"></script>
   </head>
   <body>
     <main id="$map" class="campaign-map"></main>
-    <button id="$btnNewGame" class="map-new-game" data-i18n="map.newGame">Новая игра</button>
+    <div id="$bar" class="campaign-bar"></div>
+    <div id="$duel" class="screen campaign-duel" hidden></div>
   </body>
 </html>
