@@ -164,5 +164,21 @@
   "duel.hard": "Hard",
   "duel.win": "Victory!",
   "duel.lose": "Maple wins",
-  "duel.times": "You find a match in {me} s, Maple in {bot} s"
+  "duel.times": "You find a match in {me} s, Maple in {bot} s",
+  "map.title": "Campaign map",
+  "map.start": "Start",
+  "map.duel": "Duel",
+  "map.elite": "Elite",
+  "map.chest": "Chest",
+  "map.rest": "Rest",
+  "map.event": "Surprise",
+  "map.newGame": "New game",
+  "map.biome.park": "Summer park",
+  "map.biome.autumn": "Autumn forest",
+  "map.biome.winter": "Winter peaks",
+  "map.biome.volcano": "Volcano",
+  "map.boss.knight": "Knight",
+  "map.boss.maple": "Maple",
+  "map.boss.snowman": "Snowman",
+  "map.boss.flame": "Flame"
 }

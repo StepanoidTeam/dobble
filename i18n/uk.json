@@ -164,5 +164,21 @@
   "duel.hard": "Складно",
   "duel.win": "Перемога!",
   "duel.lose": "Клен переміг",
-  "duel.times": "Ти знаходиш пару за {me} с, Клен за {bot} с"
+  "duel.times": "Ти знаходиш пару за {me} с, Клен за {bot} с",
+  "map.title": "Карта кампанії",
+  "map.start": "Старт",
+  "map.duel": "Дуель",
+  "map.elite": "Силач",
+  "map.chest": "Скриня",
+  "map.rest": "Відпочинок",
+  "map.event": "Сюрприз",
+  "map.newGame": "Нова гра",
+  "map.biome.park": "Літній парк",
+  "map.biome.autumn": "Осінній ліс",
+  "map.biome.winter": "Зимові гори",
+  "map.biome.volcano": "Вулкан",
+  "map.boss.knight": "Кінь",
+  "map.boss.maple": "Клен",
+  "map.boss.snowman": "Сніговик",
+  "map.boss.flame": "Вогонь"
 }

@@ -1,0 +1,405 @@
+.campaign-map {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #2a0f4f;
+}
+
+/* ===== Sky ===== */
+.map-sky {
+  position: absolute;
+  inset: 0 0 auto;
+  will-change: transform;
+  background:
+    radial-gradient(120% 460px at 50% 0, #ffb347 0, #f0563aee 34%, #8f2a4400 100%),
+    var(--sky, #4f8fe8);
+}
+
+.map-cloud {
+  position: absolute;
+  width: var(--size);
+  aspect-ratio: 2.4;
+  background: url('./art/cloud.svg') center / contain no-repeat;
+  opacity: 0.32;
+  animation: map-cloud 26s ease-in-out infinite alternate;
+}
+
+@keyframes map-cloud {
+  from {
+    transform: translateX(-26px);
+  }
+  to {
+    transform: translateX(34px);
+  }
+}
+
+.map-scroll {
+  position: absolute;
+  inset: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+
+  .map--intro &,
+  .map--walking & {
+    overflow: hidden;
+    touch-action: none;
+  }
+}
+
+.map-world {
+  position: relative;
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+/* ===== Roads ===== */
+.map-roads {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+
+  path {
+    fill: none;
+    stroke: #ffffff70;
+    stroke-width: 6;
+    stroke-linecap: round;
+    stroke-dasharray: 1 17;
+  }
+
+  path[data-state='missed'] {
+    stroke: #ffffff2b;
+  }
+
+  path[data-state='passed'] {
+    stroke: var(--accent);
+    stroke-width: 7;
+    stroke-dasharray: none;
+  }
+
+  path[data-state='open'] {
+    stroke: #fff3b0;
+    stroke-width: 8;
+    animation: map-road 900ms linear infinite;
+  }
+}
+
+@keyframes map-road {
+  to {
+    stroke-dashoffset: -18;
+  }
+}
+
+/* ===== Levels ===== */
+/* The point of the level is the ground under the hero's feet */
+.map-level {
+  --size: 104px;
+  position: absolute;
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) * -0.62) 0 0 calc(var(--size) / -2);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: white;
+  font: inherit;
+  animation: map-float 3.6s ease-in-out var(--delay) infinite alternate;
+
+  &[data-state='open'] {
+    cursor: pointer;
+  }
+
+  &[data-state='missed'] {
+    opacity: 0.42;
+  }
+}
+
+.map-level--boss {
+  --size: 176px;
+}
+
+@keyframes map-float {
+  from {
+    translate: 0 -3px;
+  }
+  to {
+    translate: 0 4px;
+  }
+}
+
+.map-island {
+  position: absolute;
+  inset: 34% -8% -32%;
+  background: center top / contain no-repeat;
+
+  [data-biome='park'] & {
+    background-image: url('./art/island-park.svg');
+  }
+
+  .map-level--boss[data-biome='park'] & {
+    background-image: url('./art/island-park-boss.svg');
+  }
+
+  [data-biome='autumn'] & {
+    background-image: url('./art/island-autumn.svg');
+  }
+
+  [data-biome='winter'] & {
+    background-image: url('./art/island-winter.svg');
+  }
+
+  [data-biome='volcano'] & {
+    background-image: url('./art/island-volcano.svg');
+  }
+}
+
+.map-icon {
+  position: absolute;
+  left: 50%;
+  bottom: 38%;
+  width: 62%;
+  translate: -50% 0;
+  transform-origin: 50% 100%;
+  font-size: calc(var(--size) * 0.5);
+  line-height: 1;
+
+  img {
+    display: block;
+    width: 100%;
+    filter: drop-shadow(0 4px 3px #0006);
+  }
+
+  .map-level--boss & {
+    width: 72%;
+    animation: map-boss 2.2s ease-in-out infinite alternate;
+  }
+
+  /* The rival is beaten, the chest is taken: the hero stands here */
+  .map-level[data-state='passed'] & {
+    opacity: 0.45;
+    scale: 0.62;
+    transition:
+      opacity 300ms,
+      scale 300ms;
+  }
+
+  .map-level[data-state='open'] & {
+    animation: map-open 700ms ease-in-out infinite alternate;
+  }
+}
+
+.map-level[aria-current] .map-icon {
+  opacity: 0;
+}
+
+@keyframes map-open {
+  from {
+    transform: scale(0.96);
+  }
+  to {
+    transform: scale(1.1) translateY(-4px);
+  }
+}
+
+@keyframes map-boss {
+  from {
+    transform: rotate(-4deg) scale(0.97);
+  }
+  to {
+    transform: rotate(4deg) scale(1.04);
+  }
+}
+
+.map-label {
+  position: absolute;
+  left: 50%;
+  top: 79%;
+  translate: -50% 0;
+  padding: 3px 11px;
+  border: 1.5px solid #ffffff38;
+  border-radius: 12px;
+  background: #2b0f4be0;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+
+  .map-level--elite & {
+    border-color: #ff8a70;
+  }
+
+  .map-level--boss & {
+    border-color: #ff8a70;
+    background: #7a1f3ef2;
+    font-size: 16px;
+  }
+
+  .map-level[data-state='open'] & {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #3a1a5c;
+  }
+}
+
+.map-attack {
+  display: inline-block;
+  width: 1.25em;
+  margin-left: 6px;
+  vertical-align: -0.25em;
+
+  img {
+    display: block;
+    width: 100%;
+  }
+}
+
+/* ===== Biomes ===== */
+.map-biome-name {
+  position: absolute;
+  translate: -50% -50%;
+  color: #fff;
+  font-size: clamp(26px, 8vw, 40px);
+  font-weight: 900;
+  text-align: center;
+  white-space: nowrap;
+  text-shadow:
+    0 2px 0 #0005,
+    0 0 18px #0007;
+  pointer-events: none;
+}
+
+/* Small islands with trees, nobody walks there */
+.map-scenery {
+  --size: 58px;
+  position: absolute;
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) * -0.62) 0 0 calc(var(--size) / -2);
+  pointer-events: none;
+  animation: map-float 4.4s ease-in-out var(--delay) infinite alternate;
+
+  &::after {
+    content: '';
+    position: absolute;
+    left: 8%;
+    right: 8%;
+    bottom: 40%;
+    aspect-ratio: 100 / 120;
+    background: center / contain no-repeat;
+  }
+
+  &[data-image='tree']::after {
+    background-image: url('./art/tree-park.svg');
+  }
+
+  &[data-image='tree'][data-biome='autumn']::after {
+    background-image: url('./art/tree-autumn.svg');
+  }
+
+  &[data-image='fir']::after {
+    background-image: url('./art/fir.svg');
+  }
+
+  &[data-image='rock']::after {
+    background-image: url('./art/rock.svg');
+  }
+
+  &[data-image='pawn']::after {
+    left: 20%;
+    right: 20%;
+    background-image: url('./art/pawn.svg');
+  }
+}
+
+.map-falling {
+  position: absolute;
+  width: 22px;
+  pointer-events: none;
+  animation: map-falling var(--time) linear var(--delay) infinite;
+
+  img {
+    display: block;
+    width: 100%;
+  }
+
+  &[data-biome='park'] {
+    width: 15px;
+  }
+
+  &[data-biome='volcano'] {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #ffc04d;
+    box-shadow: 0 0 9px 2px #ff6a2a;
+    animation-direction: reverse;
+  }
+}
+
+@keyframes map-falling {
+  from {
+    opacity: 0;
+    transform: translate(0, -130px) rotate(0);
+  }
+  15%,
+  80% {
+    opacity: 0.85;
+  }
+  50% {
+    transform: translate(34px, 30px) rotate(170deg);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-12px, 190px) rotate(340deg);
+  }
+}
+
+/* ===== Hero ===== */
+.map-hero {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.map-hero-body {
+  position: absolute;
+  left: -34px;
+  bottom: -6px;
+  width: 68px;
+  font-size: 56px;
+  line-height: 1;
+  transform-origin: 50% 100%;
+  animation: map-hero 900ms ease-in-out infinite alternate;
+
+  img {
+    display: block;
+    width: 100%;
+    filter: drop-shadow(0 0 2px #fff) drop-shadow(0 5px 4px #0007);
+  }
+}
+
+@keyframes map-hero {
+  from {
+    transform: scale(1.04, 0.95);
+  }
+  to {
+    transform: scale(0.98, 1.04);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-cloud,
+  .map-level,
+  .map-scenery,
+  .map-falling,
+  .map-level .map-icon,
+  .map-hero-body,
+  .map-roads path {
+    animation: none !important;
+  }
+}

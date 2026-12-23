@@ -164,5 +164,21 @@
   "duel.hard": "Сложно",
   "duel.win": "Победа!",
   "duel.lose": "Клён победил",
-  "duel.times": "Ты находишь пару за {me} с, Клён за {bot} с"
+  "duel.times": "Ты находишь пару за {me} с, Клён за {bot} с",
+  "map.title": "Карта кампании",
+  "map.start": "Старт",
+  "map.duel": "Дуэль",
+  "map.elite": "Силач",
+  "map.chest": "Сундук",
+  "map.rest": "Отдых",
+  "map.event": "Сюрприз",
+  "map.newGame": "Новая игра",
+  "map.biome.park": "Летний парк",
+  "map.biome.autumn": "Осенний лес",
+  "map.biome.winter": "Зимние горы",
+  "map.biome.volcano": "Вулкан",
+  "map.boss.knight": "Конь",
+  "map.boss.maple": "Клён",
+  "map.boss.snowman": "Снеговик",
+  "map.boss.flame": "Огонь"
 }
