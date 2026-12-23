@@ -1,0 +1,120 @@
+{
+  "note": "Concept map; positions are normalized by UI, states and edges are rendered independently. These positions are just for the preview.",
+  "nodes": [
+    {
+      "id": "start",
+      "x": 0.5,
+      "y": 0.8542168674698796,
+      "icon": "start",
+      "state": "done"
+    },
+    {
+      "id": "battle0",
+      "x": 0.28888888888888886,
+      "y": 0.7710843373493976,
+      "icon": "battle",
+      "state": "done"
+    },
+    {
+      "id": "treasure0",
+      "x": 0.7111111111111111,
+      "y": 0.7710843373493976,
+      "icon": "treasure",
+      "state": "skipped"
+    },
+    {
+      "id": "queen",
+      "x": 0.5,
+      "y": 0.6506024096385542,
+      "icon": "spider-queen",
+      "state": "done"
+    },
+    {
+      "id": "battle1",
+      "x": 0.28888888888888886,
+      "y": 0.5180722891566265,
+      "icon": "battle",
+      "state": "available"
+    },
+    {
+      "id": "elite",
+      "x": 0.7111111111111111,
+      "y": 0.5180722891566265,
+      "icon": "elite",
+      "state": "available"
+    },
+    {
+      "id": "rest",
+      "x": 0.28888888888888886,
+      "y": 0.3795180722891566,
+      "icon": "rest",
+      "state": "locked"
+    },
+    {
+      "id": "treasure1",
+      "x": 0.7111111111111111,
+      "y": 0.3795180722891566,
+      "icon": "treasure",
+      "state": "locked"
+    },
+    {
+      "id": "fire",
+      "x": 0.5,
+      "y": 0.21686746987951808,
+      "icon": "flame-lord",
+      "state": "locked"
+    }
+  ],
+  "edges": [
+    {
+      "from": "start",
+      "to": "battle0",
+      "state": "done"
+    },
+    {
+      "from": "start",
+      "to": "treasure0",
+      "state": "skipped"
+    },
+    {
+      "from": "battle0",
+      "to": "queen",
+      "state": "done"
+    },
+    {
+      "from": "treasure0",
+      "to": "queen",
+      "state": "skipped"
+    },
+    {
+      "from": "queen",
+      "to": "battle1",
+      "state": "available"
+    },
+    {
+      "from": "queen",
+      "to": "elite",
+      "state": "available"
+    },
+    {
+      "from": "battle1",
+      "to": "rest",
+      "state": "locked"
+    },
+    {
+      "from": "elite",
+      "to": "treasure1",
+      "state": "locked"
+    },
+    {
+      "from": "rest",
+      "to": "fire",
+      "state": "locked"
+    },
+    {
+      "from": "treasure1",
+      "to": "fire",
+      "state": "locked"
+    }
+  ]
+}
