@@ -1,0 +1,135 @@
+/* ===== Bot attack: it winds up before the throw ===== */
+.duel-windup {
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  translate: -10px -50%;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border: 2px solid #ff9d8a;
+  border-radius: 50%;
+  background: #7a1f3ef2;
+  font-size: 32px;
+  pointer-events: none;
+  animation: duel-windup 240ms ease-in-out infinite alternate;
+
+  img {
+    display: block;
+    width: 1em;
+    height: 1em;
+    object-fit: contain;
+  }
+}
+
+@keyframes duel-windup {
+  from {
+    transform: rotate(-9deg) scale(0.94);
+    box-shadow: 0 0 6px #ff5a3c;
+  }
+  to {
+    transform: rotate(9deg) scale(1.08);
+    box-shadow: 0 0 20px 4px #ff5a3c;
+  }
+}
+
+/* Lies on the page itself, so no panel cuts the flight */
+.duel-throw {
+  position: fixed;
+  z-index: 5;
+  translate: -50% -50%;
+  font-size: 44px;
+  pointer-events: none;
+
+  img {
+    display: block;
+    width: 1em;
+    height: 1em;
+    object-fit: contain;
+    filter: drop-shadow(0 0 8px #ffde64);
+  }
+}
+
+/* ===== Start and result ===== */
+.duel-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 3; /* the confetti comes later and falls above */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 20px;
+  overflow-y: auto;
+  background: #1c0a30d9;
+  text-align: center;
+
+  &[hidden] {
+    display: none;
+  }
+
+  h1 {
+    font-size: clamp(28px, 9vw, 42px);
+    font-weight: 900;
+    color: var(--accent);
+  }
+
+  p {
+    max-width: 320px;
+    font-size: 17px;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+}
+
+.duel-hero {
+  width: min(42vw, 24vh, 190px);
+  filter: drop-shadow(0 8px 14px #0009);
+  animation: duel-hero 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes duel-hero {
+  from {
+    transform: rotate(-7deg);
+  }
+  to {
+    transform: rotate(7deg) translateY(-8px);
+  }
+}
+
+.duel-dialog .duel-score {
+  font-size: 40px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.duel-levels {
+  display: flex;
+  gap: 8px;
+
+  button {
+    min-height: 44px;
+    padding: 8px 16px;
+    border: 2px solid #b375e5;
+    border-radius: 22px;
+    background: #3a1a5c;
+    color: white;
+    font-size: 15px;
+    font-weight: 700;
+
+    &[aria-pressed='true'] {
+      border-color: var(--accent);
+      background: #8b4fb5;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .duel-hero,
+  .duel-windup {
+    animation: none;
+  }
+}

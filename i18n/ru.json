@@ -154,5 +154,15 @@
   "ability.key": "Ключ",
   "ability.wipeKiss": "Смахни поцелуи",
   "ability.wipeFire": "Сотри сажу",
-  "ability.wipeRain": "Вытри карту"
+  "ability.wipeRain": "Вытри карту",
+  "duel.title": "Дуэль с ботом",
+  "duel.maple": "Клён",
+  "duel.rules": "Любит торнадо. Кто первым соберёт {count} карт, тот и победил",
+  "duel.level": "Сложность",
+  "duel.easy": "Легко",
+  "duel.medium": "Средне",
+  "duel.hard": "Сложно",
+  "duel.win": "Победа!",
+  "duel.lose": "Клён победил",
+  "duel.times": "Ты находишь пару за {me} с, Клён за {bot} с"
 }

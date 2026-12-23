@@ -1,0 +1,153 @@
+// ===== Duel Bot =====
+// Pure logic without DOM and timers: the owner calls tick(ms). While the page
+// is hidden nobody calls it, so the bot does not win behind the player's back.
+
+import { ABILITIES } from '../abilities/index.js';
+import { IMMUNITY_MS } from '../abilities/playback.js';
+import { Random } from '../helpers/seeded-random.js';
+
+export const WINDUP_MS = 1200; // the player sees the attack coming
+const MISTAKE_MS = 2000; // same penalty as for the player
+const RETHINK_SHARE = 0.4; // after a mistake a part of the search starts over
+
+// How much a debuff slows the search down. Obstacles stop it completely, but
+// the bot breaks them sooner than they melt. Others last as on a real card.
+const DEBUFF_EFFECTS = {
+  freeze: { speed: 0, ms: 3500 },
+  spider: { speed: 0, ms: 4000 },
+  lock: { speed: 0, ms: 4500 },
+  question: { speed: 0.3 },
+  fire: { speed: 0.4 },
+  tornado: { speed: 0.4 },
+  rain: { speed: 0.45 },
+  kiss: { speed: 0.45 },
+  scissors: { speed: 0.55 },
+  knight: { speed: 0.6 },
+  acid: { speed: 0.65 },
+  cookie: { speed: 0.65 },
+};
+
+function randomBetween([min, max]) {
+  // the middle comes up more often than the edges
+  return min + ((Math.random() + Math.random()) / 2) * (max - min);
+}
+
+export class DuelBot {
+  // on: { find(ms), mistake(), windup(type), attack(type), guard(), debuff() }
+  constructor(bot, level, on) {
+    this.bot = bot;
+    this.level = level;
+    this.on = on;
+    this.queue = [];
+    this.debuff = null;
+    this.immuneLeft = 0;
+    this.penaltyLeft = 0;
+    this.windup = null;
+    this.attackLeft = randomBetween(level.attackMs);
+    this.guardLeft = randomBetween(level.guardMs);
+    this.startRound();
+  }
+
+  // New cards on the table: the search starts from the beginning
+  startRound() {
+    this.searchLeft = randomBetween(this.level.findMs);
+    this.searchTime = 0;
+  }
+
+  get speed() {
+    if (this.penaltyLeft > 0) return 0;
+    return this.debuff?.speed ?? 1;
+  }
+
+  tick(ms) {
+    this.tickDebuff(ms);
+    this.tickGuard(ms);
+    this.tickAttack(ms);
+    this.tickSearch(ms);
+  }
+
+  tickSearch(ms) {
+    this.searchTime += ms;
+    const { speed } = this;
+    this.penaltyLeft = Math.max(0, this.penaltyLeft - ms);
+    this.searchLeft -= ms * speed;
+    if (this.searchLeft > 0) return;
+
+    if (Math.random() < this.level.mistakeChance) {
+      this.penaltyLeft = MISTAKE_MS;
+      this.searchLeft = randomBetween(this.level.findMs) * RETHINK_SHARE;
+      this.on.mistake();
+      return;
+    }
+    this.searchLeft = Infinity; // until the next round
+    this.on.find(this.searchTime);
+  }
+
+  // ===== Attacks and guards =====
+
+  tickAttack(ms) {
+    if (this.debuff?.speed === 0) return; // frozen hands do not throw
+    if (this.windup) {
+      this.windup.left -= ms;
+      if (this.windup.left > 0) return;
+      const { type } = this.windup;
+      this.windup = null;
+      this.attackLeft = randomBetween(this.level.attackMs);
+      this.on.attack(type);
+      return;
+    }
+    this.attackLeft -= ms;
+    if (this.attackLeft > 0) return;
+    const { favourite, favouriteChance, debuffs } = this.bot;
+    const type =
+      Math.random() < favouriteChance
+        ? favourite
+        : Random.sample(debuffs.filter((key) => key !== favourite));
+    this.windup = { type, left: WINDUP_MS };
+    this.on.windup(type);
+  }
+
+  tickGuard(ms) {
+    this.guardLeft -= ms;
+    if (this.guardLeft > 0) return;
+    this.guardLeft = randomBetween(this.level.guardMs);
+    this.on.guard();
+  }
+
+  // ===== Debuffs on the bot: the same rules as for the player =====
+
+  takeDebuff(type) {
+    if (this.immuneLeft > 0) return;
+    this.queue.push(type);
+    if (!this.debuff) this.nextDebuff();
+    else this.on.debuff();
+  }
+
+  nextDebuff() {
+    const type = this.queue.shift();
+    if (type) {
+      const { speed, ms = ABILITIES[type].DURATION_MS } = DEBUFF_EFFECTS[type];
+      this.debuff = { type, speed, ms, left: ms };
+    }
+    this.on.debuff();
+  }
+
+  // A debuff belongs to the card it was thrown at
+  endDebuff() {
+    if (!this.debuff) return;
+    this.debuff = null;
+    this.immuneLeft = IMMUNITY_MS;
+    this.on.debuff();
+  }
+
+  tickDebuff(ms) {
+    if (this.immuneLeft > 0) {
+      this.immuneLeft -= ms;
+      if (this.immuneLeft <= 0) this.nextDebuff();
+      return;
+    }
+    if (!this.debuff) return;
+    this.debuff.left -= ms;
+    if (this.debuff.left <= 0) this.endDebuff();
+  }
+}

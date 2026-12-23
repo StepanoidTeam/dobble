@@ -154,5 +154,15 @@
   "ability.key": "Ключ",
   "ability.wipeKiss": "Змахни поцілунки",
   "ability.wipeFire": "Зітри сажу",
-  "ability.wipeRain": "Витри картку"
+  "ability.wipeRain": "Витри картку",
+  "duel.title": "Дуель з ботом",
+  "duel.maple": "Клен",
+  "duel.rules": "Любить торнадо. Хто першим збере {count} карт, той і переміг",
+  "duel.level": "Складність",
+  "duel.easy": "Легко",
+  "duel.medium": "Середньо",
+  "duel.hard": "Складно",
+  "duel.win": "Перемога!",
+  "duel.lose": "Клен переміг",
+  "duel.times": "Ти знаходиш пару за {me} с, Клен за {bot} с"
 }

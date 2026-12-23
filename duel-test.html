@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title data-i18n="duel.title">Дуэль с ботом</title>
+    <link rel="icon" href="./images/favicon.png" />
+    <link rel="stylesheet" href="./style.css?v=leaders1" />
+    <link rel="stylesheet" href="./duel-test.css?v=duel1" />
+    <script type="importmap">
+      {
+        "imports": {
+          "./duel/bots.js": "./duel/bots.js?v=duel1",
+          "./duel/duel-bot.js": "./duel/duel-bot.js?v=duel1",
+          "./settings.js": "./settings.js?v=themes1",
+          "./emojis/emoji-images.js": "./emojis/emoji-images.js?v=claude1",
+          "./multiplayer.js": "./multiplayer.js?v=preload1",
+          "./helpers/room-codes.js": "./helpers/room-codes.js?v=roomwords2",
+          "./components/input-range.js": "./components/input-range.js?v=pill1",
+          "./helpers/deck.js": "./helpers/deck.js?v=pair1",
+          "./helpers/dobble-math.js": "./helpers/dobble-math.js?v=pair1",
+          "./abilities/tornado.js": "./abilities/tornado.js?v=debuffs9",
+          "./abilities/acid.js": "./abilities/acid.js?v=debuffs9",
+          "./abilities/freeze.js": "./abilities/freeze.js?v=debuffs10",
+          "./abilities/kiss.js": "./abilities/kiss.js?v=debuffs9",
+          "./abilities/question.js": "./abilities/question.js?v=debuffs9",
+          "./abilities/rain.js": "./abilities/rain.js?v=debuffs10",
+          "./abilities/scissors.js": "./abilities/scissors.js?v=debuffs9",
+          "./abilities/cookie.js": "./abilities/cookie.js?v=debuffs9",
+          "./abilities/spider.js": "./abilities/spider.js?v=debuffs9",
+          "./abilities/fire.js": "./abilities/fire.js?v=soot1",
+          "./abilities/knight.js": "./abilities/knight.js?v=debuffs9",
+          "./abilities/lock.js": "./abilities/lock.js?v=debuffs9",
+          "./abilities/effect-utils.js": "./abilities/effect-utils.js?v=debuffs10",
+          "./abilities/dominant-color.js": "./abilities/dominant-color.js?v=debuffs9",
+          "./abilities/playback.js": "./abilities/playback.js?v=guard1",
+          "./abilities/support.js": "./abilities/support.js?v=ring1",
+          "./abilities/index.js": "./abilities/index.js?v=debuffs9",
+          "./leaderboard.js": "./leaderboard.js?v=leaders1",
+          "./tutorial.js": "./tutorial.js?v=mascot1",
+          "./helpers/logo-animations.js": "./helpers/logo-animations.js?v=mascot1",
+          "./helpers/confetti.js": "./helpers/confetti.js?v=confetti2",
+          "./helpers/card-animations.js": "./helpers/card-animations.js?v=debuffs9",
+          "./helpers/i18n.js": "./helpers/i18n.js?v=duel1",
+          "./helpers/ui-utils.js": "./helpers/ui-utils.js?v=preload1",
+          "./settings-options/custom-emoji-render-option.js": "./settings-options/custom-emoji-render-option.js?v=preload1",
+          "./components/player.js": "./components/player.js?v=debuff1",
+          "./components/card.js": "./components/card.js?v=ring1",
+          "./components/button-ability.js": "./components/button-ability.js?v=debuffs9"
+        }
+      }
+    </script>
+    <script type="module" src="./duel-test.js?v=duel1"></script>
+  </head>
+  <body>
+    <div class="bg-layer" aria-hidden="true">
+      <div class="bg-gradient"></div>
+      <div class="bg-pattern"></div>
+    </div>
+
+    <!-- Same markup as the match screen in index.html -->
+    <div id="$screenGame" class="screen">
+      <header class="flex-row items-center justify-between w-full">
+        <button id="$btnQuit" class="icon-btn" data-i18n-aria-label="btn.exit" aria-label="Выйти">
+          <svg viewBox="0 0 24 24" fill="white" width="28" height="28" aria-hidden="true">
+            <path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z" />
+          </svg>
+        </button>
+        <div class="mp-players-panel">
+          <div class="mp-players-list">
+            <dobble-player id="$bot" class="mp-player-row"></dobble-player>
+          </div>
+        </div>
+      </header>
+
+      <div id="$area" class="game-area">
+        <dobble-card id="$cardA" class="card-deck"></dobble-card>
+        <dobble-card id="$cardB" class="card-buffer"></dobble-card>
+        <div id="$feedbackIcon" class="feedback-icon" hidden>
+          <img class="icon-correct" src="./images/check.png" alt="✅" hidden />
+          <img class="icon-wrong" src="./images/cross.png" alt="❌" hidden />
+        </div>
+        <dobble-card id="$cardC" class="card-player"></dobble-card>
+      </div>
+
+      <dobble-player id="$me" class="mp-current-player"></dobble-player>
+
+      <div class="ability-messages" role="status">
+        <div id="$supportNotice" class="ability-notice support-notice" hidden></div>
+        <div id="$abilityNotice" class="ability-notice" hidden></div>
+      </div>
+
+      <div id="$supportPanel" class="abilities-panel support-panel">
+        <button-ability data-ability="mirror" data-icon="🪞" data-i18n-aria-label="ability.mirror" aria-label="Отражение"></button-ability>
+        <button-ability data-ability="shield" data-icon="🛡️" data-i18n-aria-label="ability.shield" aria-label="Щит"></button-ability>
+      </div>
+      <div id="$abilitiesPanel" class="abilities-panel">
+        <button-ability></button-ability>
+        <button-ability></button-ability>
+        <button-ability></button-ability>
+      </div>
+    </div>
+
+    <!-- Before and after the duel -->
+    <div id="$dialog" class="duel-dialog">
+      <img id="$dialogImage" class="duel-hero" src="./images/emojis/classic/🍁.png" alt="" />
+      <h1 id="$dialogTitle"></h1>
+      <p id="$dialogScore" class="duel-score" hidden></p>
+      <p id="$dialogText"></p>
+      <div id="$levels" class="duel-levels" role="group" data-i18n-aria-label="duel.level" aria-label="Сложность">
+        <button data-level="easy" data-i18n="duel.easy">Легко</button>
+        <button data-level="medium" data-i18n="duel.medium">Средне</button>
+        <button data-level="hard" data-i18n="duel.hard">Сложно</button>
+      </div>
+      <button id="$btnStart" class="btn-primary btn-hero" data-i18n="btn.play">играть!</button>
+    </div>
+  </body>
+</html>

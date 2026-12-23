@@ -154,5 +154,15 @@
   "ability.key": "Key",
   "ability.wipeKiss": "Swipe the kisses off",
   "ability.wipeFire": "Rub the soot off",
-  "ability.wipeRain": "Wipe the card"
+  "ability.wipeRain": "Wipe the card",
+  "duel.title": "Duel with a bot",
+  "duel.maple": "Maple",
+  "duel.rules": "Loves tornadoes. The first to collect {count} cards wins",
+  "duel.level": "Difficulty",
+  "duel.easy": "Easy",
+  "duel.medium": "Medium",
+  "duel.hard": "Hard",
+  "duel.win": "Victory!",
+  "duel.lose": "Maple wins",
+  "duel.times": "You find a match in {me} s, Maple in {bot} s"
 }
