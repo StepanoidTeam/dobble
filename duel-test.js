@@ -145,6 +145,7 @@ const Duel = {
         this.winRound(false);
       },
       mistake: () => this.showBotMistake(),
+      canAttack: () => !this.effects.current && !this.effects.queue.length,
       windup: (type) => this.showWindup(type),
       attack: (type) => this.botAttack(type),
       guard: () => this.botGuard.put(Random.sample(['shield', 'mirror'])),

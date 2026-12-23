@@ -33,7 +33,7 @@ function randomBetween([min, max]) {
 }
 
 export class DuelBot {
-  // on: { find(ms), mistake(), windup(type), attack(type), guard(), debuff() }
+  // on: { find(ms), mistake(), canAttack(), windup(type), attack(type), guard(), debuff() }
   constructor(bot, level, on) {
     this.bot = bot;
     this.level = level;
@@ -96,6 +96,8 @@ export class DuelBot {
       this.on.attack(type);
       return;
     }
+    // The pause starts when the player's card is clean again, attacks do not pile up
+    if (!this.on.canAttack()) return;
     this.attackLeft -= ms;
     if (this.attackLeft > 0) return;
     const { favourite, favouriteChance, debuffs } = this.bot;
