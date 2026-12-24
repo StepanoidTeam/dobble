@@ -41,7 +41,7 @@ const CHAINS = [
 
 // Links get shorter and darker towards the rim, as if the chain goes
 // around the card and closes behind it
-function drawChain({ angle }) {
+export function drawChain({ angle }) {
   const $chain = document.createElementNS(SVG_NS, 'g');
   const $links = document.createElementNS(SVG_NS, 'g');
   $links.setAttribute('transform', `translate(50 50) rotate(${angle})`);
@@ -92,7 +92,7 @@ function dropChain($chain, { from: [x, y] }, index) {
 
 // The chain is pulled by one end: links slide over the card, straighten up
 // behind its edge and fly away
-function unwindChain($chain, { side }, index) {
+export function unwindChain($chain, { side }, index) {
   const $$links = [...$chain.firstChild.children];
   return $$links.map(($link, i) => {
     const turn = (i / (LINK_COUNT - 1) - 0.5) * Math.PI * side;

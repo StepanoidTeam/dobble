@@ -1,21 +1,25 @@
 // ===== Chest =====
-// A full screen chest: a stream of possible rewards flies out of it, the last
-// one stays in the rays. Test page: chest-test.html
+// A full screen chest: a symbol rises out of it and keeps changing, like in a
+// slot machine. The last one is the prize. Test page: chest-test.html
 
 import { t } from '../helpers/i18n.js';
 import { launchConfetti } from '../helpers/confetti.js';
 import { Random } from '../helpers/seeded-random.js';
 import { renderEmojiHtml } from '../helpers/ui-utils.js';
+import { playChestBurst } from './chest-burst.js';
+import { createChestLock, unlockChest, KEY_ICON } from './chest-lock.js';
+import { createImage } from '../abilities/effect-utils.js';
 
-const SHAKE_MS = 700;
-const LID_MS = 320;
-const STREAM_COUNT = 20;
-// The stream is dense at first and slows down before the prize
-const GAP_FIRST_MS = 70;
-const GAP_LAST_MS = 330;
-const FLIGHT_MS = 1000;
-const PAUSE_MS = 350;
-const PRIZE_MS = 900;
+// The same times are in chest.css
+const CHAINS_MS = 350; // the chains are still flying away when it squeezes
+const SQUEEZE_MS = 750;
+const POP_MS = 450;
+// The symbol changes fast at first and slows down before the prize
+const ROLL_COUNT = 22;
+const GAP_FIRST_MS = 65;
+const GAP_LAST_MS = 480;
+const PAUSE_MS = 250;
+const ROLL_SCALE = 0.62; // the prize grows to the full size
 
 const CHEST_IMAGE = './images/campaign/nodes/treasure.png';
 
@@ -37,7 +41,8 @@ const CHEST_HTML = `
       <ellipse class="chest-light" cx="128" cy="108" rx="98" ry="15" fill="#ffe566" />
     </svg>
     <img class="chest-lid" src="${CHEST_IMAGE}" alt="" draggable="false" />
-    <span class="chest-stream"></span>
+    <span class="chest-beams"><i></i><i></i><i></i><i></i><i></i></span>
+    <span class="chest-item"></span>
     <img class="chest-base" src="${CHEST_IMAGE}" alt="" draggable="false" />
   </button>
   <div class="chest-info" aria-live="polite">
@@ -47,17 +52,41 @@ const CHEST_HTML = `
   <button class="btn-primary btn-hero chest-btn"></button>
 `;
 
-function createItem({ icon }, className) {
-  const $item = document.createElement('span');
-  $item.className = className;
-  $item.innerHTML = renderEmojiHtml(icon, 'classicSet');
-  return $item;
+// Every symbol that is shown on the way, the prize is the last one.
+// The same symbol never comes twice in a row.
+export function planRoll(rewards, prize, count = ROLL_COUNT) {
+  const roll = [prize];
+  while (roll.length < count) {
+    const others = rewards.filter((reward) => reward !== roll[0]);
+    roll.unshift(Random.sample(others.length ? others : rewards));
+  }
+  return roll;
+}
+
+function getGap(index) {
+  const progress = index / (ROLL_COUNT - 2);
+  return GAP_FIRST_MS + (GAP_LAST_MS - GAP_FIRST_MS) * progress ** 2.5;
+}
+
+// All the pictures are ready from the start, so they change without a flicker
+function createPictures(rewards) {
+  return new Map(
+    rewards.map((reward) => {
+      const $picture = document.createElement('span');
+      $picture.className = 'chest-picture';
+      $picture.hidden = true;
+      $picture.innerHTML = renderEmojiHtml(reward.icon, 'classicSet');
+      return [reward, $picture];
+    }),
+  );
 }
 
 // rewards: everything that may be inside, [{ icon, label, text }]
 // prize: one of them, the caller has already picked it
+// burst: what jumps out when it opens, a key of CHEST_BURSTS
 // Resolves when the player takes the prize.
-export async function openChest({ rewards, prize }) {
+export async function openChest(options) {
+  const { rewards, prize } = options;
   const $screen = document.createElement('div');
   $screen.className = 'chest-screen';
   $screen.setAttribute('role', 'dialog');
@@ -67,13 +96,18 @@ export async function openChest({ rewards, prize }) {
 
   const find = (name) => $screen.querySelector(`.chest-${name}`);
   const $chest = $screen.querySelector('.chest');
-  const $stream = find('stream');
+  const $item = find('item');
+  const pictures = createPictures(rewards);
+  $item.append(...pictures.values());
   const $btn = find('btn');
   const $title = find('title');
 
   $chest.setAttribute('aria-label', t('chest.open'));
   $title.textContent = t('map.chest');
-  $btn.textContent = t('chest.open');
+  const $buttonKey = createImage(KEY_ICON, 'chest-button-key');
+  $btn.append($buttonKey, t('chest.open'));
+  const $lock = createChestLock();
+  $chest.append($lock);
   document.body.append($screen);
 
   await waitForClick($chest, $btn);
@@ -93,42 +127,63 @@ export async function openChest({ rewards, prize }) {
   const pause = (ms) =>
     Promise.race([new Promise((resolve) => setTimeout(resolve, ms)), skipped]);
 
-  $screen.classList.add('is-shaking');
-  await pause(SHAKE_MS);
-  $screen.classList.replace('is-shaking', 'is-open');
-  await pause(LID_MS);
-
-  // From the mouth of the chest to the middle of the sky
-  const chestRect = $chest.getBoundingClientRect();
-  const skyRect = find('sky').getBoundingClientRect();
+  // From the mouth of the chest to the middle of the sky. The offsets do not
+  // depend on the running animations.
+  const $sky = find('sky');
   const height =
-    chestRect.top + chestRect.height * 0.42 - (skyRect.top + skyRect.height / 2);
+    $chest.offsetTop +
+    $chest.offsetHeight * 0.42 -
+    ($sky.offsetTop + $sky.offsetHeight / 2);
+  $screen.style.setProperty('--chest-height', `${height}px`);
 
-  let last = null;
-  for (let i = 0; i < STREAM_COUNT && !isSkipped; i++) {
-    // The same picture never flies twice in a row
-    const reward = Random.sample(
-      rewards.length > 1 ? rewards.filter((item) => item !== last) : rewards,
-    );
-    last = reward;
-    flyAway($stream, reward, height);
-    const progress = i / (STREAM_COUNT - 1);
-    await pause(GAP_FIRST_MS + (GAP_LAST_MS - GAP_FIRST_MS) * progress ** 2);
+  $screen.classList.add('is-unlocking');
+  await unlockChest({ $lock, $buttonKey, $screen, pause });
+  await pause(CHAINS_MS);
+
+  $screen.classList.replace('is-unlocking', 'is-squeezed');
+  await pause(SQUEEZE_MS);
+  $screen.classList.replace('is-squeezed', 'is-open');
+  playChestBurst(options.burst ?? 'none', {
+    $screen,
+    rewards,
+    from: {
+      x: $chest.offsetLeft + $chest.offsetWidth / 2,
+      y: $chest.offsetTop + $chest.offsetHeight * 0.4,
+    },
+    chestWidth: $chest.offsetWidth,
+    height,
+  });
+  await pause(POP_MS);
+
+  let $shown = null;
+  const show = (reward) => {
+    if ($shown) $shown.hidden = true;
+    $shown = pictures.get(reward);
+    $shown.hidden = false;
+  };
+
+  const roll = planRoll(rewards, prize);
+  const gaps = roll.slice(1).map((_, i) => getGap(i));
+  const rise = $item.animate(
+    [
+      { translate: '0 0', scale: 0.15 },
+      { scale: ROLL_SCALE * 0.8, offset: 0.25 },
+      { translate: `0 ${-height}px`, scale: ROLL_SCALE },
+    ],
+    {
+      duration: gaps.reduce((sum, gap) => sum + gap, 0),
+      easing: 'cubic-bezier(0.25, 0.5, 0.5, 1)',
+      fill: 'forwards',
+    },
+  );
+  for (const [i, reward] of roll.entries()) {
+    if (isSkipped) break;
+    show(reward);
+    if (i < gaps.length) await pause(gaps[i]);
   }
   await pause(PAUSE_MS);
-  if (isSkipped) $stream.replaceChildren();
-
-  const $prize = createItem(prize, 'chest-prize');
-  $stream.append($prize);
-  const rise = $prize.animate(
-    [
-      { translate: '0 0', scale: 0.2, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' },
-      { translate: `0 ${-height * 1.08}px`, scale: 1.12, offset: 0.75, easing: 'ease-in-out' },
-      { translate: `0 ${-height}px`, scale: 1 },
-    ],
-    { duration: PRIZE_MS, fill: 'forwards' },
-  );
-  await Promise.race([rise.finished, skipped]);
+  $lock.remove();
+  show(prize);
   rise.finish();
   $screen.removeEventListener('pointerdown', skip);
 
@@ -138,37 +193,14 @@ export async function openChest({ rewards, prize }) {
   $btn.textContent = t('chest.take');
   $btn.classList.remove('chest-btn--away');
   launchConfetti({ preset: 'burst' });
+  $item.animate([{ scale: ROLL_SCALE }, { scale: 1.25, offset: 0.55 }, { scale: 1 }], {
+    duration: 500,
+    easing: 'ease-out',
+    fill: 'forwards',
+  });
 
   await waitForClick($btn);
   $screen.remove();
-}
-
-function flyAway($stream, reward, height) {
-  const $item = createItem(reward, 'chest-item');
-  $stream.append($item);
-  const x = (Random.random() - 0.5) * height * 0.7;
-  const spin = (Random.random() - 0.5) * 50;
-  $item
-    .animate(
-      [
-        { translate: '0 0', scale: 0.2, rotate: '0deg', opacity: 1 },
-        {
-          translate: `${x * 0.6}px ${-height}px`,
-          scale: 1,
-          rotate: `${spin * 0.6}deg`,
-          opacity: 1,
-          offset: 0.6,
-        },
-        {
-          translate: `${x}px ${-height * 1.6}px`,
-          scale: 0.9,
-          rotate: `${spin}deg`,
-          opacity: 0,
-        },
-      ],
-      { duration: FLIGHT_MS, easing: 'cubic-bezier(0.2, 0.6, 0.5, 1)' },
-    )
-    .finished.then(() => $item.remove(), () => {});
 }
 
 function waitForClick(...$$targets) {
