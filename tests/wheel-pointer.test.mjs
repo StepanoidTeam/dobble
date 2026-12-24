@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { WheelPointer, TOUCH_START_DEG, TOUCH_END_DEG } from '../helpers/wheel-pointer.js';
+import { WheelPointer, TOUCH_START_DEG, TOUCH_END_DEG, getPegLean, pickStop } from '../helpers/wheel-pointer.js';
 
 // One slow turn past a single peg out of eight
 function turn(fps) {
@@ -37,4 +37,24 @@ test('the pointer never leaves its limits at full speed', () => {
 test('pegs hold the pointer only near the top', () => {
   assert.ok(TOUCH_START_DEG < 0 && TOUCH_START_DEG > -6, `${TOUCH_START_DEG}`);
   assert.ok(TOUCH_END_DEG > 5 && TOUCH_END_DEG < 14, `${TOUCH_END_DEG}`);
+});
+
+test('the wheel stops with a free pointer inside the won sector', () => {
+  for (const withRollback of [false, true]) {
+    for (let i = 0; i < 2000; i++) {
+      const { offset, overshoot } = pickStop(45, withRollback);
+      const lastPeg = 22.5 - offset;
+      const nextPeg = -22.5 - offset;
+      assert.ok(Math.abs(offset) < 22.5);
+      assert.equal(getPegLean(lastPeg), null);
+      assert.equal(getPegLean(nextPeg), null);
+      if (!withRollback) {
+        assert.equal(overshoot, 0);
+        continue;
+      }
+      // The next peg bends the pointer, but does not slip under it
+      const peak = nextPeg + overshoot;
+      assert.ok(getPegLean(peak) > 25 && peak < TOUCH_END_DEG);
+    }
+  }
 });

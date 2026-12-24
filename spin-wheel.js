@@ -3,8 +3,7 @@ import { initI18n } from './helpers/i18n.js';
 import { renderEmojiHtml } from './helpers/ui-utils.js';
 import {
   WheelPointer,
-  TOUCH_START_DEG,
-  TOUCH_END_DEG,
+  pickStop,
 } from './helpers/wheel-pointer.js';
 
 const EMOJI_SET_KEY = 'classicSet';
@@ -27,10 +26,18 @@ let spinning = false;
 
 // ===== Animation Config =====
 const SPIN_DURATION = 5000; // ms
+const ROLLBACK_DURATION = 700; // ms
+// How often the last peg stops the wheel and throws it back. This changes only
+// the show: the prize is picked before that.
+const ROLLBACK_CHANCE = 0.3;
 
 // easeOutQuart: fast start, long gentle deceleration
 function easeOut(t) {
   return 1 - (1 - t) ** 4;
+}
+
+function easeInOut(t) {
+  return (1 - Math.cos(Math.PI * t)) / 2;
 }
 
 // ===== Pointer =====
@@ -42,7 +49,8 @@ function drawPointer() {
 }
 
 // ===== Spin Animation (rAF) =====
-function animateSpin(startDeg, totalDelta, onComplete) {
+function animateSpin(startDeg, totalDelta, overshoot, onComplete) {
+  const duration = SPIN_DURATION + (overshoot ? ROLLBACK_DURATION : 0);
   let startTime = null;
   let lastTime = 0;
   let lastDeg = startDeg;
@@ -51,16 +59,24 @@ function animateSpin(startDeg, totalDelta, onComplete) {
     startTime ??= now;
     const dt = Math.min(now - (lastTime || now), 100); // cap for tab-switch
     lastTime = now;
-    const progress = Math.min((now - startTime) / SPIN_DURATION, 1);
+    const elapsed = now - startTime;
+    const spinProgress = Math.min(elapsed / SPIN_DURATION, 1);
+    const rollProgress = Math.min(
+      Math.max(0, elapsed - SPIN_DURATION) / ROLLBACK_DURATION,
+      1,
+    );
 
-    const deg = startDeg + totalDelta * easeOut(progress);
+    const deg =
+      startDeg +
+      (totalDelta + overshoot) * easeOut(spinProgress) -
+      overshoot * easeInOut(rollProgress);
     $wheelRotor.style.rotate = `${deg}deg`;
     pointer.update(lastDeg, deg, dt);
     drawPointer();
     lastDeg = deg;
 
     // The wheel has stopped, but the pointer may still be swinging
-    if (progress < 1 || !pointer.isStill) {
+    if (elapsed < duration || !pointer.isStill) {
       requestAnimationFrame(frame);
       return;
     }
@@ -144,16 +160,8 @@ function spin() {
   // CSS rotate(D) spins clockwise. The pointer is at the top (0°).
   // Sector i is centered at i * SECTOR_DEG, so to land on it:
   // D % 360 = 360 - (i * SECTOR_DEG + offset).
-  // The offset keeps the pegs away from the pointer: it must hang straight.
-  const max = SECTOR_DEG / 2 - TOUCH_END_DEG - 1;
-  const min = -SECTOR_DEG / 2 - TOUCH_START_DEG + 1;
-  // offset distribution: controls where the pointer lands within a sector
-  // ** 0.5 — soft bias toward edges (current)
-  // ** 0.3 — stronger bias toward edges
-  // ** 1   — uniform (no bias)
-  const t = Math.random() ** 0.5;
-  const sign = Math.random() < 0.5 ? -1 : 1;
-  const offset = (max + min) / 2 + (sign * t * (max - min)) / 2;
+  const withRollback = Math.random() < ROLLBACK_CHANCE;
+  const { offset, overshoot } = pickStop(SECTOR_DEG, withRollback);
   const targetMod = (360 - (winnerIndex * SECTOR_DEG + offset) + 360) % 360;
 
   // add 3-5 full spins
@@ -163,7 +171,7 @@ function spin() {
 
   currentRotationDeg += delta;
 
-  animateSpin(currentRotationDeg - delta, delta, () => {
+  animateSpin(currentRotationDeg - delta, delta, overshoot, () => {
     spinning = false;
     $btnSpin.disabled = false;
     showResult(sector);

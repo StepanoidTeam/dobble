@@ -39,6 +39,39 @@ function findEdge(from) {
   return deg;
 }
 
+// ===== Where the wheel stops =====
+const GAP_DEG = 1; // between a peg and the pointer that hangs straight
+// How far past the top the last peg gets before it is thrown back. It would
+// slip under the pointer after TOUCH_END_DEG.
+const ROLLBACK_PEG_MIN_DEG = 4;
+const ROLLBACK_PEG_MAX_DEG = 8;
+
+// offset: from the centre of the won sector to the pointer
+// overshoot: how far the wheel goes too far and then rolls back
+export function pickStop(sectorDeg, withRollback, random = Math.random) {
+  const max = sectorDeg / 2 - TOUCH_END_DEG - GAP_DEG;
+  const min = -sectorDeg / 2 - TOUCH_START_DEG + GAP_DEG;
+
+  if (withRollback) {
+    const offset = min + random() * 2;
+    const pegAtRest = -sectorDeg / 2 - offset;
+    const pegAtPeak =
+      ROLLBACK_PEG_MIN_DEG +
+      random() * (ROLLBACK_PEG_MAX_DEG - ROLLBACK_PEG_MIN_DEG);
+    return { offset, overshoot: pegAtPeak - pegAtRest };
+  }
+
+  // ** 0.5 — soft bias toward edges (current)
+  // ** 0.3 — stronger bias toward edges
+  // ** 1   — uniform (no bias)
+  const t = random() ** 0.5;
+  const sign = random() < 0.5 ? -1 : 1;
+  return {
+    offset: (max + min) / 2 + (sign * t * (max - min)) / 2,
+    overshoot: 0,
+  };
+}
+
 export class WheelPointer {
   lean = 0; // degrees
   speed = 0; // degrees per second
