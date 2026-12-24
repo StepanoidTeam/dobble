@@ -5,7 +5,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Dobble - Cards Test</title>
     <link rel="shortcut icon" href="./images/favicon.png" type="image/x-icon" />
-    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./style.css?v=heads1" />
+    <script type="importmap">
+      {
+        "imports": {
+          "./emojis/emojis-insects.js": "./emojis/emojis-insects.js?v=insects2",
+          "./settings.js": "./settings.js?v=cardtoggle1",
+          "./emojis/emoji-images.js": "./emojis/emoji-images.js?v=insects3",
+          "./helpers/i18n.js": "./helpers/i18n.js?v=devpages1",
+          "./components/input-range.js": "./components/input-range.js?v=pill1",
+          "./helpers/deck.js": "./helpers/deck.js?v=pair1",
+          "./helpers/dobble-math.js": "./helpers/dobble-math.js?v=pair1",
+          "./helpers/ui-utils.js": "./helpers/ui-utils.js?v=cardtoggle1"
+        }
+      }
+    </script>
     <script src="./components/input-range.js" type="module"></script>
     <style>
       html {
@@ -14,7 +28,8 @@
 
       body {
         height: auto;
-        overflow: auto;
+        /* The turning rings are wider than the screen */
+        overflow: hidden auto;
         display: block;
         background: linear-gradient(
           180deg,
@@ -32,24 +47,9 @@
       }
 
       .controls {
-        display: flex;
-        align-items: center;
-        gap: 12px;
+        max-width: 360px;
         margin-bottom: 20px;
-        flex-wrap: wrap;
-      }
-
-      .controls select {
-        min-width: auto;
-      }
-
-      .controls label {
-        font-size: 14px;
-      }
-
-      .controls input[type='range'] {
-        accent-color: var(--accent);
-        cursor: pointer;
+        color: var(--text-light);
       }
 
       .summary {
@@ -72,7 +72,7 @@
       }
 
       .card-wrapper .card-container {
-        --card-size: var(--test-card-size, 200px);
+        --card-size: min(var(--test-card-size, 200px), calc(100vw - 40px));
         width: var(--card-size);
         height: var(--card-size);
       }
@@ -93,27 +93,39 @@
   <body>
     <h1>🃏 Dobble Cards Viewer</h1>
 
-    <div class="controls flex-row">
-      <label class="flex-row items-center gap-2">
-        <span>Набор:</span>
+    <div class="controls">
+      <label class="setting-row">
+        <span data-i18n="settings.emojiSet">Колода</span>
         <select id="$setSelect"></select>
       </label>
 
-      <label class="flex-row items-center gap-2">
-        <span>Символов на карте:</span>
-        <select id="$symbolsPerCardSelect"></select>
-      </label>
+      <div class="setting-row">
+        <span id="$symbolsLabel" data-i18n="settings.symbolsPerCard">Символов на карте</span>
+        <span class="setting-value" id="$symbolsValue"></span>
+      </div>
+      <input-range
+        id="$symbolsRange"
+        discrete
+        data-label-id="$symbolsLabel"
+        min="3"
+        max="8"
+        step="1"
+        value="8"
+      ></input-range>
 
-      <label class="flex-row items-center gap-2">
-        <span> Размер: </span>
-        <input-range
-          id="$sizeRange"
-          min="120"
-          max="400"
-          value="200"
-          step="20"
-        ></input-range>
-      </label>
+      <div class="setting-row">
+        <span id="$sizeLabel" data-i18n="dev.cardSize">Размер карты</span>
+        <span class="setting-value" id="$sizeValue"></span>
+      </div>
+      <input-range
+        id="$sizeRange"
+        discrete
+        data-label-id="$sizeLabel"
+        min="120"
+        max="400"
+        step="40"
+        value="200"
+      ></input-range>
     </div>
 
     <div class="summary" id="$summary"></div>
@@ -122,19 +134,20 @@
 
     <script type="module">
       import { EMOJI_SETS } from './settings.js';
+      import { initI18n, t } from './helpers/i18n.js';
       import { buildDeck } from './helpers/deck.js';
       import { positionEmojis } from './helpers/ui-utils.js';
       import {
         getValidOrders,
         totalCardsForOrder,
-        symbolsPerCardForOrder,
+        totalSymbolsForOrder,
       } from './helpers/dobble-math.js';
 
       const $setSelect = document.getElementById('$setSelect');
-      const $symbolsPerCardSelect = document.getElementById(
-        '$symbolsPerCardSelect',
-      );
+      const $symbolsRange = document.getElementById('$symbolsRange');
+      const $symbolsValue = document.getElementById('$symbolsValue');
       const $sizeRange = document.getElementById('$sizeRange');
+      const $sizeValue = document.getElementById('$sizeValue');
       const $summary = document.getElementById('$summary');
       const $grid = document.getElementById('$grid');
 
@@ -146,12 +159,14 @@
         </svg>`;
 
       // ===== Populate emoji set select =====
-      EMOJI_SETS.forEach((set) => {
-        const $opt = document.createElement('option');
-        $opt.value = set.key;
-        $opt.textContent = set.label;
-        $setSelect.appendChild($opt);
-      });
+      function populateSets() {
+        EMOJI_SETS.forEach((set) => {
+          const $opt = document.createElement('option');
+          $opt.value = set.key;
+          $opt.textContent = `${set.symbols[0]} ${t(`emojiSet.${set.key}`)}`;
+          $setSelect.appendChild($opt);
+        });
+      }
 
       // ===== Get all valid n values for a symbol count =====
       // Now imported from dobble-math.js
@@ -194,73 +209,58 @@
         return $wrapper;
       }
 
-      // ===== Populate symbols-per-card select =====
-      function updateSymbolsPerCardOptions(setKey) {
-        const set = EMOJI_SETS.find((s) => s.key === setKey) || EMOJI_SETS[0];
-        const orders = getValidOrders(set.symbols.length);
+      function getSet() {
+        return EMOJI_SETS.find((set) => set.key === $setSelect.value);
+      }
 
-        $symbolsPerCardSelect.innerHTML = '';
-        orders.forEach((o) => {
-          const $opt = document.createElement('option');
-          $opt.value = o.n;
-          $opt.textContent = `${o.symbolsPerCard} символов (${o.totalCards} карт)`;
-          $symbolsPerCardSelect.appendChild($opt);
-        });
+      // ===== Range of symbols per card: the maximum by default =====
+      function updateSymbolsRange() {
+        const orders = getValidOrders(getSet().symbols.length);
+        $symbolsRange.min = orders[0].symbolsPerCard;
+        $symbolsRange.max = orders.at(-1).symbolsPerCard;
+        $symbolsRange.value = orders.at(-1).symbolsPerCard;
+      }
 
-        // Select the maximum by default
-        if (orders.length > 0) {
-          $symbolsPerCardSelect.value = orders[orders.length - 1].n;
-        }
+      function updateSize() {
+        const size = `${$sizeRange.value}px`;
+        $sizeValue.textContent = size;
+        document.documentElement.style.setProperty('--test-card-size', size);
       }
 
       // ===== Main render =====
       function render() {
-        const setKey = $setSelect.value;
-        const set = EMOJI_SETS.find((s) => s.key === setKey) || EMOJI_SETS[0];
-        const n = parseInt($symbolsPerCardSelect.value, 10);
-        const cardSize = parseInt($sizeRange.value, 10);
+        const { key, symbols } = getSet();
+        const symbolsPerCard = Number($symbolsRange.value);
+        const n = symbolsPerCard - 1;
+        const { deck } = buildDeck(symbols, symbolsPerCard);
 
-        if (!n) {
-          $summary.textContent = 'Нет доступных конфигураций для этого набора';
-          $grid.innerHTML = '';
-          return;
-        }
-
-        document.documentElement.style.setProperty(
-          '--test-card-size',
-          cardSize + 'px',
-        );
-
-        const totalCards = totalCardsForOrder(n);
-        const symbolsPerCard = symbolsPerCardForOrder(n);
-        const symbolsToUse = set.symbols.slice(0, totalCards);
-
-        const { deck } = buildDeck(symbolsToUse);
-
+        $symbolsValue.textContent = t('settings.symbolsPerCardValue', {
+          symbols: symbolsPerCard,
+          cards: totalCardsForOrder(n),
+        });
         $summary.textContent =
           `n=${n} · ${symbolsPerCard} символов на карте · ` +
-          `${totalCards} карт · ${totalCards} символов из ${set.symbols.length}`;
+          `${deck.length} карт · ${totalSymbolsForOrder(n)} символов из ${symbols.length}`;
 
-        $grid.innerHTML = '';
-
-        deck.forEach((cardSymbols, i) => {
-          const $card = createCardElement(cardSymbols, i, setKey);
-          $grid.appendChild($card);
-        });
+        $grid.replaceChildren(
+          ...deck.map((cardSymbols, i) => createCardElement(cardSymbols, i, key)),
+        );
       }
 
       // ===== Events =====
       $setSelect.addEventListener('change', () => {
-        updateSymbolsPerCardOptions($setSelect.value);
+        updateSymbolsRange();
         render();
       });
 
-      $symbolsPerCardSelect.addEventListener('change', render);
-
-      $sizeRange.addEventListener('input', render);
+      $symbolsRange.addEventListener('input', render);
+      $sizeRange.addEventListener('input', updateSize);
 
       // ===== Init =====
-      updateSymbolsPerCardOptions(EMOJI_SETS[0].key);
+      await initI18n();
+      populateSets();
+      updateSymbolsRange();
+      updateSize();
       render();
     </script>
   </body>

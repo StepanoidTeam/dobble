@@ -5,7 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Dobble - Emoji Test</title>
     <link rel="shortcut icon" href="./images/favicon.png" type="image/x-icon" />
-    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./style.css?v=heads1" />
+    <script type="importmap">
+      {
+        "imports": {
+          "./emojis/emojis-insects.js": "./emojis/emojis-insects.js?v=insects2",
+          "./settings.js": "./settings.js?v=cardtoggle1",
+          "./emojis/emoji-images.js": "./emojis/emoji-images.js?v=insects3",
+          "./helpers/i18n.js": "./helpers/i18n.js?v=devpages1"
+        }
+      }
+    </script>
     <style>
       html {
         height: auto;
@@ -159,13 +169,16 @@
 
     <script type="module">
       import { EMOJI_SETS } from './settings.js';
+      import { initI18n, t } from './helpers/i18n.js';
       import { getEmojiImageUrl } from './emojis/emoji-images.js';
+
+      await initI18n();
 
       // Populate select
       EMOJI_SETS.forEach((set) => {
         const $opt = document.createElement('option');
         $opt.value = set.key;
-        $opt.textContent = set.label;
+        $opt.textContent = `${set.symbols[0]} ${t(`emojiSet.${set.key}`)}`;
         $setSelect.appendChild($opt);
       });
 
