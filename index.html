@@ -12,7 +12,7 @@
       content="black-translucent"
     />
     <title data-i18n="game.title">Dobble</title>
-    <link rel="stylesheet" href="style.css?v=devlinks1" />
+    <link rel="stylesheet" href="style.css?v=heads1" />
     <link rel="shortcut icon" href="./images/favicon.png" type="image/x-icon" />
     <script type="importmap">
       {
@@ -47,9 +47,10 @@
           "./helpers/logo-animations.js": "./helpers/logo-animations.js?v=mascot1",
           "./helpers/confetti.js": "./helpers/confetti.js?v=confetti2",
           "./helpers/card-animations.js": "./helpers/card-animations.js?v=debuffs9",
-          "./helpers/i18n.js": "./helpers/i18n.js?v=cardturn1",
-          "./helpers/ui-utils.js": "./helpers/ui-utils.js?v=cardturn1",
+          "./helpers/i18n.js": "./helpers/i18n.js?v=heads1",
+          "./helpers/ui-utils.js": "./helpers/ui-utils.js?v=heads1",
           "./settings-options/index.js": "./settings-options/index.js?v=cardturn1",
+          "./settings-options/rotate-by-position-option.js": "./settings-options/rotate-by-position-option.js?v=heads1",
           "./settings-options/custom-emoji-render-option.js": "./settings-options/custom-emoji-render-option.js?v=preload1",
           "./components/player.js": "./components/player.js?v=debuff1",
           "./components/card.js": "./components/card.js?v=cardturn1",
@@ -675,9 +676,17 @@
             value="0"
           ></input-range>
           <div class="setting-row">
-            <span data-i18n="settings.rotateByPosition"
-              >Разворот от центра</span
-            >
+            <span class="setting-name">
+              <span data-i18n="settings.rotateByPosition">Головой к центру</span>
+              <button
+                id="$btnRotateByPositionHelp"
+                class="btn-help"
+                data-i18n-aria-label="help.whatIsIt"
+                aria-label="Что это?"
+              >
+                ?
+              </button>
+            </span>
             <label class="toggle">
               <input type="checkbox" id="$toggleRotateByPosition" />
               <span class="toggle-slider"></span>
@@ -794,6 +803,27 @@
         </button>
         <button id="$btnCancelReset" class="btn-primary" data-i18n="btn.cancel">
           Отмена
+        </button>
+      </div>
+    </div>
+
+    <!-- Help: what "Heads to the center" means -->
+    <div id="$screenRotateByPositionHelp" class="screen overlay" role="dialog" aria-labelledby="$rotateByPositionHelpTitle" hidden>
+      <div class="confirm-panel flex-col items-center text-center">
+        <h2 id="$rotateByPositionHelpTitle" data-i18n="settings.rotateByPosition">Головой к центру</h2>
+        <div class="help-cards">
+          <figure>
+            <dobble-card id="$helpCardOff"></dobble-card>
+            <figcaption data-i18n="help.off">Выключено</figcaption>
+          </figure>
+          <figure>
+            <dobble-card id="$helpCardOn"></dobble-card>
+            <figcaption data-i18n="help.on">Включено</figcaption>
+          </figure>
+        </div>
+        <p data-i18n="help.rotateByPosition">Символы смотрят головой в центр карты, поэтому часть стоит боком или вверх ногами. Так искать пару сложнее.</p>
+        <button id="$btnCloseRotateByPositionHelp" class="btn-primary" data-i18n="btn.done">
+          Готово
         </button>
       </div>
     </div>

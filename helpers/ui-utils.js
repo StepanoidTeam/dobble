@@ -232,8 +232,7 @@ export function positionEmojis(
     // Always take the random number, so that the sizes of the next symbols do
     // not depend on the rotation setting
     const jitter = (rng.random() - 0.5) * rotationRangeDegrees;
-    const rotation =
-      i === 0 ? jitter : (rotateByPosition ? angleDeg : 0) + jitter;
+    const rotation = (rotateByPosition ? angleDeg : 0) + jitter;
     $el.style.scale = `${roundUiNumber(sizeVariation)}`;
     $el.style.rotate = `${roundUiNumber(rotation)}deg`;
 
