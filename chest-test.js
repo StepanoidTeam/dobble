@@ -16,7 +16,7 @@ const rewards = Object.entries(BONUSES).map(([key, { icon }]) => ({
 }));
 
 // ===== What jumps out: to compare, until one is chosen =====
-let burst = 'confetti';
+let burst = 'treasure';
 const $$tabs = [...$bursts.children];
 
 function selectBurst(key) {

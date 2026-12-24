@@ -7,8 +7,8 @@ import { drawChain, unwindChain } from '../abilities/lock.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const CHAINS = [
-  { angle: 27, side: -1 },
-  { angle: -27, side: 1 },
+  { angle: 27, side: -1, count: 15 },
+  { angle: -27, side: 1, count: 15 },
 ];
 const KEY_FLY_MS = 480;
 const KEY_TURN_MS = 320;
@@ -25,7 +25,7 @@ export function createChestLock() {
   $lock.className = 'chest-lock';
   const $svg = document.createElementNS(SVG_NS, 'svg');
   $svg.setAttribute('viewBox', '0 0 100 100');
-  $svg.append(...CHAINS.map(drawChain));
+  $svg.append(...CHAINS.map((chain) => drawChain(chain)));
   $lock.append($svg, createImage('🔒', 'chest-padlock'));
   return $lock;
 }

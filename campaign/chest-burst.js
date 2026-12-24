@@ -1,10 +1,12 @@
 // ===== Chest Burst =====
-// Small things that jump out of the chest when it opens, and fall down.
+// Small things that jump out of the chest and fall down: many at once when it
+// opens, then one by one until it is stopped.
 
 import { Random } from '../helpers/seeded-random.js';
 import { renderEmojiHtml } from '../helpers/ui-utils.js';
 
 const COUNT = 44;
+const STREAM_GAP_MS = 95;
 const SAMPLES = 16; // points of the path
 const SIZE_MIN_PX = 14;
 const SIZE_MAX_PX = 26;
@@ -36,9 +38,10 @@ export const CHEST_BURSTS = {
 };
 
 // from: the middle of the mouth of the chest, in pixels of the screen
+// Returns a function that stops the stream, the last pieces still fall down.
 export function playChestBurst(kind, { $screen, rewards, from, chestWidth, height }) {
   const create = CHEST_BURSTS[kind];
-  if (!create) return;
+  if (!create) return () => {};
 
   const $layer = document.createElement('div');
   $layer.className = 'chest-burst';
@@ -49,18 +52,17 @@ export function playChestBurst(kind, { $screen, rewards, from, chestWidth, heigh
   const gravity = $screen.offsetHeight * 1.7; // px/s²
   const spread = Math.min($screen.offsetWidth, 560) * 0.42; // px/s
 
-  const flights = Array.from({ length: COUNT }, () => {
+  // side: from -1 (left) to 1 (right), lift: share of the way to the symbol
+  function launch({ side, lift, delay = 0 }) {
     const $piece = create(rewards);
     const size = SIZE_MIN_PX + Random.random() * (SIZE_MAX_PX - SIZE_MIN_PX);
     $piece.classList.add('chest-piece');
     $piece.style.cssText += `left:${from.x - size / 2}px;top:${from.y - size / 2}px;--size:${size}px`;
     $layer.append($piece);
 
-    const side = Random.random() * 2 - 1;
     const startX = side * chestWidth * 0.28;
     const speedX = (side * 0.7 + (Random.random() - 0.5) * 0.9) * spread;
-    const apex = height * (0.35 + Random.random() * 0.85);
-    const speedY = Math.sqrt(2 * gravity * apex);
+    const speedY = Math.sqrt(2 * gravity * height * lift);
     const seconds = (speedY + Math.sqrt(speedY ** 2 + 2 * gravity * floor)) / gravity;
     const spin = (Random.random() - 0.5) * 900;
 
@@ -72,11 +74,27 @@ export function playChestBurst(kind, { $screen, rewards, from, chestWidth, heigh
         transform: `translate(${x}px, ${y}px) rotate(${spin * time}deg) scale(${i ? 1 : 0.2})`,
       };
     });
-    return $piece.animate(path, {
-      duration: seconds * 1000,
+    $piece
+      .animate(path, { duration: seconds * 1000, delay, fill: 'both' })
+      .finished.then(() => $piece.remove(), () => {});
+  }
+
+  for (let i = 0; i < COUNT; i++) {
+    launch({
+      side: Random.random() * 2 - 1,
+      lift: 0.35 + Random.random() * 0.85,
       delay: Random.random() * 180,
-      fill: 'both',
-    }).finished;
-  });
-  Promise.allSettled(flights).then(() => $layer.remove());
+    });
+  }
+
+  // The stream goes to the sides and lower, so the changing symbol stays clear
+  let direction = 1;
+  const timer = setInterval(() => {
+    direction = -direction;
+    launch({
+      side: direction * (0.45 + Random.random() * 0.55),
+      lift: 0.15 + Random.random() * 0.45,
+    });
+  }, STREAM_GAP_MS);
+  return () => clearInterval(timer);
 }

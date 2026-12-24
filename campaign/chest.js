@@ -83,7 +83,7 @@ function createPictures(rewards) {
 
 // rewards: everything that may be inside, [{ icon, label, text }]
 // prize: one of them, the caller has already picked it
-// burst: what jumps out when it opens, a key of CHEST_BURSTS
+// burst: what jumps out until the prize is shown, a key of CHEST_BURSTS
 // Resolves when the player takes the prize.
 export async function openChest(options) {
   const { rewards, prize } = options;
@@ -143,7 +143,7 @@ export async function openChest(options) {
   $screen.classList.replace('is-unlocking', 'is-squeezed');
   await pause(SQUEEZE_MS);
   $screen.classList.replace('is-squeezed', 'is-open');
-  playChestBurst(options.burst ?? 'none', {
+  const stopBurst = playChestBurst(options.burst ?? 'none', {
     $screen,
     rewards,
     from: {
@@ -183,6 +183,7 @@ export async function openChest(options) {
   }
   await pause(PAUSE_MS);
   $lock.remove();
+  stopBurst();
   show(prize);
   rise.finish();
   $screen.removeEventListener('pointerdown', skip);

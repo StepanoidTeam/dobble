@@ -40,21 +40,23 @@ const CHAINS = [
 ];
 
 // Links get shorter and darker towards the rim, as if the chain goes
-// around the card and closes behind it
-export function drawChain({ angle }) {
+// around the card and closes behind it. Fewer links are bigger links.
+export function drawChain({ angle, count = LINK_COUNT }) {
+  const size = LINK_COUNT / count;
+  const length = LINK_LENGTH * size;
   const $chain = document.createElementNS(SVG_NS, 'g');
   const $links = document.createElementNS(SVG_NS, 'g');
   $links.setAttribute('transform', `translate(50 50) rotate(${angle})`);
-  for (let i = 0; i < LINK_COUNT; i++) {
-    const turn = (i / (LINK_COUNT - 1) - 0.5) * Math.PI;
+  for (let i = 0; i < count; i++) {
+    const turn = (i / (count - 1) - 0.5) * Math.PI;
     const squeeze = Math.max(0.12, Math.cos(turn));
     // Links alternate: one faces the viewer, the next one is seen edge-on
     const isEdge = i % 2 === 1;
-    const height = isEdge ? 1.7 : 5.4;
+    const height = (isEdge ? 1.7 : 5.4) * size;
     const $link = document.createElementNS(SVG_NS, 'rect');
-    $link.setAttribute('width', LINK_LENGTH);
+    $link.setAttribute('width', length);
     $link.setAttribute('height', height);
-    $link.setAttribute('x', -LINK_LENGTH / 2);
+    $link.setAttribute('x', -length / 2);
     $link.setAttribute('y', -height / 2);
     $link.setAttribute('rx', height / 2);
     $link.setAttribute(
@@ -95,7 +97,7 @@ function dropChain($chain, { from: [x, y] }, index) {
 export function unwindChain($chain, { side }, index) {
   const $$links = [...$chain.firstChild.children];
   return $$links.map(($link, i) => {
-    const turn = (i / (LINK_COUNT - 1) - 0.5) * Math.PI * side;
+    const turn = (i / ($$links.length - 1) - 0.5) * Math.PI * side;
     const keyframes = Array.from({ length: UNWIND_STEPS + 1 }, (_, step) => {
       const position = turn + (step / UNWIND_STEPS) * Math.PI * 1.5;
       const beyond = Math.max(0, position - Math.PI / 2);

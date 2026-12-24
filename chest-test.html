@@ -6,11 +6,13 @@
     <title data-i18n="map.chest">Сундук</title>
     <link rel="icon" href="./images/favicon.png" />
     <link rel="stylesheet" href="./style.css?v=heads1" />
-    <link rel="stylesheet" href="./campaign/chest.css?v=lock1" />
+    <link rel="stylesheet" href="./campaign/chest.css?v=chains1" />
     <script type="importmap">
       {
         "imports": {
-          "./campaign/chest.js": "./campaign/chest.js?v=lock1",
+          "./campaign/chest-burst.js": "./campaign/chest-burst.js?v=chains1",
+          "./campaign/chest-lock.js": "./campaign/chest-lock.js?v=chains1",
+          "./campaign/chest.js": "./campaign/chest.js?v=chains1",
           "./campaign/campaign.js": "./campaign/campaign.js?v=run2",
           "./campaign/bonuses.js": "./campaign/bonuses.js?v=run1",
           "./campaign/dialog.js": "./campaign/dialog.js?v=run1",
@@ -38,7 +40,7 @@
           "./abilities/spider.js": "./abilities/spider.js?v=debuffs9",
           "./abilities/fire.js": "./abilities/fire.js?v=soot1",
           "./abilities/knight.js": "./abilities/knight.js?v=debuffs9",
-          "./abilities/lock.js": "./abilities/lock.js?v=chest1",
+          "./abilities/lock.js": "./abilities/lock.js?v=chains1",
           "./abilities/effect-utils.js": "./abilities/effect-utils.js?v=debuffs10",
           "./abilities/dominant-color.js": "./abilities/dominant-color.js?v=debuffs9",
           "./abilities/playback.js": "./abilities/playback.js?v=guard1",
@@ -58,7 +60,7 @@
         }
       }
     </script>
-    <script type="module" src="./chest-test.js?v=lock1"></script>
+    <script type="module" src="./chest-test.js?v=chains1"></script>
     <style>
       .chest-bursts {
         position: fixed;
@@ -82,9 +84,9 @@
     </div>
     <!-- To compare the variants, until one is chosen -->
     <div id="$bursts" class="settings-tabs chest-bursts">
+      <button class="settings-tab" data-burst="treasure">Монеты</button>
       <button class="settings-tab" data-burst="confetti">Конфетти</button>
       <button class="settings-tab" data-burst="symbols">Символы</button>
-      <button class="settings-tab" data-burst="treasure">Монеты</button>
       <button class="settings-tab" data-burst="none">Ничего</button>
     </div>
   </body>
