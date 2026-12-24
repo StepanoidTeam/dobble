@@ -39,26 +39,43 @@ export const SYMBOLS_PER_CARD_MIN = 3; // n=2
 export const SYMBOLS_PER_CARD_MAX_FALLBACK = 8; // n=7, for 57 symbols
 
 // ===== Emoji Sets =====
+// helpSymbols: six symbols whose head is easy to tell. The first one stands in
+// the centre of the help card, the third one at the top, upside down.
 export const EMOJI_SETS = [
   {
     key: 'classicSet',
     imageFolder: 'classic',
     symbols: EMOJIS_CLASSIC,
+    helpSymbols: ['⛄', '🦖', '🐱', '🌵', '👻', '🐶'],
   },
   {
     key: 'claudeSet',
     imageFolder: 'classic',
     symbols: EMOJIS_CLAUDE,
+    helpSymbols: ['🦉', '🤖', '🐧', '🌵', '👻', '🐸'],
   },
   {
     key: 'insectsSet',
     imageFolder: 'insects',
     symbols: EMOJIS_INSECTS,
+    helpSymbols: ['🍯', '🐌', '🍄', '🌼', '🐞', '🐝'],
   },
   // Sets without an image folder use the device's emoji font.
-  { key: 'animalsSet', symbols: EMOJIS_ANIMALS },
-  { key: 'plantsSet', symbols: EMOJIS_PLANTS },
-  { key: 'transportSet', symbols: EMOJIS_TRANSPORT },
+  {
+    key: 'animalsSet',
+    symbols: EMOJIS_ANIMALS,
+    helpSymbols: ['🐼', '🐶', '🐵', '🐱', '🐰', '🦊'],
+  },
+  {
+    key: 'plantsSet',
+    symbols: EMOJIS_PLANTS,
+    helpSymbols: ['🌵', '🌷', '🌴', '🍄', '🍍', '🌲'],
+  },
+  {
+    key: 'transportSet',
+    symbols: EMOJIS_TRANSPORT,
+    helpSymbols: ['🚀', '🚁', '🚗', '⛵', '🚜', '🚂'],
+  },
 ];
 
 // ===== Snap Helpers =====

@@ -85,3 +85,10 @@ test('insects deck contains 21 distinct custom images and supports five symbols 
   assert.equal(stats.unusedSymbols, 0);
   assert.equal(stats.symbolsPerCard, 5);
 });
+
+test('every deck has six symbols for the help card', () => {
+  for (const { key, symbols, helpSymbols } of EMOJI_SETS) {
+    assert.equal(new Set(helpSymbols).size, 6, key);
+    assert.ok(helpSymbols.every((symbol) => symbols.includes(symbol)), key);
+  }
+});

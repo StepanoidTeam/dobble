@@ -1,20 +1,23 @@
-import { ROTATE_BY_POSITION_STORAGE_KEY } from '../settings.js';
+import { EMOJI_SETS, ROTATE_BY_POSITION_STORAGE_KEY } from '../settings.js';
 
 const $control = $toggleRotateByPosition;
 
-// Symbols whose head is easy to tell
-const HELP_SYMBOLS = ['⛄', '🤖', '🐧', '🌵', '👻', '🐶'];
-// With this seed all the symbols are large, the penguin is at the top
+// With this seed all six symbols are large
 const HELP_SEED = 656;
 
-function showHelp() {
+// The player sees the symbols of the chosen deck
+function showHelp(game) {
+  const { helpSymbols } = EMOJI_SETS.find(
+    ({ key }) => key === game.selectedEmojiSetKey,
+  );
   [
     [$helpCardOff, false],
     [$helpCardOn, true],
   ].forEach(([$card, rotateByPosition]) =>
-    $card.setEmojis(HELP_SYMBOLS, false, null, {
+    $card.setEmojis(helpSymbols, false, null, {
+      ...game.getLayoutOptions(),
       seed: HELP_SEED,
-      emojiSetKey: 'classicSet',
+      cardRotationPercent: 0,
       rotationRangeDegrees: 0,
       rotateByPosition,
     }),
@@ -36,7 +39,7 @@ export const rotateByPositionOption = {
   bindEvents(game) {
     if (!$control) return;
 
-    $btnRotateByPositionHelp.addEventListener('click', showHelp);
+    $btnRotateByPositionHelp.addEventListener('click', () => showHelp(game));
     $screenRotateByPositionHelp.addEventListener('click', (e) => {
       const isOutside = e.target === $screenRotateByPositionHelp;
       if (!isOutside && e.target !== $btnCloseRotateByPositionHelp) return;
