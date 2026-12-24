@@ -246,12 +246,6 @@ function init() {
 }
 
 function bindEvents() {
-  $toggleNumbersOutside.addEventListener('change', () => {
-    $wheelRotor.classList.toggle(
-      'numbers-outside',
-      $toggleNumbersOutside.checked,
-    );
-  });
   $btnSpin.addEventListener('click', spin);
   $spinResult.addEventListener('click', () => {
     $spinResult.hidden = true;

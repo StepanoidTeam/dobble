@@ -15,7 +15,7 @@
 /* The wheel is 11/12 of the stage, so the stage may be wider than the screen.
    All the parts share the 240 × 240 box of helpers/wheel-pointer.js */
 .spin-wheel-stage {
-  --stage-size: min(104vw, 64dvh, 100dvh - 230px, 500px);
+  --stage-size: min(104vw, 64dvh, 100dvh - 175px, 500px);
 
   position: relative;
   flex-shrink: 0;
@@ -76,7 +76,8 @@
   overflow: visible;
 }
 
-/* ===== Sector label (emoji + value) ===== */
+/* ===== Sector label ===== */
+/* The value is at the rim, where the sector is wide, the emoji is under it */
 .spin-wheel-sector-label {
   position: absolute;
   inset: 0;
@@ -88,17 +89,6 @@
     position: absolute;
   }
 
-  .spin-wheel-label-emoji {
-    top: 6.5%;
-    font-size: calc(var(--stage-size) * 0.132);
-  }
-
-  .spin-wheel-label-value {
-    top: 42.5%;
-  }
-}
-
-.spin-wheel-rotor.numbers-outside .spin-wheel-sector-label {
   .spin-wheel-label-emoji {
     top: 22%;
     font-size: calc(var(--stage-size) * 0.142);
@@ -183,16 +173,6 @@
   circle {
     fill: var(--bg-primary);
   }
-}
-
-/* ===== Layout switch ===== */
-.spin-wheel-variant {
-  flex-shrink: 0;
-  width: auto;
-  gap: 12px;
-  padding: 4px 14px;
-  border-radius: 999px;
-  background: var(--bg-secondary);
 }
 
 /* ===== Spin Button ===== */

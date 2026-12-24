@@ -13,7 +13,7 @@
     />
     <title data-i18n="spinWheel.pageTitle">Spin Wheel — Dobble</title>
     <link rel="stylesheet" href="style.css?v=heads1" />
-    <link rel="stylesheet" href="spin-wheel.css?v=layout1" />
+    <link rel="stylesheet" href="spin-wheel.css?v=layout2" />
     <script type="importmap">
       {
         "imports": {
@@ -25,7 +25,7 @@
       }
     </script>
     <link rel="shortcut icon" href="./images/favicon.png" type="image/x-icon" />
-    <script src="./spin-wheel.js?v=layout1" type="module" defer></script>
+    <script src="./spin-wheel.js?v=layout2" type="module" defer></script>
   </head>
   <body>
     <!-- ===== background layer ===== -->
@@ -66,15 +66,6 @@
       >
         КРУТИТЬ!
       </button>
-
-      <!-- To compare two layouts of the sectors, until one is chosen -->
-      <label class="setting-row spin-wheel-variant">
-        <span>Числа у края</span>
-        <span class="toggle">
-          <input type="checkbox" id="$toggleNumbersOutside" />
-          <span class="toggle-slider"></span>
-        </span>
-      </label>
 
       <!-- Result popup -->
       <div id="$spinResult" class="spin-result" hidden>
