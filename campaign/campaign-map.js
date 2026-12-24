@@ -10,7 +10,7 @@ import { renderPicture } from './dialog.js';
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const IMAGES_WAIT_MS = 5000; // on a slow connection the flight starts anyway
 const BOSS_LOOK_MS = 1100; // the boss is on the screen before the flight
-const INTRO_MS = 7000;
+const INTRO_MS = 9000;
 const LANDING_START = 0.74; // share of the time when the flight begins to brake
 const SPEED_UP_POWER = 2.4;
 const STEP_MS = 1300;
@@ -20,7 +20,7 @@ const HOP_HEIGHT = 16;
 const HERO_VIEW = 0.62; // where the hero stands on the screen, from the top
 const SKY_SHARE = 0.45; // the sky moves slower than the islands
 const CLOUDS = 25;
-const FALLING_COUNT = 9; // leaves, snowflakes or sparks in every biome
+const FALLING_COUNT = 7; // leaves, snowflakes or sparks in every biome
 const BIOME_BLEND = 0.7; // rows on which one sky turns into another
 
 // Smoothly speeds up, then lands softly. Both parts have the same speed where
@@ -34,12 +34,16 @@ function flightEase(time) {
   return 1 - ((a * p * T ** (p - 1) * (1 - T)) / 2) * left ** 2;
 }
 
+// What a level gives or needs, next to its name
+const LEVEL_ICONS = { duel: '🪙', elite: '🔑', chest: '🔒', rest: '❤️' };
+
 const smooth = (time) => time * time * (3 - 2 * time);
 
 export class CampaignMap {
   // onArrive(level) returns true if the hero has won the level. Otherwise he
-  // goes back.
-  constructor($map, { biomes, levels, hero, onArrive, onRoute }) {
+  // goes back. canEnter(level) is asked before the hero sets off.
+  constructor($map, { biomes, levels, hero, canEnter = () => true, onArrive, onRoute }) {
+    this.canEnter = canEnter;
     this.$map = $map;
     this.biomes = biomes;
     this.levels = new Map(levels.map((level) => [level.id, level]));
@@ -96,16 +100,16 @@ export class CampaignMap {
       $level.dataset.biome = level.biome;
       $level.style.setProperty('--delay', `${-(level.row * 1.3 + level.x / 30)}s`);
       $level.innerHTML = `
-        <span class="map-island"></span>
+        ${this.renderIsland(level)}
         <span class="map-icon">${renderPicture(level)}</span>
         <span class="map-label"></span>`;
       const $label = $level.querySelector('.map-label');
       $label.textContent = t(level.type === 'boss' ? `map.boss.${level.id}` : `map.${level.type}`);
-      if (level.attack) {
-        // The debuff of the boss
+      const icon = level.attack ? ABILITIES[level.attack].ICON : LEVEL_ICONS[level.type];
+      if (icon) {
         $label.insertAdjacentHTML(
           'beforeend',
-          renderEmojiHtml(ABILITIES[level.attack].ICON, 'classicSet', 'map-attack'),
+          renderEmojiHtml(icon, 'classicSet', 'map-attack'),
         );
       }
       this.$$levels.set(level.id, $level);
@@ -119,6 +123,26 @@ export class CampaignMap {
 
     this.$scroll.append(this.$world);
     this.$map.append(this.$sky, this.$scroll);
+    this.watchVisible();
+  }
+
+  // The map is very tall: everything far from the screen is not drawn
+  watchVisible() {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const { target, isIntersecting } of entries) {
+          target.classList.toggle('map-far', !isIntersecting);
+        }
+      },
+      { root: this.$scroll, rootMargin: '60% 0px' },
+    );
+    for (const $el of this.$$levels.values()) observer.observe($el);
+    for (const { $el } of this.scenery) observer.observe($el);
+  }
+
+  renderIsland({ biome, type }) {
+    const name = type === 'boss' && biome === 'park' ? 'park-boss' : biome;
+    return `<span class="map-island" style="background-image: url('./campaign/art/island-${name}.svg')"></span>`;
   }
 
   renderBiomes() {
@@ -129,12 +153,15 @@ export class CampaignMap {
       $name.textContent = t(`map.biome.${biome.id}`);
       this.scenery.push({ $el: $name, row: biome.row + 0.02, x: 50 });
 
-      for (const { image, row, x } of biome.scenery) {
+      for (const { picture, row, x } of biome.scenery) {
         const $item = document.createElement('div');
         $item.className = 'map-scenery';
-        $item.dataset.biome = biome.id;
-        $item.dataset.image = image;
-        $item.innerHTML = '<span class="map-island"></span>';
+        const isDrawing = /^[a-z-]+$/.test(picture);
+        $item.innerHTML = `${this.renderIsland({ biome: biome.id })}<span class="map-scenery-picture">${
+          isDrawing
+            ? `<img src="./campaign/art/${picture}.svg" alt="" draggable="false">`
+            : renderEmojiHtml(picture, 'classicSet')
+        }</span>`;
         $item.style.setProperty('--delay', `${-row * 1.7}s`);
         this.scenery.push({ $el: $item, row, x });
       }
@@ -189,13 +216,19 @@ export class CampaignMap {
     new ResizeObserver(() => this.layout()).observe(this.$map);
   }
 
-  layout() {
+  layout(lookAtHero = false) {
     const width = this.$world.clientWidth;
     this.viewHeight = this.$map.clientHeight;
     if (!width || !this.viewHeight) return;
-    const rowGap = Math.min(420, Math.max(230, this.viewHeight * 0.44));
-    const bottomGap = this.viewHeight * (1 - HERO_VIEW);
-    const topGap = Math.max(210, this.viewHeight * 0.34);
+    // The address bar of the browser comes and goes while the player scrolls.
+    // Then the map must stay where he has left it.
+    const isTurned = width !== this.lastWidth;
+    this.lastWidth = width;
+    if (isTurned) this.baseHeight = this.viewHeight;
+    const { baseHeight } = this;
+    const rowGap = Math.min(420, Math.max(230, baseHeight * 0.44));
+    const bottomGap = baseHeight * (1 - HERO_VIEW);
+    const topGap = Math.max(210, baseHeight * 0.34);
     const topRow = Math.max(...[...this.levels.values()].map(({ row }) => row));
     const height = topGap + topRow * rowGap + bottomGap;
     const rowToY = (row) => height - bottomGap - row * rowGap;
@@ -228,7 +261,7 @@ export class CampaignMap {
     this.paintSky(rowToY);
     if (!this.isBusy) {
       this.placeHero(this.points.get(this.currentId));
-      this.lookAt(this.points.get(this.currentId).y);
+      if (isTurned || lookAtHero) this.lookAt(this.points.get(this.currentId).y);
     }
     this.moveSky();
   }
@@ -251,7 +284,7 @@ export class CampaignMap {
   setRoute(route = [this.startId]) {
     this.route = [...route];
     this.renderRoute();
-    this.layout();
+    this.layout(true);
   }
 
   get currentId() {
@@ -312,7 +345,8 @@ export class CampaignMap {
   }
 
   waitForImages() {
-    const images = [...this.$world.querySelectorAll('img')];
+    // The flight begins at the top, the rest is loading on the way
+    const images = [...this.$world.querySelectorAll('.map-level img')];
     return Promise.race([
       Promise.allSettled(images.map(($img) => $img.decode())),
       new Promise((resolve) => setTimeout(resolve, IMAGES_WAIT_MS)),
@@ -351,9 +385,10 @@ export class CampaignMap {
 
   async goTo(id) {
     if (this.isBusy || !this.levels.get(this.currentId).next.includes(id)) return;
-    this.isBusy = true;
     const from = this.currentId;
     const level = this.levels.get(id);
+    if (!this.canEnter(level)) return;
+    this.isBusy = true;
     const isFight = ['duel', 'elite', 'boss'].includes(level.type);
     const stop = isFight ? FIGHT_STOP : 1;
     await this.walk(from, id, 0, stop);

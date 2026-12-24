@@ -1,23 +1,42 @@
 // ===== Campaign =====
-// The run: levels of the map, duels, lives, trophies and bonuses.
+// The run: levels of the map, duels, lives, trophies, bonuses, coins and keys.
 
 import { ABILITIES } from '../abilities/index.js';
+import { SUPPORT } from '../abilities/support.js';
 import { AudioManager } from '../audio-manager.js';
 import { Duel, MY_AVATAR } from '../duel/duel.js';
 import { launchConfetti, stopConfetti } from '../helpers/confetti.js';
 import { t } from '../helpers/i18n.js';
 import { Random } from '../helpers/seeded-random.js';
 import { renderEmojiHtml } from '../helpers/ui-utils.js';
-import { BONUSES, MAX_LIVES, getAvailableBonuses, getDuelBonuses } from './bonuses.js';
+import {
+  BONUSES,
+  BONUS_NUMBERS,
+  KEY_PRICE,
+  MAX_LIVES,
+  getAvailableBonuses,
+  getCoinReward,
+  getDuelBonuses,
+  getHandSize,
+  slowDown,
+} from './bonuses.js';
 import { CampaignMap } from './campaign-map.js';
+import { openChest } from './chest.js';
 import { showDialog } from './dialog.js';
-import { BIOMES, LEVELS, getRival } from './journey.js';
+import { showItems } from './items.js';
+import { BIOMES, LEVELS, MY_HEALTH, getRival } from './journey.js';
+import { Progress } from './progress.js';
+import { showUnlock } from './unlock.js';
 
 const SAVE_KEY = 'dobble_campaign';
 const START_LIVES = 3;
-const HAND_SIZE = 3; // debuffs the player takes to the duel
-const CHOICES = { duel: 2, chest: 2, event: 2, elite: 3, boss: 3 };
-const EVENTS = ['gift', 'life', 'ambush'];
+const CHEST_CHOICES = 3;
+const SHOP_GOODS = 3;
+const COINS = { duel: 10, elite: 20, event: 15, boss: 30 };
+const FULL_LIVES_COINS = 15; // instead of a life
+const CHEST_COINS = 40; // may be the prize of the boss's chest
+const LOST_COINS = 0.5; // share of the coins that is lost with the last life
+const EVENTS = ['gift', 'life', 'key', 'coins', 'ambush', 'ambush'];
 
 const levelById = new Map(LEVELS.map((level) => [level.id, level]));
 
@@ -25,11 +44,13 @@ export class Campaign {
   constructor({ $map, $duel, $bar }) {
     this.$duel = $duel;
     this.$bar = $bar;
+    this.progress = new Progress();
     this.duel = new Duel($duel, { onQuit: () => this.askToSurrender() });
     this.map = new CampaignMap($map, {
       biomes: BIOMES,
       levels: LEVELS,
       hero: MY_AVATAR,
+      canEnter: (level) => this.canEnter(level),
       onArrive: (level) => this.playLevel(level),
       onRoute: (route) => {
         this.run.route = [...route];
@@ -51,10 +72,18 @@ export class Campaign {
     this.renderRun();
   }
 
-  // trophy: the debuff taken from the previous run
+  // trophy: a debuff from the collection
   newGame(trophy = null) {
     stopConfetti();
-    this.run = { route: ['start'], lives: START_LIVES, bonuses: {}, hand: trophy ? [trophy] : [] };
+    const hand = trophy ? [trophy] : [];
+    this.run = {
+      route: ['start'],
+      lives: START_LIVES,
+      keys: 0,
+      bonuses: {},
+      trophies: [...hand], // all the debuffs of this run
+      hand, // those which go to the duel
+    };
     this.save();
     this.renderRun();
     this.map.playIntro();
@@ -73,7 +102,9 @@ export class Campaign {
         (id, i) => (i ? levelById.get(run.route[i - 1]).next.includes(id) : id === 'start'),
       );
       const isKnown =
-        run.hand.every((key) => Object.hasOwn(ABILITIES, key)) &&
+        run.trophies.every((key) => Object.hasOwn(ABILITIES, key)) &&
+        run.hand.every((key) => run.trophies.includes(key)) &&
+        Number.isInteger(run.keys) &&
         Object.keys(run.bonuses).every((key) => Object.hasOwn(BONUSES, key));
       // Nothing has happened yet: better to show the flight again
       const isFresh =
@@ -88,55 +119,62 @@ export class Campaign {
 
   renderBar() {
     this.$bar.innerHTML = `
-      <button class="campaign-restart"></button>
-      <span class="campaign-things"></span>
-      <span class="campaign-lives" role="img"></span>`;
-    const $restart = this.$bar.querySelector('.campaign-restart');
-    $restart.textContent = t('map.newGame');
-    $restart.addEventListener('click', () => this.askToRestart());
+      <a class="campaign-home" href="./index.html">
+        <svg viewBox="0 0 24 24" fill="currentColor" width="26" height="26" aria-hidden="true">
+          <path d="M12 3 2.5 11.2l1.3 1.5L5 11.7V20h5v-5h4v5h5v-8.3l1.2 1 1.3-1.5z" />
+        </svg>
+      </a>
+      <button class="campaign-items"></button>
+      <span class="campaign-things"></span>`;
+    this.$bar.querySelector('.campaign-home').setAttribute('aria-label', t('btn.exit'));
+    const $items = this.$bar.querySelector('.campaign-items');
+    $items.textContent = t('items.title');
+    $items.addEventListener('click', () => this.openItems());
   }
 
   renderRun() {
-    const { lives, bonuses, hand } = this.run;
-    const icons = [
-      ...hand.map((key) => ({ icon: ABILITIES[key].ICON, label: t(`ability.${key}`) })),
-      ...Object.entries(bonuses).map(([key, count]) => ({
-        icon: BONUSES[key].icon,
-        label: t(`run.bonus.${key}`),
-        count,
-      })),
+    const { lives, keys } = this.run;
+    this.map.$map.classList.toggle('map--no-keys', !keys);
+    const things = [
+      { icon: '🪙', count: this.progress.coins, label: t('run.coins') },
+      { icon: '🔑', count: keys, label: t('run.keys') },
+      { icon: '❤️', count: lives, label: t('run.bonus.life') },
     ];
-    this.$bar.querySelector('.campaign-things').innerHTML = icons
+    this.$bar.querySelector('.campaign-things').innerHTML = things
       .map(
-        ({ icon, label, count }) => `
-          <span class="campaign-thing" role="img" aria-label="${label}">
-            ${renderEmojiHtml(icon, 'classicSet')}${count > 1 ? `<b>${count}</b>` : ''}
+        ({ icon, count, label }) => `
+          <span class="campaign-thing" role="img" aria-label="${label}: ${count}">
+            ${renderEmojiHtml(icon, 'classicSet')}<b>${count}</b>
           </span>`,
       )
       .join('');
-    const $lives = this.$bar.querySelector('.campaign-lives');
-    $lives.setAttribute('aria-label', t('run.lives', { count: lives }));
-    $lives.innerHTML = `${renderEmojiHtml('❤️', 'classicSet')}<b>${lives}</b>`;
   }
 
-  // One trophy may go to the next run
-  async askToRestart() {
+  async openItems() {
     if (this.map.isBusy) return;
-    const { hand, route } = this.run;
-    if (!hand.length && route.length === 1) {
+    const { progress, run } = this;
+    const answer = await showItems({ progress, run, onHandChange: () => this.save() });
+    if (answer === 'restart') this.askToRestart();
+  }
+
+  // One debuff of the collection may go to the next run
+  async askToRestart() {
+    const { unlocked } = this.progress;
+    if (!unlocked.length && this.run.route.length === 1) {
       this.newGame();
       return;
     }
     const answer = await showDialog({
       title: t('run.restartTitle'),
-      text: t(hand.length ? 'run.restartTrophy' : 'run.restartText'),
+      text: t(unlocked.length ? 'run.restartTrophy' : 'run.restartText'),
+      isGrid: unlocked.length > 1,
       options: [
-        ...hand.map((key) => ({
+        ...unlocked.map((key) => ({
           value: key,
           icon: ABILITIES[key].ICON,
           label: t(`ability.${key}`),
         })),
-        ...(hand.length ? [] : [{ value: 'none', label: t('map.newGame') }]),
+        ...(unlocked.length ? [] : [{ value: 'none', label: t('map.newGame') }]),
         { value: 'cancel', label: t('btn.cancel'), isMain: true },
       ],
     });
@@ -144,16 +182,48 @@ export class Campaign {
     this.newGame(answer === 'none' ? null : answer);
   }
 
+  // ===== Coins and keys =====
+
+  // Returns the reward for the dialog
+  earn(coins, keys = 0) {
+    const count = getCoinReward(coins, this.run.bonuses);
+    this.progress.addCoins(count);
+    this.run.keys += keys;
+    this.renderRun();
+    return [
+      { icon: '🪙', text: `+${count}` },
+      ...(keys ? [{ icon: '🔑', text: `+${keys}` }] : []),
+    ];
+  }
+
+  // A chest without a key stays closed, the other camp is always free
+  canEnter(level) {
+    if (level.type !== 'chest' || this.run.keys > 0) return true;
+    showDialog({
+      picture: level,
+      title: t('run.noKeyTitle'),
+      text: t('run.noKeyText'),
+      options: [{ value: true, label: t('btn.continue'), isMain: true }],
+    });
+    return false;
+  }
+
   // ===== Levels =====
 
   // Returns true if the hero may go on
   async playLevel(level) {
     if (level.type === 'chest') {
-      await this.giveBonus({ picture: level, title: t('map.chest'), type: 'chest' });
+      this.run.keys--;
+      this.renderRun();
+      await this.openBonusChest(CHEST_CHOICES);
       return true;
     }
     if (level.type === 'rest') {
       await this.giveLife(level, t('map.rest'));
+      return true;
+    }
+    if (level.type === 'shop') {
+      await this.trade(level);
       return true;
     }
     if (level.type === 'event') return this.playEvent(level);
@@ -163,11 +233,20 @@ export class Campaign {
   async playEvent(level) {
     const event = Random.sample(EVENTS);
     if (event === 'gift') {
-      await this.giveBonus({ picture: level, title: t('run.eventGift'), type: 'event' });
+      await this.openBonusChest(CHEST_CHOICES);
       return true;
     }
     if (event === 'life') {
       await this.giveLife(level, t('run.eventLife'));
+      return true;
+    }
+    if (event !== 'ambush') {
+      await showDialog({
+        picture: level,
+        title: t('run.eventGift'),
+        rewards: event === 'key' ? this.earn(0, 1).slice(1) : this.earn(COINS.boss),
+        options: [{ value: true, label: t('btn.continue'), isMain: true }],
+      });
       return true;
     }
     // Somebody from the same biome jumps out
@@ -177,34 +256,93 @@ export class Campaign {
     return this.fight({ ...level, icon: rival.icon, image: null, name: rival.id });
   }
 
+  // With all the hearts full the player gets coins
   async giveLife(picture, title) {
-    this.run.lives = Math.min(MAX_LIVES, this.run.lives + 1);
+    const isFull = this.run.lives >= MAX_LIVES;
+    const rewards = isFull ? this.earn(FULL_LIVES_COINS) : [{ icon: '❤️', text: '+1' }];
+    if (!isFull) this.run.lives++;
     this.renderRun();
     await showDialog({
       picture,
       title,
-      text: t('run.lifeText', { count: this.run.lives }),
+      text: isFull ? t('run.lifeFull') : t('run.lifeText', { count: this.run.lives }),
+      rewards,
       options: [{ value: true, label: t('btn.continue'), isMain: true }],
     });
   }
 
-  async giveBonus({ picture, title, type }) {
-    const keys = Random.shuffle(getAvailableBonuses(this.run)).slice(0, CHOICES[type]);
-    if (!keys.length) return;
-    const key = await showDialog({
-      picture,
-      title,
-      text: t('run.choose'),
-      options: keys.map((value) => ({
-        value,
-        icon: BONUSES[value].icon,
-        label: t(`run.bonus.${value}`),
-        text: t(`run.bonusText.${value}`),
-      })),
-    });
+  takeBonus(key) {
     if (key === 'life') this.run.lives++;
     else this.run.bonuses[key] = (this.run.bonuses[key] ?? 0) + 1;
     this.renderRun();
+  }
+
+  // choices: how many bonuses the player sees to take one of them. Without it
+  // the chest gives something itself.
+  async openBonusChest(choices) {
+    const coins = {
+      key: 'coins',
+      icon: '🪙',
+      label: `+${getCoinReward(CHEST_COINS, this.run.bonuses)}`,
+      text: t('run.coins'),
+    };
+    const bonuses = Random.shuffle(getAvailableBonuses(this.run)).map((key) => ({
+      key,
+      icon: BONUSES[key].icon,
+      label: t(`run.bonus.${key}`),
+      text: t(`run.bonusText.${key}`, BONUS_NUMBERS[key]),
+    }));
+    const rewards = choices ? [...bonuses, coins].slice(0, choices) : [...bonuses, coins];
+    const { key } = await openChest({
+      rewards,
+      prize: choices ? null : Random.sample(rewards),
+      burst: 'treasure',
+    });
+    if (key === 'coins') this.earn(CHEST_COINS);
+    else this.takeBonus(key);
+  }
+
+  // The player may buy several things
+  async trade(level) {
+    const goods = [
+      { key: 'key', icon: '🔑', price: KEY_PRICE, label: t('run.key'), text: t('run.keyText') },
+      ...Random.shuffle(getAvailableBonuses(this.run))
+        .slice(0, SHOP_GOODS)
+        .map((key) => ({
+          key,
+          icon: BONUSES[key].icon,
+          price: BONUSES[key].price,
+          label: t(`run.bonus.${key}`),
+          text: t(`run.bonusText.${key}`, BONUS_NUMBERS[key]),
+        })),
+    ];
+    while (true) {
+      const { coins } = this.progress;
+      const key = await showDialog({
+        picture: level,
+        title: t('map.shop'),
+        rewards: [{ icon: '🪙', text: coins }],
+        options: [
+          ...goods.map((item) => ({
+            value: item.key,
+            icon: item.icon,
+            label: item.label,
+            text: item.text,
+            tag: item.isSold ? { text: '✓' } : { icon: '🪙', text: item.price },
+            isDisabled: item.isSold || item.price > coins,
+          })),
+          { value: 'leave', label: t('run.leave'), isMain: true },
+        ],
+      });
+      if (key === 'leave') return;
+      const item = goods.find((good) => good.key === key);
+      item.isSold = true;
+      this.progress.addCoins(-item.price);
+      if (key === 'key') this.run.keys++;
+      else this.takeBonus(key);
+      this.renderRun();
+      this.save();
+    }
   }
 
   // ===== Fights =====
@@ -219,6 +357,7 @@ export class Campaign {
       picture: level,
       title: bot.name,
       text: rules.join(' '),
+      skills: this.getSkills(bot, skill),
       options: [{ value: true, label: t('run.fight'), isMain: true }],
     });
 
@@ -227,8 +366,9 @@ export class Campaign {
     const { isWin, isSurrender } = await Promise.race([
       this.duel.start({
         bot,
-        level: skill,
+        level: slowDown(skill, this.run.bonuses),
         cardsToWin,
+        myHealth: MY_HEALTH,
         abilities: this.run.hand,
         ...getDuelBonuses(this.run.bonuses),
       }),
@@ -247,6 +387,14 @@ export class Campaign {
     return false;
   }
 
+  // Icons of everything the rival can throw or put on
+  getSkills({ debuffs }, { attackMs, guardMs }) {
+    return [
+      ...(attackMs ? debuffs.map((key) => ABILITIES[key].ICON) : []),
+      ...(guardMs ? [SUPPORT.shield.ICON, SUPPORT.mirror.ICON] : []),
+    ];
+  }
+
   async askToSurrender() {
     if (!this.isFighting || this.duel.isPaused || !this.duel.isPlaying) return;
     this.duel.isPaused = true;
@@ -255,7 +403,7 @@ export class Campaign {
       text: t('run.surrenderText'),
       options: [
         { value: false, label: t('run.keepFighting'), isMain: true },
-        { value: true, label: t('run.surrender') },
+        { value: true, label: t('run.surrender'), tag: { icon: '❤️', text: '−1' } },
       ],
     });
     this.duel.isPaused = false;
@@ -263,49 +411,49 @@ export class Campaign {
   }
 
   async celebrate(level) {
-    if (level.type === 'boss') {
-      launchConfetti();
-      await this.takeTrophy(level);
-    }
-    if (!level.next.length) {
+    const isBoss = level.type === 'boss';
+    const rewards = this.earn(COINS[level.type], level.type === 'elite' || level.hasKey ? 1 : 0);
+    if (!isBoss) {
       await showDialog({
-        picture: { image: 'nodes/treasure' },
-        title: t('run.finalTitle'),
-        text: t('run.finalText'),
+        picture: level,
+        title: t('duel.win'),
+        rewards,
+        isWin: true,
         options: [{ value: true, label: t('btn.continue'), isMain: true }],
       });
       return;
     }
-    await this.giveBonus({ picture: level, title: t('duel.win'), type: level.type });
+    await this.takeTrophy(level, rewards);
+    if (level.next.length) {
+      await this.openBonusChest();
+      return;
+    }
+    launchConfetti();
+    await showDialog({
+      picture: { image: 'nodes/treasure' },
+      title: t('run.finalTitle'),
+      text: t('run.finalText'),
+      options: [{ value: true, label: t('btn.continue'), isMain: true }],
+    });
   }
 
   // The boss gives away the debuff he has been throwing
-  async takeTrophy(level) {
-    const { hand } = this.run;
-    const { attack } = level;
-    const { ICON } = ABILITIES[attack];
-    const title = t('run.trophyTitle');
-    const isLast = !level.next.length;
-    if (hand.includes(attack)) {
-      // It came from the previous run, so the boss gives a life instead
-      if (this.run.lives < MAX_LIVES) await this.giveLife(level, t('run.trophyOwned'));
-      return;
-    }
-    if (hand.length < HAND_SIZE || isLast) {
-      hand.push(attack); // after the final boss there is nobody to fight, all fit
-      this.renderRun();
-      await showDialog({
-        picture: { icon: ICON },
-        title,
-        text: t(isLast ? 'run.trophyLast' : 'run.trophyText', { name: t(`ability.${attack}`) }),
-        options: [{ value: true, label: t('btn.continue'), isMain: true }],
-      });
+  async takeTrophy({ attack }, rewards) {
+    const { hand, trophies } = this.run;
+    this.progress.unlock(attack);
+    await showUnlock(attack, rewards);
+    stopConfetti();
+    // It could have come from the collection at the start of the run
+    if (trophies.includes(attack)) return;
+    trophies.push(attack);
+    if (hand.length < getHandSize(this.run.bonuses)) {
+      hand.push(attack);
       return;
     }
     const out = await showDialog({
-      picture: level,
-      title,
+      title: t('run.trophyFullTitle'),
       text: t('run.trophyFull'),
+      isGrid: true,
       options: [...hand, attack].map((value) => ({
         value,
         icon: ABILITIES[value].ICON,
@@ -313,7 +461,6 @@ export class Campaign {
       })),
     });
     this.run.hand = [...hand, attack].filter((key) => key !== out);
-    this.renderRun();
   }
 
   async loseLife(level) {
@@ -325,6 +472,7 @@ export class Campaign {
         picture: level,
         title: t('duel.lose'),
         text: t('run.livesLeft', { count: this.run.lives }),
+        rewards: [{ icon: '❤️', text: '−1' }],
         options: [{ value: true, label: t('btn.continue'), isMain: true }],
       });
       return;
@@ -335,12 +483,25 @@ export class Campaign {
     const lastBoss = route.findLastIndex((id) => levelById.get(id).type === 'boss');
     this.run.route = route.slice(0, Math.max(0, lastBoss) + 1);
     this.run.lives = START_LIVES;
+    const lost = Object.entries(this.run.bonuses).map(([key, count]) => ({
+      icon: BONUSES[key].icon,
+      text: `−${count}`,
+    }));
     this.run.bonuses = {};
+    // Without the bonus slot the hand is smaller
+    this.run.hand = this.run.hand.slice(0, getHandSize({}));
+    const lostCoins = Math.ceil(this.progress.coins * LOST_COINS);
+    this.progress.addCoins(-lostCoins);
     this.save();
     await showDialog({
       picture: level,
       title: t('run.overTitle'),
       text: t(lastBoss > 0 ? 'run.overText' : 'run.overStart'),
+      rewards: [
+        { icon: '❤️', text: '−1' },
+        ...(lostCoins ? [{ icon: '🪙', text: `−${lostCoins}` }] : []),
+        ...lost,
+      ],
       options: [{ value: true, label: t('run.again'), isMain: true }],
     });
     this.renderRun();

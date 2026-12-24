@@ -1,131 +1,242 @@
 // ===== Journey =====
-// One seamless map from the bottom to the top, one boss for every biome.
-// row counts from the start, x is a percentage of the map width.
-// image is a file from images/campaign, icon is an emoji: the only picture of
-// the level if there is no image, and the face of the rival in the duel.
-// attack is the debuff of the boss, the same keys as in abilities/index.js
+// One seamless map from the bottom to the top, one boss for every debuff of
+// the game. Every biome has the same three rows:
+//   1. a fork of two fights: an ordinary rival or a strong one who has a key
+//   2. a fork of camps without a fight: rest, chest, shop or a surprise
+//   3. the boss
+// So the roads of a fork are always of the same kind: a risk against a bigger
+// risk, or one reward against another.
+//
+// Pictures: image is a file from images/campaign, icon is an emoji. In the duel
+// the rival always has the face of the emoji.
 
-export const BIOMES = [
+const BIOME_ROWS = 3.3;
+const BOSS_ROW = 3.15; // of the first biome, counted from the start
+const BIOME_START = 0.6; // after the previous boss
+
+const rest = 'rest';
+const chest = 'chest';
+const shop = 'shop';
+const event = 'event';
+
+// attack is the debuff of the boss, the same keys as in abilities/index.js.
+// scenery: files from campaign/art or emojis of the classic deck
+const JOURNEY = [
   {
     id: 'park',
-    row: -0.6, // the biome begins here
-    sky: '#4f8fe8',
+    sky: '#6a63e8',
     falling: '🌼',
-    scenery: [
-      { image: 'tree', row: 0.45, x: 14 },
-      { image: 'tree', row: 0.85, x: 88 },
-      { image: 'pawn', row: 1.55, x: 90 },
-      { image: 'tree', row: 2.75, x: 12 },
-      { image: 'pawn', row: 3.05, x: 91 },
-    ],
+    scenery: ['tree-park', 'pawn', 'tree-park', 'pawn'],
+    // The first rival is alone and has a key: the first chest can be opened
+    duel: ['ladybug', '🐞'],
+    camps: [rest, chest, shop],
+    boss: { id: 'knight', icon: '♟️', image: 'knight', attack: 'knight' },
   },
   {
     id: 'autumn',
-    row: 3.75,
-    sky: '#c9683c',
+    sky: '#b3518f',
     falling: '🍁',
-    scenery: [
-      { image: 'tree', row: 3.85, x: 88 },
-      { image: 'tree', row: 4.75, x: 49 },
-      { image: 'tree', row: 5.95, x: 13 },
-      { image: 'tree', row: 6.3, x: 90 },
-    ],
+    scenery: ['tree-autumn', '🍁', 'tree-autumn', 'tree-autumn'],
+    duel: ['owl', '🦉'],
+    elite: ['parrot', '🦜'],
+    camps: [rest, chest, shop],
+    boss: { id: 'maple', icon: '🍁', image: 'maple', attack: 'tornado' },
+  },
+  {
+    id: 'sweets',
+    sky: '#d062c4',
+    falling: '🍭',
+    scenery: ['🍭', '🍦', '🧀', '🍩'],
+    duel: ['donut', '🍩'],
+    elite: ['unicorn', '🦄'],
+    camps: [chest, rest, event],
+    boss: { id: 'cookie', icon: '🍪', image: 'cookie-king', attack: 'cookie' },
+  },
+  {
+    id: 'pond',
+    sky: '#4a6fe0',
+    falling: '💧',
+    scenery: ['tree-park', '🌈', '🐠', 'tree-park'],
+    duel: ['frog', '🐸'],
+    elite: ['turtle', '🐢'],
+    camps: [shop, chest, rest],
+    boss: { id: 'rain', icon: '💧', image: 'rain-lord', attack: 'rain' },
   },
   {
     id: 'dark',
-    row: 7.05,
-    sky: '#2c2a5e',
+    sky: '#3a2a86',
     falling: '🕸️',
-    scenery: [
-      { image: 'tree', row: 7.1, x: 12 },
-      { image: 'tree', row: 7.75, x: 88 },
-      { image: 'tree', row: 9.2, x: 11 },
-      { image: 'tree', row: 9.65, x: 90 },
-    ],
+    scenery: ['tree-dark', '🕯️', 'tree-dark', 'tree-dark'],
+    duel: ['cat', '🐱'],
+    elite: ['ghost', '👻'],
+    camps: [rest, event, chest],
+    boss: { id: 'spider', icon: '🕷️', image: 'spider-queen', attack: 'spider' },
+  },
+  {
+    id: 'hearts',
+    sky: '#c2418f',
+    falling: '❤️',
+    scenery: ['🎈', 'tree-park', '💎', '🎈'],
+    duel: ['flamingo', '🦩'],
+    elite: ['peacock', '🦚'],
+    camps: [chest, shop, rest],
+    boss: { id: 'heart', icon: '❤️', image: 'heart-queen', attack: 'kiss' },
   },
   {
     id: 'winter',
-    row: 10.35,
-    sky: '#6ba8d9',
+    sky: '#6f8ff0',
     falling: '❄️',
-    scenery: [
-      { image: 'fir', row: 10.4, x: 13 },
-      { image: 'fir', row: 11.4, x: 50 },
-      { image: 'fir', row: 12.5, x: 89 },
-      { image: 'fir', row: 13, x: 11 },
-    ],
+    scenery: ['fir', '🏠', 'fir', 'fir'],
+    duel: ['penguin', '🐧'],
+    elite: ['whale', '🐳'],
+    camps: [rest, chest, event],
+    boss: { id: 'snowman', icon: '⛄', image: 'snowman', attack: 'freeze' },
+  },
+  {
+    id: 'circus',
+    sky: '#9c3fd6',
+    falling: '🎈',
+    scenery: ['🎲', '🎭', '🎯', '🎺'],
+    duel: ['dog', '🐶'],
+    elite: ['octopus', '🐙'],
+    camps: [shop, rest, chest],
+    boss: { id: 'jester', icon: '🤡', image: 'jester', attack: 'question' },
+  },
+  {
+    id: 'atelier',
+    sky: '#7d4be0',
+    falling: '✂️',
+    scenery: ['🎨', '✏️', '🎻', '🎨'],
+    duel: ['bird', '🐦'],
+    elite: ['robot', '🤖'],
+    camps: [rest, chest, shop],
+    boss: { id: 'tailor', icon: '✂️', image: 'tailor', attack: 'scissors' },
+  },
+  {
+    id: 'swamp',
+    sky: '#4d6a9e',
+    falling: '🫟',
+    scenery: ['tree-dark', '🍀', '🦠', 'tree-dark'],
+    duel: ['crab', '🦀'],
+    elite: ['puffer', '🐡'],
+    camps: [chest, event, rest],
+    boss: { id: 'blob', icon: '🦠', image: 'acid-blob', attack: 'acid' },
+  },
+  {
+    id: 'dungeon',
+    sky: '#4b4480',
+    falling: '🗝️',
+    scenery: ['🕯️', '💣', '🗝️', '🕯️'],
+    duel: ['candle', '🕯️'],
+    elite: ['skull', '☠️'],
+    camps: [shop, chest, rest],
+    boss: { id: 'jailer', icon: '🔒', image: 'jailer', attack: 'lock' },
   },
   {
     id: 'volcano',
-    row: 13.65,
-    sky: '#7a2244',
+    sky: '#7a1f5c',
     falling: null, // sparks fly up
-    scenery: [
-      { image: 'rock', row: 13.65, x: 88 },
-      { image: 'rock', row: 14.7, x: 50 },
-      { image: 'rock', row: 15.9, x: 11 },
-      { image: 'rock', row: 16.3, x: 91 },
-    ],
+    scenery: ['rock', 'rock', 'rock', 'rock'],
+    duel: ['dinosaur', '🦖'],
+    elite: ['dragon', '🐉'],
+    camps: [rest, chest, shop],
+    boss: { id: 'flame', icon: '🔥', image: 'flame-lord', attack: 'fire' },
   },
 ];
 
+const FIGHTS_X = [27, 73];
+const CAMPS_X = [18, 50, 82];
+const SCENERY_PLACES = [
+  { row: 0.3, x: 88 },
+  { row: 1.15, x: 50 },
+  { row: 2.3, x: 12 },
+  { row: 2.75, x: 90 },
+];
+const CAMP_PICTURES = {
+  rest: { image: 'nodes/rest' },
+  chest: { image: 'nodes/treasure' },
+  event: { image: 'nodes/event' },
+  shop: { icon: '🎪' },
+};
+
+const getBossRow = (index) => BOSS_ROW + index * BIOME_ROWS;
+const getBiomeRow = (index) => (index ? getBossRow(index - 1) + BIOME_START : -0.6);
+
+export const BIOMES = JOURNEY.map(({ id, sky, falling, scenery }, index) => ({
+  id,
+  sky,
+  falling,
+  row: getBiomeRow(index),
+  scenery: scenery.map((picture, i) => ({
+    picture,
+    row: getBossRow(index) - BIOME_ROWS + 0.4 + SCENERY_PLACES[i].row,
+    x: SCENERY_PLACES[i].x,
+  })),
+}));
+
 export const LEVELS = [
   { id: 'start', biome: 'park', type: 'start', image: 'nodes/start', row: 0, x: 50, next: ['ladybug'] },
-  { id: 'ladybug', biome: 'park', type: 'duel', icon: '🐞', row: 1, x: 50, next: ['parkChest', 'frog'] },
-  { id: 'parkChest', biome: 'park', type: 'chest', image: 'nodes/treasure', row: 2, x: 25, next: ['knight'] },
-  { id: 'frog', biome: 'park', type: 'duel', icon: '🐸', row: 2, x: 75, next: ['knight'] },
-  { id: 'knight', biome: 'park', type: 'boss', icon: '♟️', image: 'bosses/knight', attack: 'knight', row: 3.15, x: 50, next: ['owl', 'autumnEvent'] },
-
-  { id: 'owl', biome: 'autumn', type: 'duel', icon: '🦉', row: 4.3, x: 24, next: ['parrot', 'autumnRest'] },
-  { id: 'autumnEvent', biome: 'autumn', type: 'event', image: 'nodes/event', row: 4.3, x: 74, next: ['autumnRest', 'turtle'] },
-  { id: 'parrot', biome: 'autumn', type: 'elite', icon: '🦜', row: 5.3, x: 18, next: ['maple'] },
-  { id: 'autumnRest', biome: 'autumn', type: 'rest', image: 'nodes/rest', row: 5.3, x: 50, next: ['maple'] },
-  { id: 'turtle', biome: 'autumn', type: 'duel', icon: '🐢', row: 5.3, x: 82, next: ['maple'] },
-  { id: 'maple', biome: 'autumn', type: 'boss', icon: '🍁', image: 'bosses/maple', attack: 'tornado', row: 6.45, x: 50, next: ['cat'] },
-
-  { id: 'cat', biome: 'dark', type: 'duel', icon: '🐱', row: 7.6, x: 50, next: ['ghost', 'darkEvent', 'darkChest'] },
-  { id: 'ghost', biome: 'dark', type: 'elite', icon: '👻', row: 8.6, x: 18, next: ['spider'] },
-  { id: 'darkEvent', biome: 'dark', type: 'event', image: 'nodes/event', row: 8.6, x: 50, next: ['spider'] },
-  { id: 'darkChest', biome: 'dark', type: 'chest', image: 'nodes/treasure', row: 8.6, x: 82, next: ['spider'] },
-  { id: 'spider', biome: 'dark', type: 'boss', icon: '🕷️', image: 'bosses/spider-queen', attack: 'spider', row: 9.75, x: 50, next: ['penguin', 'winterChest'] },
-
-  { id: 'penguin', biome: 'winter', type: 'duel', icon: '🐧', row: 10.9, x: 26, next: ['whale', 'winterRest'] },
-  { id: 'winterChest', biome: 'winter', type: 'chest', image: 'nodes/treasure', row: 10.9, x: 74, next: ['winterRest'] },
-  { id: 'whale', biome: 'winter', type: 'elite', icon: '🐳', row: 11.9, x: 24, next: ['snowman'] },
-  { id: 'winterRest', biome: 'winter', type: 'rest', image: 'nodes/rest', row: 11.9, x: 76, next: ['snowman'] },
-  { id: 'snowman', biome: 'winter', type: 'boss', icon: '⛄', image: 'bosses/snowman', attack: 'freeze', row: 13.05, x: 50, next: ['dinosaur', 'volcanoEvent'] },
-
-  { id: 'dinosaur', biome: 'volcano', type: 'duel', icon: '🦖', row: 14.2, x: 25, next: ['dragon', 'volcanoChest'] },
-  { id: 'volcanoEvent', biome: 'volcano', type: 'event', image: 'nodes/event', row: 14.2, x: 75, next: ['volcanoChest', 'volcanoRest'] },
-  { id: 'dragon', biome: 'volcano', type: 'elite', icon: '🐉', row: 15.2, x: 18, next: ['flame'] },
-  { id: 'volcanoChest', biome: 'volcano', type: 'chest', image: 'nodes/treasure', row: 15.2, x: 50, next: ['flame'] },
-  { id: 'volcanoRest', biome: 'volcano', type: 'rest', image: 'nodes/rest', row: 15.2, x: 82, next: ['flame'] },
-  { id: 'flame', biome: 'volcano', type: 'boss', icon: '🔥', image: 'bosses/flame-lord', attack: 'fire', row: 16.35, x: 50, next: [] },
+  ...JOURNEY.flatMap(({ id: biome, duel, elite, camps, boss }, index) => {
+    const bossRow = getBossRow(index);
+    const campIds = camps.map((type) => `${biome}-${type}`);
+    const following = JOURNEY[index + 1];
+    const fights = elite
+      ? [
+          // Two camps for each road, the middle one is for both
+          { type: 'duel', rival: duel, x: FIGHTS_X[0], next: campIds.slice(0, 2) },
+          { type: 'elite', rival: elite, x: FIGHTS_X[1], next: campIds.slice(1) },
+        ]
+      : [{ type: 'duel', rival: duel, x: 50, next: campIds, hasKey: true }];
+    return [
+      ...fights.map(({ rival: [id, icon], ...fight }) => ({
+        id, biome, icon, row: bossRow - 2.15, ...fight,
+      })),
+      ...camps.map((type, i) => ({
+        id: campIds[i], biome, type, row: bossRow - 1.15, x: CAMPS_X[i], next: [boss.id], ...CAMP_PICTURES[type],
+      })),
+      {
+        ...boss,
+        image: `bosses/${boss.image}`,
+        biome,
+        type: 'boss',
+        row: bossRow,
+        x: 50,
+        next: following ? [following.duel[0], following.elite[0]] : [],
+      },
+    ];
+  }),
 ];
 
-// ===== Rivals =====
-// Times are in ms, see duel/duel-bot.js. Rivals of a biome do not attack until
-// the player has met the first boss, then they throw what he already knows.
+export const BOSSES = LEVELS.filter(({ type }) => type === 'boss');
 
-const RIVALS = {
-  park: { findMs: [3700, 8400], mistakeChance: 0.18, attackMs: null, guardMs: null },
-  autumn: { findMs: [3000, 7000], mistakeChance: 0.15, attackMs: [14000, 20000], guardMs: null },
-  dark: { findMs: [2400, 5600], mistakeChance: 0.13, attackMs: [12000, 18000], guardMs: [30000, 45000] },
-  winter: { findMs: [2000, 4600], mistakeChance: 0.11, attackMs: [11000, 16000], guardMs: [26000, 40000] },
-  volcano: { findMs: [1700, 3900], mistakeChance: 0.1, attackMs: [9000, 14000], guardMs: [22000, 34000] },
-};
+// ===== Rivals =====
+// Times are in ms, see duel/duel-bot.js. The skill grows from the first biome
+// to the last one. Rivals do not attack until the player has met the
+// first boss, then they throw what he already knows.
+
+const FIRST = { findMs: [3700, 8400], mistakeChance: 0.18, attackMs: [15000, 21000], guardMs: [34000, 50000] };
+const LAST = { findMs: [1700, 3900], mistakeChance: 0.1, attackMs: [9000, 14000], guardMs: [22000, 34000] };
+const FIRST_GUARD_BIOME = 3;
+const GROWTH = 0.65; // below 1: the skill grows faster at the beginning
 const ELITE_SPEED = 0.85; // share of the usual search time
 const BOSS_ATTACK_MS = [7000, 11000];
-const CARDS_TO_WIN = { duel: 5, elite: 5, event: 5, boss: 7 };
+// Every pair found is a blow
+const HEALTH = { duel: 5, elite: 6, event: 5, boss: 7 };
+export const MY_HEALTH = 7;
+
+const mix = (from, to, share) => from + (to - from) * share;
 
 // Everything the duel needs to know about the rival of the level
-export function getRival({ id, type, biome, icon, attack }) {
-  const level = { ...RIVALS[biome] };
-  const known = [];
-  for (const other of LEVELS) {
-    if (other.biome === biome) break;
-    if (other.attack) known.push(other.attack);
-  }
+export function getRival({ id, type, biome, icon, image, attack }) {
+  const index = JOURNEY.findIndex((item) => item.id === biome);
+  const share = (index / (JOURNEY.length - 1)) ** GROWTH;
+  const mixTimes = (key) => FIRST[key].map((ms, i) => mix(ms, LAST[key][i], share));
+  const level = {
+    findMs: mixTimes('findMs'),
+    mistakeChance: mix(FIRST.mistakeChance, LAST.mistakeChance, share),
+    attackMs: index ? mixTimes('attackMs') : null,
+    guardMs: index >= FIRST_GUARD_BIOME ? mixTimes('guardMs') : null,
+  };
   const isBoss = type === 'boss';
   if (isBoss) level.attackMs = BOSS_ATTACK_MS;
   if (type === 'elite') level.findMs = level.findMs.map((ms) => ms * ELITE_SPEED);
@@ -135,11 +246,12 @@ export function getRival({ id, type, biome, icon, attack }) {
       id,
       isBoss,
       avatar: icon,
+      portrait: isBoss ? `./images/campaign/${image}.png` : null,
       favourite: attack ?? null,
       favouriteChance: 1,
-      debuffs: isBoss ? [attack] : known,
+      debuffs: isBoss ? [attack] : JOURNEY.slice(0, index).map(({ boss }) => boss.attack),
     },
     level,
-    cardsToWin: CARDS_TO_WIN[type],
+    cardsToWin: HEALTH[type],
   };
 }

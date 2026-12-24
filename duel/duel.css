@@ -52,8 +52,76 @@
   }
 }
 
-/* ===== Health of the boss ===== */
+/* ===== Rival around the card ===== */
+.duel-rival {
+  --size: clamp(54px, 16vw, 78px);
+
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
+  pointer-events: none;
+
+  &.is-boss {
+    --size: clamp(74px, 22vw, 108px);
+  }
+}
+
+.duel-rival-body {
+  width: 100%;
+  font-size: var(--size);
+  line-height: 1;
+  rotate: var(--lean, 0deg);
+  transition: rotate 200ms;
+  filter: drop-shadow(0 0 2px #fff) drop-shadow(0 5px 5px #1c0b3699);
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    animation: duel-rival 420ms ease-in-out infinite alternate;
+  }
+
+  .is-stunned & img {
+    animation: duel-stunned 700ms linear infinite;
+  }
+
+  .is-frozen & img {
+    animation: none;
+    filter: grayscale(0.8) brightness(1.2) drop-shadow(0 0 5px #5cd0ff) drop-shadow(0 0 5px #5cd0ff);
+  }
+}
+
+@keyframes duel-rival {
+  from {
+    transform: translateY(-5%) scale(1.03, 0.97);
+  }
+  to {
+    transform: translateY(5%) scale(0.97, 1.03);
+  }
+}
+
+@keyframes duel-stunned {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* The rival flies under everything that can be pressed */
+.screen:has(.duel-rival) {
+  .abilities-panel,
+  header {
+    z-index: 3;
+  }
+}
+
+/* ===== Health ===== */
 .duel-health {
+  position: relative;
   display: flex;
   flex: none;
   width: min(150px, 100vw - 250px);
@@ -78,6 +146,34 @@
 
   .full {
     background: linear-gradient(#ff8a70, #e0344a);
+  }
+
+  .duel-damage {
+    position: absolute;
+    top: 50%;
+    right: -4px;
+    flex: none;
+    background: none;
+    color: #ff6a5c;
+    font-size: 28px;
+    font-weight: 900;
+    line-height: 1;
+    text-shadow: 0 0 4px #2b0f4b, 0 0 4px #2b0f4b;
+  }
+}
+
+/* Mine is green and lies next to my face */
+.duel-health--mine {
+  position: absolute;
+  z-index: 2;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  left: 74px;
+  width: min(110px, 28vw);
+  margin: 0;
+  border-color: #9be86a;
+
+  .full {
+    background: linear-gradient(#b8f07a, #3fae46);
   }
 }
 

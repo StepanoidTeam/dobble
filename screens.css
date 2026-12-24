@@ -138,7 +138,7 @@
 .mode-cards {
   display: flex;
   flex-direction: row;
-  gap: 20px;
+  gap: min(20px, 3vw);
   justify-content: center;
   width: 100%;
   max-width: 380px;
@@ -251,6 +251,15 @@
     0px 4px 10px 10px #30045da3;
   border-color: #f86872;
   background: linear-gradient(#f66982, #c3354a);
+  border-width: 4px;
+}
+
+.mode-card--campaign {
+  box-shadow:
+    0px 5px #4a1f9e,
+    0px 4px 10px 10px #30045da3;
+  border-color: #c79bff;
+  background: linear-gradient(#a86bf5, #6732be);
   border-width: 4px;
 }
 

@@ -21,13 +21,14 @@ import { buildDeck, findCommonSymbol } from '../helpers/deck.js';
 import {
   FEEDBACK_CORRECT,
   FEEDBACK_WRONG,
-  hudBump,
+  flashOverlay,
   showFeedbackIcon,
 } from '../helpers/feedback.js';
 import { t } from '../helpers/i18n.js';
 import { Random } from '../helpers/seeded-random.js';
 import { renderEmojiHtml } from '../helpers/ui-utils.js';
 import { DuelBot } from './duel-bot.js';
+import { DuelRival } from './duel-rival.js';
 
 const SYMBOLS_PER_CARD = 8;
 const PENALTY_MS = 2000;
@@ -48,7 +49,7 @@ const SCREEN_HTML = `
         <path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z" />
       </svg>
     </button>
-    <div class="duel-health" data-part="health" role="img" hidden></div>
+    <div class="duel-health" data-part="health" role="img"></div>
     <div class="mp-players-panel">
       <div class="mp-players-list">
         <dobble-player class="mp-player-row" data-part="bot"></dobble-player>
@@ -65,6 +66,8 @@ const SCREEN_HTML = `
     <dobble-card class="card-player"></dobble-card>
   </div>
   <dobble-player class="mp-current-player" data-part="me"></dobble-player>
+  <div class="duel-health duel-health--mine" data-part="myHealth" role="img"></div>
+  <div class="flash-overlay" data-part="flash"></div>
   <div class="ability-messages" role="status">
     <div class="ability-notice support-notice" data-part="supportNotice" hidden></div>
     <div class="ability-notice" data-part="abilityNotice" hidden></div>
@@ -105,6 +108,7 @@ export class Duel {
     );
     // The player does not see it, as in a match
     this.botGuard = new Guard(() => {});
+    this.rival = new DuelRival(this.$area, () => this.$deck);
     this.bindEvents();
   }
 
@@ -123,7 +127,8 @@ export class Duel {
 
   // abilities: keys of the debuffs in hand, they stay in their slots.
   // Without them the slots are random, as in a match.
-  // supports: keys of mirror, shield and hint. headStart: my cards at the start.
+  // supports: keys of mirror, shield and hint. headStart: blows at the start.
+  // Every pair is a blow. cardsToWin: health of the rival, myHealth: mine.
   prepare({
     bot,
     level,
@@ -132,9 +137,10 @@ export class Duel {
     supports = [],
     cooldownFactor = 1,
     headStart = 0,
+    myHealth = cardsToWin,
   }) {
     this.stop();
-    Object.assign(this, { bot, level, cardsToWin, cooldownFactor });
+    Object.assign(this, { bot, level, cardsToWin, myHealth, cooldownFactor });
     this.hasRandomAbilities = !abilities;
     this.myScore = Math.min(headStart, cardsToWin - 1);
     this.botScore = 0;
@@ -143,6 +149,7 @@ export class Duel {
     this.renderPanels(abilities, supports);
     this.renderScores();
     this.dealCards();
+    this.rival.reset(bot);
   }
 
   // Resolves with { isWin, myScore, botScore, myTimes, botTimes }.
@@ -152,6 +159,7 @@ export class Duel {
     AudioManager.resume();
     console.log('🤖 duel started', this.bot.name);
     this.brain = new DuelBot(this.bot, this.level, {
+      aim: () => this.rival.aimAt(this.pickRivalSymbol()),
       find: (ms) => {
         this.botTimes.push(ms);
         this.winRound(false);
@@ -199,6 +207,10 @@ export class Duel {
       this.roundTime += ms;
       this.brain.tick(ms);
     }
+    if (this.isPlaying && !this.isPaused) {
+      const { speed, aimShare, penaltyLeft } = this.brain;
+      this.rival.tick(ms, { speed, aimShare, isStunned: penaltyLeft > 0 });
+    }
     if (this.isPlaying) this.frame = requestAnimationFrame((next) => this.tick(next));
   }
 
@@ -206,28 +218,60 @@ export class Duel {
     this.$bot.update({
       avatar: this.bot.avatar,
       name: this.bot.name,
-      score: this.botScore,
+      score: '',
       useCustomImages: true,
     });
     this.$me.update({
       avatar: MY_AVATAR,
       name: t('test.me'),
-      score: this.myScore,
+      score: '',
       useCustomImages: true,
     });
     this.renderHealth();
   }
 
-  // Every my card takes one piece of the boss's health
   renderHealth() {
-    this.$health.hidden = !this.bot.isBoss;
-    if (!this.bot.isBoss) return;
-    const left = this.cardsToWin - this.myScore;
-    this.$health.setAttribute('aria-label', `${left} / ${this.cardsToWin}`);
-    this.$health.innerHTML = Array.from(
-      { length: this.cardsToWin },
-      (_, i) => `<span class="${i < left ? 'full' : ''}"></span>`,
-    ).join('');
+    const bars = [
+      [this.$health, this.cardsToWin, this.cardsToWin - this.myScore],
+      [this.$myHealth, this.myHealth, this.myHealth - this.botScore],
+    ];
+    for (const [$bar, total, left] of bars) {
+      $bar.setAttribute('aria-label', `${left} / ${total}`);
+      $bar.innerHTML = Array.from(
+        { length: total },
+        (_, i) => `<span class="${i < left ? 'full' : ''}"></span>`,
+      ).join('');
+    }
+  }
+
+  // The rival has his own card, so his pair is not mine
+  pickRivalSymbol() {
+    const mine = findCommonSymbol(this.centralCard, this.myCard);
+    const $$symbols = [...this.$deck.querySelectorAll('.emoji-item')];
+    return Random.sample($$symbols.filter(($el) => $el.dataset.symbol !== mine));
+  }
+
+  // A number flies off the one who has got the blow
+  showDamage($bar) {
+    const $damage = document.createElement('span');
+    $damage.className = 'duel-damage';
+    $damage.textContent = '−1';
+    $bar.append($damage);
+    $damage
+      .animate(
+        [
+          { opacity: 0, transform: 'scale(0.4)' },
+          { opacity: 1, transform: 'scale(1.3)', offset: 0.25 },
+          // To the middle of the screen, not beyond its edge
+          { opacity: 0, transform: `translateY(${$bar === this.$health ? 26 : -34}px) scale(1)` },
+        ],
+        { duration: 900, easing: 'ease-out' },
+      )
+      .finished.then(() => $damage.remove());
+    $bar.animate(
+      [{ translate: 0 }, { translate: '-6px' }, { translate: '6px' }, { translate: 0 }],
+      { duration: 110, iterations: 3 },
+    );
   }
 
   // ===== Cards =====
@@ -288,6 +332,15 @@ export class Duel {
     this.penalty = null;
   }
 
+  // His pair is a blow at me
+  hurtMe() {
+    this.$player.animate(
+      [0, -7, 7, -4, 0].map((x) => ({ translate: `${x}px 0` })),
+      { duration: 320 },
+    );
+    flashOverlay(this.$flash, FEEDBACK_WRONG);
+  }
+
   // The central card goes to the winner. His card changes, so his debuff ends.
   async winRound(isMine) {
     const { session } = this;
@@ -295,7 +348,10 @@ export class Duel {
     if (isMine) this.myScore++;
     else this.botScore++;
     this.renderScores();
-    hudBump(isMine ? this.$me : this.$bot);
+    this.showDamage(isMine ? this.$health : this.$myHealth);
+    if (isMine) this.rival.hurt();
+    else this.hurtMe();
+    this.rival.release();
 
     if (this.bot.isBoss && isMine) {
       this.$bot.animate(
@@ -330,7 +386,7 @@ export class Duel {
     this.myGuard.attachRing();
     flight.cancel();
 
-    if (Math.max(this.myScore, this.botScore) >= this.cardsToWin) {
+    if (this.myScore >= this.cardsToWin || this.botScore >= this.myHealth) {
       const { resolve, myScore, botScore, myTimes, botTimes } = this;
       this.stop();
       AudioManager.play('gameover');
@@ -475,6 +531,9 @@ export class Duel {
   // ===== Bot row =====
 
   showBotMistake() {
+    const { $target } = this.rival;
+    this.rival.release();
+    if ($target) shakeCard($target);
     const $popup = document.createElement('div');
     $popup.classList.add('score-popup', 'score-negative');
     $popup.textContent = `${this.bot.name} ❌`;

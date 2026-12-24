@@ -376,7 +376,11 @@ const Game = {
     $btnPlayTypeBack.addEventListener('click', () =>
       this.showScreen($screenStart),
     );
-    $btnStartWithMode.addEventListener('click', () => this.startGame());
+    $btnStartWithMode.addEventListener('click', () => {
+      // The adventure is a page of its own
+      if (this.selectedMode === 'campaign') location.href = './campaign.html';
+      else this.startGame();
+    });
     $btnModeBack.addEventListener('click', () =>
       this.showScreen($screenPlayType),
     );

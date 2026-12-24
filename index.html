@@ -12,7 +12,7 @@
       content="black-translucent"
     />
     <title data-i18n="game.title">Dobble</title>
-    <link rel="stylesheet" href="style.css?v=layout3-pointer1" />
+    <link rel="stylesheet" href="style.css?v=run2-pointer1" />
     <link rel="shortcut icon" href="./images/favicon.png" type="image/x-icon" />
     <script type="importmap">
       {
@@ -48,7 +48,7 @@
           "./helpers/logo-animations.js": "./helpers/logo-animations.js?v=mascot1",
           "./helpers/confetti.js": "./helpers/confetti.js?v=confetti2",
           "./helpers/card-animations.js": "./helpers/card-animations.js?v=debuffs9",
-          "./helpers/i18n.js": "./helpers/i18n.js?v=layout3",
+          "./helpers/i18n.js": "./helpers/i18n.js?v=run2",
           "./helpers/ui-utils.js": "./helpers/ui-utils.js?v=layout3",
           "./settings-options/index.js": "./settings-options/index.js?v=layout3",
           "./settings-options/card-rotation-option.js": "./settings-options/card-rotation-option.js?v=cardtoggle1",
@@ -60,7 +60,7 @@
         }
       }
     </script>
-    <script src="./game.js?v=cardtoggle1" type="module" defer></script>
+    <script src="./game.js?v=run2" type="module" defer></script>
   </head>
   <body>
     <!-- Pictures of the deck are loading, does not block anything -->
@@ -166,6 +166,11 @@
           <input type="radio" name="gameMode" value="classic" checked />
           <span class="mode-card-icon">🔍</span>
           <span class="mode-card-name" data-i18n="mode.classic">Классика</span>
+        </label>
+        <label class="mode-card mode-card--campaign">
+          <input type="radio" name="gameMode" value="campaign" />
+          <span class="mode-card-icon">🗺️</span>
+          <span class="mode-card-name" data-i18n="mode.campaign">Кампания</span>
         </label>
         <label class="mode-card mode-card--chain">
           <input type="radio" name="gameMode" value="chain" disabled />
@@ -708,7 +713,7 @@
           </div>
           <!-- A new tab keeps the current match alive -->
           <nav class="dev-links">
-            <a class="dev-link" href="./map-test.html" target="_blank" rel="noopener">
+            <a class="dev-link" href="./campaign.html" target="_blank" rel="noopener">
               <span aria-hidden="true">🗺️</span>
               <span data-i18n="dev.map">Карта</span>
             </a>

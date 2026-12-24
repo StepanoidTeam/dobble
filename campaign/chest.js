@@ -82,11 +82,13 @@ function createPictures(rewards) {
 }
 
 // rewards: everything that may be inside, [{ icon, label, text }]
-// prize: one of them, the caller has already picked it
+// prize: one of them, the caller has already picked it. Without it the player
+// chooses one of the rewards himself.
 // burst: what jumps out until the prize is shown, a key of CHEST_BURSTS
-// Resolves when the player takes the prize.
+// Resolves with the prize when the player takes it.
 export async function openChest(options) {
-  const { rewards, prize } = options;
+  const { rewards } = options;
+  let { prize } = options;
   const $screen = document.createElement('div');
   $screen.className = 'chest-screen';
   $screen.setAttribute('role', 'dialog');
@@ -155,6 +157,9 @@ export async function openChest(options) {
   });
   await pause(POP_MS);
 
+  const isChoice = !prize;
+  if (isChoice) prize = await choosePrize({ $sky, $title, rewards, height });
+
   let $shown = null;
   const show = (reward) => {
     if ($shown) $shown.hidden = true;
@@ -162,7 +167,7 @@ export async function openChest(options) {
     $shown.hidden = false;
   };
 
-  const roll = planRoll(rewards, prize);
+  const roll = isChoice ? [prize] : planRoll(rewards, prize);
   const gaps = roll.slice(1).map((_, i) => getGap(i));
   const rise = $item.animate(
     [
@@ -171,7 +176,7 @@ export async function openChest(options) {
       { translate: `0 ${-height}px`, scale: ROLL_SCALE },
     ],
     {
-      duration: gaps.reduce((sum, gap) => sum + gap, 0),
+      duration: gaps.reduce((sum, gap) => sum + gap, 0) || 1,
       easing: 'cubic-bezier(0.25, 0.5, 0.5, 1)',
       fill: 'forwards',
     },
@@ -181,7 +186,7 @@ export async function openChest(options) {
     show(reward);
     if (i < gaps.length) await pause(gaps[i]);
   }
-  await pause(PAUSE_MS);
+  if (!isChoice) await pause(PAUSE_MS);
   $lock.remove();
   stopBurst();
   show(prize);
@@ -202,6 +207,46 @@ export async function openChest(options) {
 
   await waitForClick($btn);
   $screen.remove();
+  return prize;
+}
+
+// The rewards rise from the chest side by side
+function choosePrize({ $sky, $title, rewards, height }) {
+  $title.textContent = t('run.choose');
+  $title.classList.add('is-visible');
+  $sky.classList.add('chest-choices');
+  return new Promise((resolve) => {
+    rewards.forEach((reward, i) => {
+      const $choice = document.createElement('button');
+      $choice.className = 'chest-choice';
+      $choice.innerHTML = renderEmojiHtml(reward.icon, 'classicSet', 'chest-choice-icon');
+      const $label = document.createElement('b');
+      $label.textContent = reward.label;
+      const $text = document.createElement('small');
+      $text.textContent = reward.text;
+      $choice.append($label, $text);
+      $choice.addEventListener('click', () => {
+        $sky.replaceChildren();
+        $title.classList.remove('is-visible');
+        resolve(reward);
+      });
+      $sky.append($choice);
+      const x = ((rewards.length - 1) / 2 - i) * $choice.offsetWidth;
+      $choice.animate(
+        [
+          { transform: `translate(${x}px, ${height}px) scale(0.1)`, opacity: 0 },
+          { opacity: 1, offset: 0.4 },
+          { transform: 'none', opacity: 1 },
+        ],
+        {
+          delay: i * 110,
+          duration: 600,
+          easing: 'cubic-bezier(0.2, 1.2, 0.4, 1)',
+          fill: 'backwards',
+        },
+      );
+    });
+  });
 }
 
 function waitForClick(...$$targets) {

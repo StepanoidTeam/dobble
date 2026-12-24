@@ -12,7 +12,16 @@
   will-change: transform;
   background:
     radial-gradient(120% 460px at 50% 0, #ffb347 0, #f0563aee 34%, #8f2a4400 100%),
-    var(--sky, #4f8fe8);
+    var(--sky, #6a63e8);
+
+  /* The pattern of the game */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url('../images/bg-pattern-bob-640.png') 50% 0 / 480px;
+    opacity: 0.13; /* no blending: this layer is several screens tall */
+  }
 }
 
 .map-cloud {
@@ -20,7 +29,7 @@
   width: var(--size);
   aspect-ratio: 2.4;
   background: url('./art/cloud.svg') center / contain no-repeat;
-  opacity: 0.32;
+  opacity: 0.2;
   animation: map-cloud 26s ease-in-out infinite alternate;
 }
 
@@ -49,6 +58,8 @@
 
 .map-world {
   position: relative;
+  /* Floating islands must not change the height of the page */
+  overflow: clip;
   max-width: 560px;
   margin: 0 auto;
 }
@@ -134,29 +145,6 @@
   inset: 34% -8% -32%;
   background: center top / contain no-repeat;
 
-  [data-biome='park'] & {
-    background-image: url('./art/island-park.svg');
-  }
-
-  .map-level--boss[data-biome='park'] & {
-    background-image: url('./art/island-park-boss.svg');
-  }
-
-  [data-biome='autumn'] & {
-    background-image: url('./art/island-autumn.svg');
-  }
-
-  [data-biome='dark'] & {
-    background-image: url('./art/island-dark.svg');
-  }
-
-  [data-biome='winter'] & {
-    background-image: url('./art/island-winter.svg');
-  }
-
-  [data-biome='volcano'] & {
-    background-image: url('./art/island-volcano.svg');
-  }
 }
 
 .map-icon {
@@ -259,6 +247,19 @@
   }
 }
 
+/* No key for the chest yet */
+.map--no-keys .map-level--chest[data-state='open'] {
+  .map-icon img {
+    filter: grayscale(0.8) brightness(0.8);
+  }
+
+  .map-label {
+    border-color: #ffffff38;
+    background: #2b0f4be0;
+    color: white;
+  }
+}
+
 /* ===== Biomes ===== */
 .map-biome-name {
   position: absolute;
@@ -284,40 +285,30 @@
   pointer-events: none;
   animation: map-float 4.4s ease-in-out var(--delay) infinite alternate;
 
-  &::after {
-    content: '';
-    position: absolute;
-    left: 8%;
-    right: 8%;
-    bottom: 40%;
-    aspect-ratio: 100 / 120;
-    background: center / contain no-repeat;
-  }
+}
 
-  &[data-image='tree']::after {
-    background-image: url('./art/tree-park.svg');
-  }
+.map-scenery-picture {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 40%;
+  font-size: calc(var(--size) * 0.72);
+  line-height: 1;
 
-  &[data-image='tree'][data-biome='autumn']::after {
-    background-image: url('./art/tree-autumn.svg');
+  img {
+    display: block;
+    width: 100%;
+    filter: drop-shadow(0 2px 2px #0005);
   }
+}
 
-  &[data-image='tree'][data-biome='dark']::after {
-    background-image: url('./art/tree-dark.svg');
-  }
+/* Too far from the screen, see watchVisible() */
+.map-far {
+  visibility: hidden;
 
-  &[data-image='fir']::after {
-    background-image: url('./art/fir.svg');
-  }
-
-  &[data-image='rock']::after {
-    background-image: url('./art/rock.svg');
-  }
-
-  &[data-image='pawn']::after {
-    left: 20%;
-    right: 20%;
-    background-image: url('./art/pawn.svg');
+  &,
+  & * {
+    animation: none !important;
   }
 }
 

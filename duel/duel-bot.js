@@ -7,6 +7,7 @@ import { IMMUNITY_MS } from '../abilities/playback.js';
 import { Random } from '../helpers/seeded-random.js';
 
 export const WINDUP_MS = 1200; // the player sees the attack coming
+export const AIM_MS = 750; // the rival dives at the symbol before it takes it
 const MISTAKE_MS = 2000; // same penalty as for the player
 const RETHINK_SHARE = 0.4; // after a mistake a part of the search starts over
 
@@ -38,7 +39,7 @@ function randomBetween(range) {
 }
 
 export class DuelBot {
-  // on: { find(ms), mistake(), canAttack(), windup(type), attack(type), guard(), debuff() }
+  // on: { aim(isMistake), find(ms), mistake(), canAttack(), windup(type), attack(type), guard(), debuff() }
   constructor(bot, level, on) {
     this.bot = bot;
     this.level = level;
@@ -58,11 +59,17 @@ export class DuelBot {
   startRound() {
     this.searchLeft = randomBetween(this.level.findMs);
     this.searchTime = 0;
+    this.aim = null;
   }
 
   get speed() {
     if (this.penaltyLeft > 0) return 0;
     return this.debuff?.speed ?? 1;
+  }
+
+  // 0 — has just chosen a symbol, 1 — touches it
+  get aimShare() {
+    return this.aim ? Math.min(1, 1 - this.searchLeft / AIM_MS) : 0;
   }
 
   tick(ms) {
@@ -77,11 +84,17 @@ export class DuelBot {
     const { speed } = this;
     this.penaltyLeft = Math.max(0, this.penaltyLeft - ms);
     this.searchLeft -= ms * speed;
+    if (this.searchLeft <= AIM_MS && !this.aim) {
+      this.aim = { isMistake: Math.random() < this.level.mistakeChance };
+      this.on.aim(this.aim.isMistake);
+    }
     if (this.searchLeft > 0) return;
 
-    if (Math.random() < this.level.mistakeChance) {
+    const { isMistake } = this.aim;
+    this.aim = null;
+    if (isMistake) {
       this.penaltyLeft = MISTAKE_MS;
-      this.searchLeft = randomBetween(this.level.findMs) * RETHINK_SHARE;
+      this.searchLeft = Math.max(AIM_MS, randomBetween(this.level.findMs) * RETHINK_SHARE);
       this.on.mistake();
       return;
     }

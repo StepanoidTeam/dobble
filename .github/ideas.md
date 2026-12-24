@@ -6,8 +6,8 @@
 - [Отбор колод](https://stepanoidteam.github.io/dobble/decks-test.html) — 148 кандидатов для животных, 69 для растений и 76 для транспорта, включая дополнительные группы. Скопировать итог каждой темы отдельно. Проверить различимость на iPhone. Для 8 символов на карте нужно 57 изображений.
 - [Конструктор аватаров](https://stepanoidteam.github.io/dobble/avatar-test.html) — использует исходную графику игровых эмоджи и более сдержанное оформление. Оценить читаемость в миниатюрах и выбрать удачные сочетания. Пока без записи в профиль.
 - [Дуэль с ботом](https://stepanoidteam.github.io/dobble/duel-test.html) — первый соперник кампании, Клён. Три сложности, дебафы в обе стороны. Скорость ботов — в `duel/bots.js`. Описание — в [duel-prototype.md](../docs/campaign/duel-prototype.md).
-- [Карта кампании](https://stepanoidteam.github.io/dobble/map-test.html) — играется целиком: пролёт к старту, пять биомов с боссами, дуэли, награды, жизни, сохранение. Уровни и биомы — в `campaign/journey.js`. Описание — в [map.md](../docs/campaign/map.md).
-- [Сундук](https://stepanoidteam.github.io/dobble/chest-test.html) — бонус для кампании: из сундука поднимается символ и быстро меняется, последний остаётся в лучах. Вызов — `openChest()` из `campaign/chest.js`. В кампанию пока не встроен.
+- [Кампания](https://stepanoidteam.github.io/dobble/campaign.html) — режим одиночной игры: двенадцать биомов с боссами, развилки, ключи, магазин, коллекция дебаффов. Описание — в [map.md](../docs/campaign/map.md).
+- [Сундук](https://stepanoidteam.github.io/dobble/chest-test.html) — бонус для кампании: из сундука поднимается символ и быстро меняется, последний остаётся в лучах. Вызов — `openChest()` из `campaign/chest.js`.
 - [Тест конфетти](https://stepanoidteam.github.io/dobble/confetti-test.html) — три варианта и ползунки. Кнопка «Скопировать» отдаёт настройки для `helpers/confetti.js`.
 
 ## Что предложили игроки
