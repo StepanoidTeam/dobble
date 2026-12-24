@@ -2,10 +2,11 @@
 <html lang="ru">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Dobble - Emoji Test</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title data-i18n="dev.emoji">Эмоджи</title>
     <link rel="shortcut icon" href="./images/favicon.png" type="image/x-icon" />
     <link rel="stylesheet" href="./style.css?v=heads1" />
+    <link rel="stylesheet" href="./emoji-test.css?v=gallery1" />
     <script type="importmap">
       {
         "imports": {
@@ -16,244 +17,33 @@
         }
       }
     </script>
-    <style>
-      html {
-        height: auto;
-      }
-
-      body {
-        height: auto;
-        overflow: auto;
-        display: block;
-        background: linear-gradient(
-          180deg,
-          var(--bg-primary),
-          var(--bg-secondary)
-        );
-        color: var(--text-light);
-        padding: 20px;
-        min-height: 100vh;
-      }
-
-      h1 {
-        color: var(--accent);
-        margin-bottom: 16px;
-        font-size: 24px;
-      }
-
-      .controls {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        margin-bottom: 20px;
-        flex-wrap: wrap;
-      }
-
-      .controls select {
-        min-width: auto;
-      }
-
-      .summary {
-        font-size: 14px;
-        opacity: 0.7;
-      }
-
-      .grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-        gap: 12px;
-      }
-
-      .emoji-card {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 6px;
-        padding: 12px 8px;
-        border-radius: 12px;
-        background: rgba(255, 255, 255, 0.08);
-        border: 1px solid rgba(179, 117, 229, 0.35);
-        text-align: center;
-      }
-
-      .emoji-card.has-image {
-        border-color: rgba(76, 235, 121, 0.4);
-      }
-
-      .emoji-card.no-image {
-        border-color: rgba(255, 82, 82, 0.4);
-      }
-
-      .emoji-native {
-        font-size: 48px;
-        line-height: 1;
-      }
-
-      .emoji-custom {
-        width: 64px;
-        height: 64px;
-        object-fit: contain;
-        border-radius: 8px;
-        background: rgba(255, 255, 255, 0.05);
-      }
-
-      .emoji-custom.missing {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 12px;
-        opacity: 0.4;
-        border: 1px dashed rgba(255, 82, 82, 0.5);
-      }
-
-      .emoji-label {
-        font-size: 11px;
-        opacity: 0.5;
-        word-break: break-all;
-      }
-
-      .emoji-path {
-        font-size: 10px;
-        opacity: 0.35;
-        word-break: break-all;
-      }
-
-      .legend {
-        display: flex;
-        gap: 16px;
-        margin-bottom: 12px;
-        font-size: 13px;
-      }
-
-      .legend-item {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-      }
-
-      .legend-dot {
-        width: 10px;
-        height: 10px;
-        border-radius: 50%;
-      }
-
-      .legend-dot.green {
-        background: rgba(76, 235, 121, 0.6);
-      }
-
-      .legend-dot.red {
-        background: rgba(255, 82, 82, 0.6);
-      }
-    </style>
+    <script type="module" src="./emoji-test.js?v=gallery1"></script>
   </head>
   <body>
-    <h1>🎨 Emoji Set Viewer</h1>
-
-    <div class="controls">
-      <select id="$setSelect"></select>
-      <span class="summary" id="$summary"></span>
+    <div class="bg-layer" aria-hidden="true">
+      <div class="bg-gradient"></div>
+      <div class="bg-pattern"></div>
     </div>
+    <main>
+      <label class="emoji-deck setting-row">
+        <span data-i18n="settings.emojiSet">Колода</span>
+        <span class="setting-value" id="$count"></span>
+        <select id="$setSelect"></select>
+      </label>
+      <div class="emoji-grid" id="$grid"></div>
+    </main>
 
-    <div class="legend">
-      <div class="legend-item">
-        <div class="legend-dot green"></div>
-        <span>Есть картинка</span>
+    <!-- One picture close up -->
+    <div id="$viewer" class="emoji-viewer" role="dialog" aria-modal="true" hidden>
+      <div class="emoji-paper">
+        <img id="$viewerImage" alt="" draggable="false" />
       </div>
-      <div class="legend-item">
-        <div class="legend-dot red"></div>
-        <span>Нет картинки</span>
+      <div class="emoji-viewer-bar">
+        <button id="$btnPrev" class="btn-secondary" aria-label="←">←</button>
+        <span id="$viewerNative" class="emoji-viewer-native"></span>
+        <button id="$btnNext" class="btn-secondary" aria-label="→">→</button>
       </div>
+      <button id="$btnClose" class="btn-primary" data-i18n="btn.done">Готово</button>
     </div>
-
-    <div class="grid" id="$grid"></div>
-
-    <script type="module">
-      import { EMOJI_SETS } from './settings.js';
-      import { initI18n, t } from './helpers/i18n.js';
-      import { getEmojiImageUrl } from './emojis/emoji-images.js';
-
-      await initI18n();
-
-      // Populate select
-      EMOJI_SETS.forEach((set) => {
-        const $opt = document.createElement('option');
-        $opt.value = set.key;
-        $opt.textContent = `${set.symbols[0]} ${t(`emojiSet.${set.key}`)}`;
-        $setSelect.appendChild($opt);
-      });
-
-      function render(setKey) {
-        const set = EMOJI_SETS.find((s) => s.key === setKey) || EMOJI_SETS[0];
-        const symbols = set.symbols;
-
-        let withImage = 0;
-        let withoutImage = 0;
-
-        $grid.innerHTML = '';
-
-        const updateSummary = () => {
-          $summary.textContent = `${symbols.length} эмодзи · ${withImage} с картинкой · ${withoutImage} без картинки`;
-        };
-        updateSummary();
-
-        symbols.forEach((emoji, i) => {
-          const imageUrl = getEmojiImageUrl(emoji, setKey);
-
-          const $card = document.createElement('div');
-          $card.classList.add('emoji-card');
-
-          const $native = document.createElement('span');
-          $native.classList.add('emoji-native');
-          $native.textContent = emoji;
-
-          const $custom = document.createElement('div');
-          $custom.classList.add('emoji-custom', 'missing');
-          $custom.textContent = '…';
-
-          const $label = document.createElement('span');
-          $label.classList.add('emoji-label');
-          $label.textContent = `#${i + 1}`;
-
-          const $path = document.createElement('span');
-          $path.classList.add('emoji-path');
-          $path.textContent = imageUrl || 'no set key';
-
-          $card.append($native, $custom, $label, $path);
-          $grid.appendChild($card);
-
-          if (!imageUrl) {
-            $card.classList.add('no-image');
-            $custom.textContent = '—';
-            $label.textContent += ' ❌';
-            withoutImage++;
-            updateSummary();
-            return;
-          }
-
-          const $img = new Image();
-          $img.classList.add('emoji-custom');
-          $img.alt = emoji;
-          $img.draggable = false;
-          $img.onload = () => {
-            $card.classList.add('has-image');
-            $custom.replaceWith($img);
-            $label.textContent += ' ✅';
-            withImage++;
-            updateSummary();
-          };
-          $img.onerror = () => {
-            $card.classList.add('no-image');
-            $custom.textContent = '404';
-            $label.textContent += ' ❌';
-            withoutImage++;
-            updateSummary();
-          };
-          $img.src = imageUrl;
-        });
-      }
-
-      $setSelect.addEventListener('change', () => render($setSelect.value));
-      render(EMOJI_SETS[0].key);
-    </script>
   </body>
 </html>
