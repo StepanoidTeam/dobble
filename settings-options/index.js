@@ -1,12 +1,14 @@
 import { customEmojiRenderOption } from './custom-emoji-render-option.js';
 import { rotateByPositionOption } from './rotate-by-position-option.js';
 import { iconRotationOption } from './icon-rotation-option.js';
+import { cardRotationOption } from './card-rotation-option.js';
 import { symbolsPerCardOption } from './symbols-per-card-option.js';
 
 const OPTIONS = [
   customEmojiRenderOption,
   rotateByPositionOption,
   iconRotationOption,
+  cardRotationOption,
   symbolsPerCardOption,
 ];
 

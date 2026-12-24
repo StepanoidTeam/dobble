@@ -93,9 +93,12 @@ const CARD_CIRCLE_RADIUS = 42.5; // card-circle is 85% of container → radius 4
 const RING_RADIUS = 30; // % from center for ring emojis
 const MIN_SCALE = 0.75;
 const MAX_SCALE = 1.5;
+const CARD_TURN_SEED = 0x5bd1e995;
 const SCALE_PADDING = 1.5; // % gap between emoji circles
 
-function computeEmojiPositions(count) {
+// turn: from -0.5 to 0.5 of the step between neighbour symbols. Only the places
+// turn around the centre, the symbols themselves stay upright.
+function computeEmojiPositions(count, turn = 0) {
   const hasCenter = count > 3;
   const ringCount = hasCenter ? count - 1 : count;
   const radius = hasCenter ? RING_RADIUS : RING_RADIUS * 0.7;
@@ -103,7 +106,7 @@ function computeEmojiPositions(count) {
   return Array.from({ length: count }, (_, i) => {
     if (hasCenter && i === count - 1) return { x: 50, y: 50, angleDeg: 0 };
 
-    const angle = (i / ringCount) * Math.PI * 2 - Math.PI / 2;
+    const angle = ((i + turn) / ringCount) * Math.PI * 2 - Math.PI / 2;
     return {
       x: 50 + radius * Math.cos(angle),
       y: 50 + radius * Math.sin(angle),
@@ -189,7 +192,11 @@ export function positionEmojis(
   const useCustomEmojiImages = layoutOptions.useCustomEmojiImages !== false;
   const emojiSetKey = layoutOptions.emojiSetKey;
 
-  const positions = computeEmojiPositions(count);
+  // A separate random, so that this option does not change the sizes and angles
+  const turnRandom = new SeededRandom(seed ^ CARD_TURN_SEED).random();
+  const turn =
+    ((turnRandom - 0.5) * (layoutOptions.cardRotationPercent ?? 0)) / 100;
+  const positions = computeEmojiPositions(count, turn);
   const maxScales = computeGreedyScales(positions);
 
   shuffledCard.forEach((symbol, i) => {

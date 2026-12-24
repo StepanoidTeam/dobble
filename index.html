@@ -18,7 +18,7 @@
       {
         "imports": {
           "./emojis/emojis-insects.js": "./emojis/emojis-insects.js?v=insects2",
-          "./settings.js": "./settings.js?v=insects2",
+          "./settings.js": "./settings.js?v=cardturn1",
           "./emojis/emoji-images.js": "./emojis/emoji-images.js?v=insects3",
           "./multiplayer.js": "./multiplayer.js?v=preload1",
           "./helpers/room-codes.js": "./helpers/room-codes.js?v=roomwords2",
@@ -47,16 +47,17 @@
           "./helpers/logo-animations.js": "./helpers/logo-animations.js?v=mascot1",
           "./helpers/confetti.js": "./helpers/confetti.js?v=confetti2",
           "./helpers/card-animations.js": "./helpers/card-animations.js?v=debuffs9",
-          "./helpers/i18n.js": "./helpers/i18n.js?v=devlinks1",
-          "./helpers/ui-utils.js": "./helpers/ui-utils.js?v=devlive1",
+          "./helpers/i18n.js": "./helpers/i18n.js?v=cardturn1",
+          "./helpers/ui-utils.js": "./helpers/ui-utils.js?v=cardturn1",
+          "./settings-options/index.js": "./settings-options/index.js?v=cardturn1",
           "./settings-options/custom-emoji-render-option.js": "./settings-options/custom-emoji-render-option.js?v=preload1",
           "./components/player.js": "./components/player.js?v=debuff1",
-          "./components/card.js": "./components/card.js?v=devlive1",
+          "./components/card.js": "./components/card.js?v=cardturn1",
           "./components/button-ability.js": "./components/button-ability.js?v=debuffs9"
         }
       }
     </script>
-    <script src="./game.js?v=devlive1" type="module" defer></script>
+    <script src="./game.js?v=cardturn1" type="module" defer></script>
   </head>
   <body>
     <!-- Pictures of the deck are loading, does not block anything -->
@@ -661,6 +662,17 @@
             max="360"
             step="5"
             value="40"
+          ></input-range>
+          <div class="setting-row setting-row-card-rotation">
+            <span data-i18n="settings.cardRotation">Поворот карты</span>
+            <span class="setting-value" id="$cardRotationValue">0%</span>
+          </div>
+          <input-range
+            id="$cardRotationRange"
+            min="0"
+            max="100"
+            step="10"
+            value="0"
           ></input-range>
           <div class="setting-row">
             <span data-i18n="settings.rotateByPosition"

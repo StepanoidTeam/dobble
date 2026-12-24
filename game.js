@@ -29,6 +29,7 @@ import {
   TIME_PER_CARD_STEP_SECONDS,
   DEFAULT_TIME_PER_CARD_MS,
   DEFAULT_ICON_ROTATION_DEGREES,
+  DEFAULT_CARD_ROTATION_PERCENT,
   EMOJI_SETS,
   snapTimerSeconds,
 } from './settings.js';
@@ -120,6 +121,7 @@ const Game = {
   previewAnimationFrameId: null,
   timePerCard: DEFAULT_TIME_PER_CARD_MS,
   iconRotationDegrees: DEFAULT_ICON_ROTATION_DEGREES,
+  cardRotationPercent: DEFAULT_CARD_ROTATION_PERCENT,
   rotateByPosition: false,
   useCustomEmojiRender: true,
   symbolsPerCardOrder: null, // null = use max for current set
@@ -876,6 +878,7 @@ const Game = {
   getCardLook() {
     return {
       rotationRangeDegrees: this.iconRotationDegrees,
+      cardRotationPercent: this.cardRotationPercent,
       rotateByPosition: this.rotateByPosition,
       useCustomEmojiImages: this.useCustomEmojiRender,
     };

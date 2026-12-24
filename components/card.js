@@ -61,7 +61,7 @@ class DobbleCard extends HTMLElement {
     );
   }
 
-  // Same symbols in the same places, drawn with changed options
+  // Same symbols, drawn with changed options
   updateLayout(changedOptions) {
     if (!this.emojiArgs) return;
     const [card, isClickable, onSymbolClick, layoutOptions] = this.emojiArgs;
