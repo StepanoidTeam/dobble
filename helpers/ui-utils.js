@@ -97,7 +97,8 @@ const CARD_TURN_SEED = 0x5bd1e995;
 const SCALE_PADDING = 1.5; // % gap between emoji circles
 
 // turn: from -0.5 to 0.5 of the step between neighbour symbols. Only the places
-// turn around the centre, the symbols themselves stay upright.
+// turn around the centre, the symbols themselves stay upright. After a full step
+// (120° for 3 symbols) the places repeat, so there is no point in turning more.
 function computeEmojiPositions(count, turn = 0) {
   const hasCenter = count > 3;
   const ringCount = hasCenter ? count - 1 : count;
@@ -194,8 +195,7 @@ export function positionEmojis(
 
   // A separate random, so that this option does not change the sizes and angles
   const turnRandom = new SeededRandom(seed ^ CARD_TURN_SEED).random();
-  const turn =
-    ((turnRandom - 0.5) * (layoutOptions.cardRotationPercent ?? 0)) / 100;
+  const turn = layoutOptions.rotateCard ? turnRandom - 0.5 : 0;
   const positions = computeEmojiPositions(count, turn);
   const maxScales = computeGreedyScales(positions);
 

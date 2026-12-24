@@ -44,7 +44,6 @@
   "settings.resetProgress": "Сброс прогресса",
   "settings.language": "Язык",
   "timer.seconds": "{value} с",
-  "cardRotation.percent": "{value}%",
   "rotation.degrees": "{value}°",
   "settings.symbolsPerCard": "Символов на карте",
   "settings.symbolsPerCardValue": "{symbols} ({cards} карт)",

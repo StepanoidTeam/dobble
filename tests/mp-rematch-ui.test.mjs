@@ -25,7 +25,7 @@ function client(uid, multiplayer, dispatch) {
   const ctx = {
     console, setTimeout, clearTimeout, rankPlayers, getValidOrders,
     t: x => x, renderAvatarHtml: ()=>'',
-    DEFAULT_TIME_PER_CARD_MS: 10000, DEFAULT_ICON_ROTATION_DEGREES: 10, DEFAULT_CARD_ROTATION_PERCENT: 0,
+    DEFAULT_TIME_PER_CARD_MS: 10000, DEFAULT_ICON_ROTATION_DEGREES: 10,
     EMOJI_SETS: ['classicSet','plantsSet'].map(key => ({ key, symbols: Array.from({length:57},(_,i)=>key+i) })),
     Random: { shuffle: x => x },
     Guard: class {}, AbilityPlayback: class {},

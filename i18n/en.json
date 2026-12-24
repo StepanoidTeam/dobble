@@ -44,7 +44,6 @@
   "settings.resetProgress": "Reset progress",
   "settings.language": "Language",
   "timer.seconds": "{value} s",
-  "cardRotation.percent": "{value}%",
   "rotation.degrees": "{value}°",
   "settings.symbolsPerCard": "Symbols per card",
   "settings.symbolsPerCardValue": "{symbols} ({cards} cards)",

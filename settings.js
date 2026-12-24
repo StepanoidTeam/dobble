@@ -9,7 +9,7 @@ import { EMOJIS_TRANSPORT } from './emojis/emojis-transport.js';
 export const EMOJI_SET_STORAGE_KEY = 'dobble_emoji_set';
 export const TIME_PER_CARD_STORAGE_KEY = 'dobble_time_per_card_ms';
 export const ICON_ROTATION_STORAGE_KEY = 'dobble_icon_rotation_deg';
-export const CARD_ROTATION_STORAGE_KEY = 'dobble_card_rotation_percent';
+export const CARD_ROTATION_STORAGE_KEY = 'dobble_card_rotation';
 export const ROTATE_BY_POSITION_STORAGE_KEY = 'dobble_rotate_by_position';
 export const CUSTOM_EMOJI_RENDER_STORAGE_KEY = 'dobble_custom_emoji_render';
 export const SYMBOLS_PER_CARD_STORAGE_KEY = 'dobble_symbols_per_card_n';
@@ -25,14 +25,6 @@ export const ICON_ROTATION_MIN_DEGREES = 0;
 export const ICON_ROTATION_MAX_DEGREES = 360;
 export const ICON_ROTATION_STEP_DEGREES = 5;
 export const DEFAULT_ICON_ROTATION_DEGREES = 40;
-
-// ===== Card Rotation =====
-// Share of the step between neighbour symbols: after a full step (120° for 3
-// symbols) the places on the card repeat, so there is no point in turning more
-export const CARD_ROTATION_MIN_PERCENT = 0;
-export const CARD_ROTATION_MAX_PERCENT = 100;
-export const CARD_ROTATION_STEP_PERCENT = 10;
-export const DEFAULT_CARD_ROTATION_PERCENT = 0;
 
 // ===== Symbols Per Card =====
 export const SYMBOLS_PER_CARD_MIN = 3; // n=2
@@ -91,15 +83,6 @@ export function snapTimerSeconds(seconds) {
     TIME_PER_CARD_MIN_SECONDS,
     TIME_PER_CARD_MAX_SECONDS,
     TIME_PER_CARD_STEP_SECONDS,
-  );
-}
-
-export function snapCardRotationPercent(percent) {
-  return snapToStep(
-    percent,
-    CARD_ROTATION_MIN_PERCENT,
-    CARD_ROTATION_MAX_PERCENT,
-    CARD_ROTATION_STEP_PERCENT,
   );
 }
 

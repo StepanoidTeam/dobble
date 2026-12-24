@@ -17,7 +17,7 @@ function showHelp(game) {
     $card.setEmojis(helpSymbols, false, null, {
       ...game.getLayoutOptions(),
       seed: HELP_SEED,
-      cardRotationPercent: 0,
+      rotateCard: false,
       rotationRangeDegrees: 0,
       rotateByPosition,
     }),
