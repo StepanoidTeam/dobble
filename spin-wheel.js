@@ -1,6 +1,7 @@
 // ===== Spin Wheel Module =====
 import { initI18n } from './helpers/i18n.js';
 import { renderEmojiHtml } from './helpers/ui-utils.js';
+import { launchConfetti } from './helpers/confetti.js';
 import {
   WheelPointer,
   pickStop,
@@ -222,6 +223,9 @@ function spin() {
 }
 
 // ===== Show Result =====
+const RESULT_MS = 3500;
+let resultTimer = null;
+
 function showResult(sector) {
   $spinResultEmoji.innerHTML = renderEmojiHtml(
     sector.emoji,
@@ -229,11 +233,18 @@ function showResult(sector) {
     'spin-wheel-label-emoji',
   );
   $spinResultText.textContent = sector.label;
+  $spinResult.classList.remove('is-leaving');
   $spinResult.hidden = false;
+  launchConfetti({ preset: 'cannons' });
 
-  setTimeout(() => {
-    $spinResult.hidden = true;
-  }, 2500);
+  clearTimeout(resultTimer);
+  resultTimer = setTimeout(hideResult, RESULT_MS);
+}
+
+function hideResult() {
+  clearTimeout(resultTimer);
+  if ($spinResult.hidden) return;
+  $spinResult.classList.add('is-leaving');
 }
 
 // ===== Init =====
@@ -247,8 +258,9 @@ function init() {
 
 function bindEvents() {
   $btnSpin.addEventListener('click', spin);
-  $spinResult.addEventListener('click', () => {
-    $spinResult.hidden = true;
+  $spinResult.addEventListener('click', hideResult);
+  $spinResult.addEventListener('animationend', (e) => {
+    if (e.animationName === 'result-out') $spinResult.hidden = true;
   });
 }
 

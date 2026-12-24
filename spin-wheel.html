@@ -13,10 +13,11 @@
     />
     <title data-i18n="spinWheel.pageTitle">Spin Wheel — Dobble</title>
     <link rel="stylesheet" href="style.css?v=heads1" />
-    <link rel="stylesheet" href="spin-wheel.css?v=layout2" />
+    <link rel="stylesheet" href="spin-wheel.css?v=prize1" />
     <script type="importmap">
       {
         "imports": {
+          "./helpers/confetti.js": "./helpers/confetti.js?v=confetti2",
           "./emojis/emojis-classic.js": "./emojis/emojis-classic.js?v=igloo1",
           "./emojis/emoji-images.js": "./emojis/emoji-images.js?v=igloo1",
           "./helpers/wheel-pointer.js": "./helpers/wheel-pointer.js?v=rollback1",
@@ -26,7 +27,7 @@
       }
     </script>
     <link rel="shortcut icon" href="./images/favicon.png" type="image/x-icon" />
-    <script src="./spin-wheel.js?v=layout2" type="module" defer></script>
+    <script src="./spin-wheel.js?v=prize1" type="module" defer></script>
   </head>
   <body>
     <!-- ===== background layer ===== -->
@@ -68,11 +69,12 @@
         КРУТИТЬ!
       </button>
 
-      <!-- Result popup -->
-      <div id="$spinResult" class="spin-result" hidden>
-        <span id="$spinResultEmoji" class="spin-result-emoji"></span>
-        <span id="$spinResultText" class="spin-result-text"></span>
-      </div>
+    </div>
+
+    <!-- Result popup: outside the screen, so the confetti falls behind it -->
+    <div id="$spinResult" class="spin-result" hidden>
+      <span id="$spinResultEmoji" class="spin-result-emoji"></span>
+      <span id="$spinResultText" class="spin-result-text"></span>
     </div>
   </body>
 </html>
