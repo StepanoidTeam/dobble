@@ -1,82 +1,88 @@
 /* ===== Spin Wheel Page ===== */
+#\$screenSpinWheel {
+  gap: 24px;
+  padding: 16px;
+}
 
 .spin-wheel-title {
-  font-size: clamp(24px, 6vw, 40px);
-  text-transform: uppercase;
-  letter-spacing: 2px;
-  text-shadow:
-    0 2px 4px rgba(0, 0, 0, 0.4),
-    0 0 20px rgba(255, 220, 32, 0.3);
+  font-size: clamp(26px, 8vw, 40px);
   color: var(--accent);
-  margin-bottom: 12px;
+  text-align: center;
+  text-shadow: 0 2px 6px var(--bg-primary);
 }
 
-/* ===== Wheel Stage (arrow + ring + rotor) ===== */
+/* ===== Wheel Stage ===== */
+/* All the parts share the 240 × 240 box of helpers/wheel-pointer.js */
 .spin-wheel-stage {
+  --stage-size: min(92vw, 62dvh, 460px);
+
   position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: min(80vw, 400px);
-  aspect-ratio: 1;
+  flex-shrink: 0;
+  width: var(--stage-size);
+  height: var(--stage-size);
 }
 
-/* ===== Arrow Pointer ===== */
-.spin-wheel-arrow {
-  position: absolute;
-  top: -14px;
-  left: 50%;
-  translate: -50% 0;
-  z-index: 2;
-  width: 0;
-  height: 0;
-  border-left: 18px solid transparent;
-  border-right: 18px solid transparent;
-  border-top: 36px solid var(--accent);
-  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.5));
-  transform-origin: center top;
-}
-
-/* ===== Outer Ring ===== */
+/* ===== Rim ===== */
 .spin-wheel-ring {
-  position: relative;
-  width: 100%;
-  height: 100%;
+  position: absolute;
+  inset: 4.17%;
   border-radius: 50%;
-  padding: 10px;
-  background: #6a28b7b8;
-  box-shadow:
-    0 0 30px 8px rgba(255, 215, 0, 0.25),
-    inset 0 0 15px rgba(0, 0, 0, 0.3),
-    0 8px 32px rgba(0, 0, 0, 0.4);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  background: linear-gradient(#8c3ce5, #541e9e);
+  border: 3px solid var(--ring-purple);
+  box-shadow: 0 8px 14px 6px #3b0e74bf;
+}
+
+.spin-wheel-pegs {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  fill: var(--accent);
+  stroke: var(--bg-primary);
+  stroke-width: 1;
 }
 
 /* ===== Rotor (all sectors, rotates as a whole) ===== */
 .spin-wheel-rotor {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  overflow: hidden;
-  box-shadow: 0 0 4px 4px var(--bg-primary);
+  position: absolute;
+  inset: 0;
+  will-change: rotate;
+
+  /* Paper, like on the cards */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 9.17%;
+    border-radius: 50%;
+    background: url(./images/paper.png) center / cover;
+  }
 }
 
 /* ===== Individual sector slice ===== */
 .spin-wheel-sector {
   position: absolute;
   display: flex;
-
   justify-content: center;
-  left: 0;
-  top: 0;
-  width: 50%;
-  height: 50%;
-  translate: 50%;
+  top: 9.17%;
+  left: calc(50% - 40.83% / 2);
+  width: 40.83%;
+  height: 40.83%;
   transform-origin: center bottom;
   /* each sector gets rotate(i * sectorDeg) via inline style */
+
+  path {
+    fill: transparent;
+  }
+
+  /* The paper shows through every other sector */
+  &:nth-child(even) {
+    path {
+      fill: #8a45d6;
+    }
+
+    .spin-wheel-label-value {
+      color: #ffe566;
+    }
+  }
 }
 
 .spin-wheel-sector-svg {
@@ -84,11 +90,12 @@
   inset: 0;
   width: 100%;
   height: 100%;
+  overflow: visible;
 }
 
 /* ===== Sector label (emoji + value) ===== */
 .spin-wheel-sector-label {
-  margin-top: 10%;
+  margin-top: 12%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -98,9 +105,9 @@
 }
 
 .spin-wheel-label-emoji {
-  font-size: clamp(24px, 5vw, 38px);
+  font-size: calc(var(--stage-size) * 0.125);
   line-height: 1;
-  filter: drop-shadow(1px 2px 2px rgba(0, 0, 0, 0.4));
+  filter: drop-shadow(1px 2px 2px rgba(0, 0, 0, 0.3));
 
   /* img size inherits from font-size via 1em, same as cards */
   & img {
@@ -112,44 +119,45 @@
 }
 
 .spin-wheel-label-value {
-  font-size: clamp(14px, 3vw, 22px);
-  font-weight: bold;
-  color: #fff;
-  text-shadow:
-    1px 1px 0 rgba(0, 0, 0, 0.5),
-    -1px -1px 0 rgba(0, 0, 0, 0.3);
+  font-size: calc(var(--stage-size) * 0.045);
+  font-weight: 700;
+  color: var(--bg-primary);
   line-height: 1;
 }
 
 /* ===== Center Hub ===== */
 .spin-wheel-hub {
   position: absolute;
-  width: 15%;
-  aspect-ratio: 1;
+  inset: 42.5%;
   border-radius: 50%;
-  background: linear-gradient(135deg, #6b2fa0, #3d1560);
-  border: 4px solid #ffd700;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  background: radial-gradient(circle at 35% 30%, #fff3b0, var(--accent) 55%, #ff9a1f);
+  border: 3px solid var(--bg-primary);
+  box-shadow: 0 3px 8px #3b0e74bf;
 }
 
-.spin-wheel-hub-swirl {
-  width: 55%;
-  aspect-ratio: 1;
-  border: 3px solid rgba(255, 215, 0, 0.5);
-  border-top-color: transparent;
-  border-radius: 50%;
+/* ===== Pointer ===== */
+.spin-wheel-pointer {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 3px #220039b3);
+
+  path {
+    fill: var(--accent);
+    stroke: var(--bg-primary);
+    stroke-width: 2;
+    stroke-linejoin: round;
+  }
+
+  circle {
+    fill: var(--bg-primary);
+  }
 }
 
 /* ===== Spin Button ===== */
 .spin-wheel-btn {
-  margin-top: 24px;
-  min-width: 200px;
-  transition:
-    transform 150ms ease,
-    opacity 150ms ease;
+  flex-shrink: 0;
 
   &:disabled {
     opacity: 0.5;
@@ -168,30 +176,22 @@
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  background: rgba(0, 0, 0, 0.85);
-  backdrop-filter: blur(10px);
-  border: 3px solid var(--accent);
+  background: var(--bg-secondary);
   border-radius: 24px;
-  padding: 32px 48px;
+  padding: 28px 48px;
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.6);
   animation: resultPopIn 400ms ease both;
 }
 
-.spin-result-emoji {
-  font-size: 64px;
-  line-height: 1;
-
-  & img {
-    width: 72px;
-    height: auto;
-    filter: drop-shadow(1px 2px 4px rgba(0, 0, 0, 0.4));
-  }
+.spin-result-emoji .spin-wheel-label-emoji {
+  display: block;
+  font-size: 96px;
 }
 
 .spin-result-text {
-  font-size: 28px;
-  font-weight: bold;
+  font-size: 32px;
+  font-weight: 700;
   color: var(--accent);
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
 }
 
 @keyframes resultPopIn {

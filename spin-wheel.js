@@ -1,25 +1,29 @@
 // ===== Spin Wheel Module =====
 import { initI18n } from './helpers/i18n.js';
 import { renderEmojiHtml } from './helpers/ui-utils.js';
+import {
+  WheelPointer,
+  TOUCH_START_DEG,
+  TOUCH_END_DEG,
+} from './helpers/wheel-pointer.js';
 
 const EMOJI_SET_KEY = 'classicSet';
 
 // ===== Sector Config =====
 const SECTORS = [
-  { color: '#ff6b6b', emoji: '💎', value: 500, label: '+500' },
-  { color: '#ffd93d', emoji: '🪙', value: 200, label: '+200' },
-  { color: '#6bcb77', emoji: '🟣', value: 150, label: '+150' },
-  { color: '#4d96ff', emoji: '🎁', value: 50, label: '+50' },
-  { color: '#ff8fb1', emoji: '🗝️', value: 1, label: '+1' },
-  { color: '#ffa62b', emoji: '⭐', value: 50, label: '+50' },
-  { color: '#845ec2', emoji: '💩', value: 100, label: '+100' },
-  { color: '#ff922b', emoji: '😺', value: 1, label: '+1' },
+  { emoji: '💎', value: 500, label: '+500' },
+  { emoji: '🪙', value: 200, label: '+200' },
+  { emoji: '🟣', value: 150, label: '+150' },
+  { emoji: '🎁', value: 50, label: '+50' },
+  { emoji: '🗝️', value: 1, label: '+1' },
+  { emoji: '⚡️', value: 50, label: '+50' },
+  { emoji: '💩', value: 100, label: '+100' },
+  { emoji: '🐱', value: 1, label: '+1' },
 ];
 
 // ===== State =====
 let currentRotationDeg = 0;
 let spinning = false;
-let rafId = null;
 
 // ===== Animation Config =====
 const SPIN_DURATION = 5000; // ms
@@ -29,78 +33,57 @@ function easeOut(t) {
   return 1 - (1 - t) ** 4;
 }
 
-// ===== Arrow Tick =====
-let lastSectorIndex = -1;
-let arrowAngle = 0; // current deflection in degrees
-let arrowVelocity = 0; // degrees per ms
+// ===== Pointer =====
+const SECTOR_DEG = 360 / SECTORS.length;
+const pointer = new WheelPointer(SECTORS.length, SECTOR_DEG / 2);
 
-const ARROW_KICK = -35; // deflection on each sector crossing (degrees)
-const ARROW_STIFFNESS = 0.3; // spring pull-back strength (per ms²)
-const ARROW_DAMPING = 0.92; // velocity damping per frame
-
-function tickArrow(deg, dt) {
-  const count = SECTORS.length;
-  const sectorDeg = 360 / count;
-  const index = Math.floor((((deg % 360) + 360) % 360) / sectorDeg);
-
-  // kick on sector crossing
-  if (lastSectorIndex !== -1 && index !== lastSectorIndex) {
-    arrowVelocity += ARROW_KICK;
-  }
-  lastSectorIndex = index;
-
-  // spring physics: pull back toward 0
-  const dtClamped = Math.min(dt, 40); // cap for tab-switch
-  arrowVelocity -= arrowAngle * ARROW_STIFFNESS;
-  arrowVelocity *= ARROW_DAMPING;
-  arrowAngle += arrowVelocity * (dtClamped / 16);
-
-  $wheelArrow.style.rotate = `${Math.min(0, arrowAngle)}deg`;
-}
-
-function resetArrow() {
-  arrowAngle = 0;
-  arrowVelocity = 0;
-  lastSectorIndex = -1;
-  $wheelArrow.style.rotate = '';
+function drawPointer() {
+  $wheelPointer.setAttribute('transform', `rotate(${-pointer.lean} 120 3)`);
 }
 
 // ===== Spin Animation (rAF) =====
 function animateSpin(startDeg, totalDelta, onComplete) {
-  const startTime = performance.now();
-  let lastTime = startTime;
+  let startTime = null;
+  let lastTime = 0;
+  let lastDeg = startDeg;
 
   function frame(now) {
-    const elapsed = now - startTime;
-    const dt = now - lastTime;
+    startTime ??= now;
+    const dt = Math.min(now - (lastTime || now), 100); // cap for tab-switch
     lastTime = now;
-    const progress = Math.min(elapsed / SPIN_DURATION, 1);
-    const eased = easeOut(progress);
+    const progress = Math.min((now - startTime) / SPIN_DURATION, 1);
 
-    const deg = startDeg + totalDelta * eased;
-    $wheelRotor.style.transform = `rotate(${deg}deg)`;
-    tickArrow(deg, dt);
+    const deg = startDeg + totalDelta * easeOut(progress);
+    $wheelRotor.style.rotate = `${deg}deg`;
+    pointer.update(lastDeg, deg, dt);
+    drawPointer();
+    lastDeg = deg;
 
-    if (progress < 1) {
-      rafId = requestAnimationFrame(frame);
-    } else {
-      rafId = null;
-      currentRotationDeg = deg;
-      resetArrow();
-      onComplete();
+    // The wheel has stopped, but the pointer may still be swinging
+    if (progress < 1 || !pointer.isStill) {
+      requestAnimationFrame(frame);
+      return;
     }
+    pointer.reset();
+    drawPointer();
+    onComplete();
   }
 
-  rafId = requestAnimationFrame(frame);
+  requestAnimationFrame(frame);
 }
 
 // ===== Build Wheel =====
 function buildWheel(sectors) {
   const count = sectors.length;
   const sectorDeg = 360 / count;
-  const sectorRad = (sectorDeg * Math.PI) / 180;
 
-  $wheelRotor.innerHTML = '';
+  const pegs = sectors
+    .map((_, i) => {
+      const rotation = (i + 0.5) * sectorDeg;
+      return `<circle cx="120" cy="16" r="3" transform="rotate(${rotation} 120 120)" />`;
+    })
+    .join('');
+  $wheelRotor.innerHTML = `<svg class="spin-wheel-pegs" viewBox="0 0 240 240" aria-hidden="true">${pegs}</svg>`;
 
   // SVG wedge path: a sector from center-bottom of the slice element
   // The slice element is 50% width of the rotor, 50% height, anchored at bottom-center.
@@ -134,7 +117,7 @@ function buildWheel(sectors) {
 
     $slice.innerHTML = `
       <svg class="spin-wheel-sector-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        <path d="${wedgePath}" fill="${sector.color}" stroke="rgba(255,255,255,0.35)" stroke-width="0.5" />
+        <path d="${wedgePath}" />
       </svg>
       <div class="spin-wheel-sector-label">
         ${renderEmojiHtml(sector.emoji, EMOJI_SET_KEY, 'spin-wheel-label-emoji')}
@@ -155,29 +138,23 @@ function spin() {
   $btnSpin.disabled = true;
   $spinResult.hidden = true;
 
-  const count = SECTORS.length;
-  const sectorDeg = 360 / count;
-
-  // pick random winner
-  const winnerIndex = Math.floor(Math.random() * count);
+  const winnerIndex = Math.floor(Math.random() * SECTORS.length);
   const sector = SECTORS[winnerIndex];
 
-  // CSS rotate(D) spins clockwise. Arrow is at top (0°).
-  // Sector i is centered at i*sectorDeg (wedge is symmetric ±halfAngle).
-  // To land on sector i: D%360 = 360 - (i*sectorDeg + offset).
-  // offset ∈ [-sectorDeg/2 + padding, sectorDeg/2 - padding] to stay within the sector.
-  const padding = sectorDeg * 0.15;
-  const halfSector = sectorDeg / 2;
-  const safeRange = halfSector - padding; // max offset from center
-  // offset distribution: controls where the arrow lands within a sector
+  // CSS rotate(D) spins clockwise. The pointer is at the top (0°).
+  // Sector i is centered at i * SECTOR_DEG, so to land on it:
+  // D % 360 = 360 - (i * SECTOR_DEG + offset).
+  // The offset keeps the pegs away from the pointer: it must hang straight.
+  const max = SECTOR_DEG / 2 - TOUCH_END_DEG - 1;
+  const min = -SECTOR_DEG / 2 - TOUCH_START_DEG + 1;
+  // offset distribution: controls where the pointer lands within a sector
   // ** 0.5 — soft bias toward edges (current)
   // ** 0.3 — stronger bias toward edges
   // ** 1   — uniform (no bias)
-  // alt: 1 - Math.abs(Math.random() - Math.random()) — U-shape via triangle diff
   const t = Math.random() ** 0.5;
   const sign = Math.random() < 0.5 ? -1 : 1;
-  const offset = sign * t * safeRange;
-  const targetMod = (360 - (winnerIndex * sectorDeg + offset) + 360) % 360;
+  const offset = (max + min) / 2 + (sign * t * (max - min)) / 2;
+  const targetMod = (360 - (winnerIndex * SECTOR_DEG + offset) + 360) % 360;
 
   // add 3-5 full spins
   const fullSpins = 360 * (3 + Math.floor(Math.random() * 3));
