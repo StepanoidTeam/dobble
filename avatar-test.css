@@ -1,154 +1,209 @@
-main { max-width: 520px; }
-#random { width: 52px; font-size: 26px; }
+/* The look comes from style.css of the game, here is only the layout */
+html,
+body {
+  height: auto;
+  min-height: 100%;
+}
+
+body {
+  display: block;
+  overflow: hidden auto;
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  max-width: 480px;
+  margin: auto;
+  padding: max(16px, env(safe-area-inset-top)) 14px
+    max(28px, env(safe-area-inset-bottom));
+}
+
+h1 {
+  color: var(--accent);
+  font-size: 28px;
+  text-shadow: 0 2px 6px var(--bg-primary);
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ===== Number of combinations ===== */
+.total {
+  padding: 8px 18px;
+  border-radius: 18px;
+  background: var(--bg-secondary);
+  font-size: 16px;
+  text-align: center;
+
+  strong {
+    color: var(--accent);
+    font-size: 22px;
+    white-space: nowrap;
+  }
+
+  small {
+    display: block;
+    margin-top: 2px;
+    font-size: 12px;
+    opacity: 0.75;
+  }
+}
+
+/* ===== Portrait ===== */
 .stage {
-  position: relative;
   display: flex;
   align-items: center;
-  justify-content: space-evenly;
-  gap: 18px;
-  padding: 20px 0 10px;
+  justify-content: center;
+  gap: 16px;
+
+  .card-container {
+    --card-size: min(56vw, 30dvh, 250px);
+
+    flex-shrink: 0;
+  }
 }
+
 #portrait {
-  position: relative;
-  width: min(52%, 29dvh);
+  position: absolute;
+  width: 85%;
   border-radius: 50%;
   border: 4px solid white;
-  flex: none;
-  box-shadow: 0 0 0 5px #ac70ef, 0 0 40px #9246ff, 0 10px 20px #1c0b36b0;
+  box-shadow: 0 6px 14px #3b0e74bf;
 }
-svg { display: block; width: 100%; height: auto; }
-.compare { display: grid; justify-items: center; gap: 16px; }
-.sample, .attack {
-  padding: 6px 9px;
-  background: #210e3bc4;
-  border-radius: 14px;
-  border: 1px solid #bd86e273;
+
+.compare {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+}
+
+.sample {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--bg-secondary);
+  font-weight: 700;
+  white-space: nowrap;
+
+  strong {
+    color: var(--accent);
+    font-size: 20px;
+  }
+}
+
+.attack {
   font-size: 12px;
-  font-weight: 650;
-  text-align: center;
 }
-.sample div, .attack { display: flex; align-items: center; gap: 6px; }
-.sample div { font-size: 20px; color: var(--gold); margin-bottom: 3px; }
-#mini { width: 40px; }
-#tiny { width: 20px; }
-.attack { white-space: nowrap; }
-nav { gap: 4px; }
-nav button { border-radius: 12px; }
+
+#mini {
+  width: 40px;
+}
+
+#tiny {
+  width: 20px;
+}
+
+#random {
+  font-size: 26px;
+}
+
+/* ===== Ready looks ===== */
+#examples {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+
+  button {
+    width: 58px;
+    padding: 0;
+    border: 3px solid white;
+    border-radius: 50%;
+    background: none;
+    box-shadow: 0 3px 8px #3b0e74bf;
+    cursor: pointer;
+  }
+}
+
+/* ===== Parts ===== */
+.settings-panel {
+  width: 100%;
+  max-height: none;
+  padding: 14px;
+}
+
+.settings-tab {
+  min-height: 40px;
+  padding: 8px 2px;
+}
+
 #choices {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
-  margin-top: 14px;
-}
-#choices button {
-  position: relative;
-  aspect-ratio: 1;
-  padding: 7%;
-  border-radius: 20px;
-}
-#choices button[aria-pressed="true"] {
-  border: 2px solid var(--gold);
-  background: #76468a;
-}
-#choices button[aria-pressed="true"]::after {
-  content: '✓';
-  position: absolute;
-  right: -3px;
-  bottom: -3px;
-  display: grid;
-  place-content: center;
-  width: 21px;
-  height: 21px;
-  color: #311444;
-  background: var(--gold);
-  border-radius: 50%;
-  font-weight: 900;
-}
-#save { flex: 2; }
-#undo { flex: 1; }
-.actions button { min-height: 48px; }
-p { text-align: center; font-size: 12px; }
-@media (max-width: 360px) {
-  .stage { gap: 10px; }
-  nav button { font-size: 11px; }
-  #choices { gap: 6px; }
+  margin-top: 12px;
+
+  button {
+    aspect-ratio: 1;
+    padding: 5%;
+    border: 3px solid transparent;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.08);
+    cursor: pointer;
+
+    &[aria-pressed='true'] {
+      border-color: var(--accent);
+      background: rgba(245, 197, 24, 0.2);
+    }
+  }
 }
 
-#examples:not([hidden]) {
+.actions {
   display: flex;
-  align-items: center;
   justify-content: center;
-  gap: clamp(5px, 2.6vw, 16px);
-  margin: 10px 0 14px;
-}
-#examples span {
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 650;
-}
-#examples button {
-  width: clamp(46px, 15vw, 68px);
-  padding: 2px;
-  border-radius: 50%;
-}
-#switch {
-  display: block;
-  margin: 18px auto 0;
-  width: fit-content;
-  font-size: 14px;
-  color: var(--gold);
-  text-underline-offset: 4px;
-}
-#error { color: #ffdbaa; }
-#choices button:hover, #examples button:hover { border-color: var(--gold); }
-@media (max-height: 820px) {
-  main { padding-top: max(10px, env(safe-area-inset-top)); }
-  .stage { padding: 12px 0 6px; }
-  #portrait { width: min(48%, 23dvh); }
-  #examples:not([hidden]) { margin: 7px 0 10px; }
-  #choices { gap: 6px; margin-top: 9px; }
+  gap: 12px;
+
+  button {
+    min-height: 46px;
+    text-transform: none;
+  }
 }
 
-/* Dedicated editor: keep the game's plum and gold, reserve saturation for the
-   drawings themselves. A calmer frame makes the different layers comparable. */
-:root {
-  --panel: #30233e;
-  --edge: #ffffff20;
-  --muted: #c7b9d4;
+button:disabled {
+  opacity: 0.5;
 }
-body {
-  background: radial-gradient(ellipse at 50% -20%, #514069, transparent 65%),
-    #21182c;
+
+button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
 }
-.heading small { letter-spacing: .12em; color: #e4c87f; font-weight: 650; }
-#portrait {
-  border: 1px solid #eadbee5c;
-  box-shadow: 0 8px 22px #1009176b, 0 0 0 5px #ffffff0a;
+
+#error {
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: var(--error);
+  font-size: 14px;
+  text-align: center;
 }
-.stage {
-  margin-top: 20px;
-  margin-bottom: 14px;
-  padding: 20px 12px;
-  background: #18111f77;
-  border: 1px solid var(--edge);
-  border-radius: 16px;
+
+#switch,
+.note {
+  text-align: center;
+  text-shadow: 0 1px 3px var(--bg-primary);
 }
-.sample, .attack {
-  background: #231a2d;
-  border: 1px solid var(--edge);
-  border-radius: 9px;
-  color: #d6ccdf;
+
+#switch {
+  color: var(--accent);
+  font-weight: 700;
 }
-.sample strong { color: #fadd83; font-size: 21px; }
-section { border-radius: 14px; box-shadow: none; }
-nav button { border-radius: 8px; }
-nav [aria-pressed="true"] { background: #514362; color: #ffe6a2; border-color: #aa8b57; }
-#choices button { border-radius: 11px; padding: 4%; background: #ffffff06; }
-#choices button[aria-pressed="true"] { background: #483a56; border: 2px solid #e9c977; }
-#choices button[aria-pressed="true"]::after { right: 3px; bottom: 3px; width: 17px; height: 17px; font-size: 11px; }
-#examples button { background: transparent; }
-button.primary { background: #edcc7d; box-shadow: inset 0 -2px #9e7838; color: #302039; }
-@media(max-width:380px) {
-  .stage { margin-top: 12px; margin-bottom: 8px; padding: 14px 5px; gap: 7px; }
-  .sample, .attack { padding-inline: 6px; font-size: 11px; }
+
+.note {
+  font-size: 13px;
 }

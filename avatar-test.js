@@ -29,7 +29,9 @@ function render() {
   for (const id of ['portrait', 'mini', 'tiny']) byId(id).innerHTML = avatar(state);
   byId('undo').disabled = history.length === 0;
   for (const $tab of byId('parts').children) {
-    $tab.setAttribute('aria-pressed', $tab.dataset.key === current);
+    const isActive = $tab.dataset.key === current;
+    $tab.classList.toggle('active', isActive);
+    $tab.setAttribute('aria-pressed', isActive);
   }
   byId('choices').replaceChildren();
   parts[current][1].forEach((label, i) => {
@@ -44,8 +46,17 @@ function render() {
   try { localStorage.setItem(storage, JSON.stringify(state)); } catch {}
 }
 
+// Any part goes with any other, so the numbers of options multiply
+const counts = Object.values(parts).map(([, options]) => options.length);
+byId('total').textContent = counts
+  .reduce((total, count) => total * count, 1)
+  .toLocaleString('ru-RU');
+byId('formula').textContent = Object.values(parts)
+  .map(([label, options]) => `${label.toLowerCase()} ${options.length}`)
+  .join(' × ');
+
 if (animals) {
-  byId('switch').href = './avatar-test.html?v=emoji2';
+  byId('switch').href = './avatar-test.html?v=game1';
   byId('switch').textContent = 'Собрать из эмоджи';
 } else {
   byId('examples').hidden = false;
@@ -60,6 +71,7 @@ if (animals) {
 
 for (const [key, [label]] of Object.entries(parts)) {
   const $tab = document.createElement('button');
+  $tab.className = 'settings-tab';
   $tab.textContent = label;
   $tab.dataset.key = key;
   $tab.onclick = () => { current = key; render(); };

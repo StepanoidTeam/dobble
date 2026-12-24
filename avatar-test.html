@@ -5,38 +5,47 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Мой аватар · Dobble</title>
     <link rel="icon" href="./images/favicon.png" />
-    <link rel="stylesheet" href="./fonts.css" />
-    <link rel="stylesheet" href="./lab-tools.css" />
-    <link rel="stylesheet" href="./avatar-test.css?v=emoji2" />
-    <script type="module" src="./avatar-test.js?v=emoji2"></script>
+    <link rel="stylesheet" href="./style.css?v=heads1" />
+    <link rel="stylesheet" href="./avatar-test.css?v=game1" />
+    <script type="module" src="./avatar-test.js?v=game1"></script>
   </head>
   <body>
+    <div class="bg-layer" aria-hidden="true">
+      <div class="bg-gradient"></div>
+      <div class="bg-pattern"></div>
+    </div>
     <main>
-      <div class="heading">
-        <div><small>DOBBLE / ПРОФИЛЬ</small><h1>Мой аватар</h1></div>
-        <button id="random" aria-label="Случайный аватар">🎲</button>
-      </div>
+      <h1>Мой аватар</h1>
+      <p class="total">Всего комбинаций: <strong id="total"></strong><small id="formula"></small></p>
       <div class="stage">
-        <div id="portrait" role="img"></div>
+        <div class="card-container">
+          <div class="card-ring" aria-hidden="true">
+            <svg class="card-ring-svg" viewBox="0 0 100 100" focusable="false">
+              <circle class="card-ring-track" cx="50" cy="50" r="46" pathLength="100"></circle>
+              <circle class="card-ring-segment ring-segment-a" cx="50" cy="50" r="46" pathLength="100"></circle>
+              <circle class="card-ring-segment ring-segment-b" cx="50" cy="50" r="46" pathLength="100"></circle>
+            </svg>
+          </div>
+          <div id="portrait" role="img"></div>
+        </div>
         <div class="compare">
-          <div class="sample"><div><span id="mini"></span><strong>12</strong></div>Игровой профиль</div>
-          <div class="attack"><span id="tiny"></span>Игрок → ❄️</div>
+          <div class="sample"><span id="mini"></span><strong>12</strong></div>
+          <div class="sample attack"><span id="tiny"></span>Игрок → ❄️</div>
+          <button id="random" class="btn-secondary" aria-label="Случайный аватар">🎲</button>
         </div>
       </div>
-      <div id="examples" aria-label="Готовые образы" role="group" hidden>
-        <span>Образы</span>
-      </div>
-      <section>
-        <nav id="parts" aria-label="Части аватара"></nav>
+      <div id="examples" aria-label="Готовые образы" role="group" hidden></div>
+      <section class="settings-panel">
+        <nav id="parts" class="settings-tabs" aria-label="Части аватара"></nav>
         <div id="choices"></div>
       </section>
       <div class="actions">
-        <button id="undo">Назад</button>
-        <button id="save" class="primary">Скачать PNG ↓</button>
+        <button id="undo" class="btn-secondary">Назад</button>
+        <button id="save" class="btn-primary">Скачать PNG</button>
       </div>
       <p id="error" role="alert" hidden>Не удалось загрузить картинку для PNG. Проверь соединение и попробуй ещё раз.</p>
-      <a id="switch" href="?animals&amp;v=emoji2">Открыть предыдущий вариант</a>
-      <p>Тестовый аватар хранится только в этом браузере. Игровой профиль останется прежним.</p>
+      <a id="switch" href="?animals&amp;v=game1">Открыть предыдущий вариант</a>
+      <p class="note">Тестовый аватар хранится только в этом браузере. Игровой профиль останется прежним.</p>
     </main>
   </body>
 </html>
