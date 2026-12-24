@@ -33,6 +33,7 @@
   "settings.timer": "Timer per card",
   "settings.rotation": "Icon rotation",
   "settings.cardRotation": "Card rotation",
+  "settings.colliders": "Colliders",
   "settings.rotateByPosition": "Heads to the center",
   "help.whatIsIt": "What is this?",
   "help.off": "Off",

@@ -33,6 +33,7 @@
   "settings.timer": "Час на картку",
   "settings.rotation": "Поворот значків",
   "settings.cardRotation": "Поворот картки",
+  "settings.colliders": "Колайдери",
   "settings.rotateByPosition": "Головою до центру",
   "help.whatIsIt": "Що це?",
   "help.off": "Вимкнено",

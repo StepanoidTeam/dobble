@@ -21,7 +21,7 @@ const GAP_LAST_MS = 480;
 const PAUSE_MS = 250;
 const ROLL_SCALE = 0.62; // the prize grows to the full size
 
-const CHEST_IMAGE = './images/campaign/nodes/treasure.png';
+const CHEST_IMAGE = './images/campaign/chest.png';
 
 const CHEST_HTML = `
   <div class="chest-glow"></div>

@@ -338,17 +338,19 @@ export const Tutorial = {
     this.sendPointer();
   },
 
-  // The mascot shows where to tap
+  // The mascot itself flies to the symbol: the palm turns into a pointing hand
   sendPointer() {
-    const from = $tutorialMascot.getBoundingClientRect();
+    const from = $tutorialMascotBody.getBoundingClientRect();
     const to = $tutorialHand.getBoundingClientRect();
     const x = from.left + from.width / 2 - (to.left + to.width / 2);
     const y = from.top + from.height / 2 - (to.top + to.height / 2);
+    const area = $tutorialArea.getBoundingClientRect();
+    $tutorialGuide.style.transformOrigin = `${to.left + to.width / 2 - area.left}px ${to.top + to.height / 2 - area.top}px`;
+    $tutorialMascot.hidden = true;
     $tutorialGuide.animate(
       [
-        { transform: `translate(${x}px, ${y}px)`, opacity: 0 },
-        { opacity: 1, offset: 0.3 },
-        { transform: 'none', opacity: 1 },
+        { transform: `translate(${x}px, ${y}px) scale(${from.width / to.width})` },
+        { transform: 'none' },
       ],
       { duration: POINT_MS, easing: 'cubic-bezier(0.3, 0, 0.2, 1)' },
     );
@@ -360,7 +362,25 @@ export const Tutorial = {
     $tutorialArea
       .querySelectorAll('.pair')
       .forEach(($el) => $el.classList.remove('pair'));
+    if (!$tutorialGuide.hidden) this.returnMascot();
     $tutorialGuide.hidden = true;
+  },
+
+  // Back from the symbol to its place, which may already be on the other side
+  returnMascot() {
+    const from = $tutorialHand.getBoundingClientRect();
+    $tutorialMascot.hidden = false;
+    const to = $tutorialMascot.getBoundingClientRect();
+    if (!from.width || !to.width) return;
+    const x = from.left + from.width / 2 - (to.left + to.width / 2);
+    const y = from.top + from.height / 2 - (to.top + to.height / 2);
+    $tutorialMascot.animate(
+      [
+        { transform: `translate(${x}px, ${y}px) scale(${from.width / to.width})` },
+        { transform: 'none' },
+      ],
+      { duration: POINT_MS, easing: 'cubic-bezier(0.3, 0, 0.2, 1)' },
+    );
   },
 
   getMatchElements() {

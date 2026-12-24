@@ -1,3 +1,4 @@
+import { layoutCard } from './card-layout.js';
 import { SeededRandom, cardToSeed } from './seeded-random.js';
 import { DEFAULT_ICON_ROTATION_DEGREES } from '../settings.js';
 import { getEmojiImageUrl } from '../emojis/emoji-images.js';
@@ -86,74 +87,8 @@ export function updateRingProgress(ringElements, remaining) {
 
 // ===== Position emojis in a circle layout =====
 
-// Base emoji diameter as % of container (mirrors --emoji-size = card-size * 0.1625)
-const BASE_EMOJI_DIAMETER = 16.25;
-const BASE_EMOJI_RADIUS = BASE_EMOJI_DIAMETER / 2;
-const CARD_CIRCLE_RADIUS = 42.5; // card-circle is 85% of container → radius 42.5%
-const RING_RADIUS = 30; // % from center for ring emojis
-const MIN_SCALE = 0.75;
-const MAX_SCALE = 1.5;
 const CARD_TURN_SEED = 0x5bd1e995;
-const SCALE_PADDING = 1.5; // % gap between emoji circles
-
-// turn: from -0.5 to 0.5 of the step between neighbour symbols. Only the places
-// turn around the centre, the symbols themselves stay upright. After a full step
-// (120° for 3 symbols) the places repeat, so there is no point in turning more.
-function computeEmojiPositions(count, turn = 0) {
-  const hasCenter = count > 3;
-  const ringCount = hasCenter ? count - 1 : count;
-  const radius = hasCenter ? RING_RADIUS : RING_RADIUS * 0.7;
-
-  return Array.from({ length: count }, (_, i) => {
-    if (hasCenter && i === count - 1) return { x: 50, y: 50, angleDeg: 0 };
-
-    const angle = ((i + turn) / ringCount) * Math.PI * 2 - Math.PI / 2;
-    return {
-      x: 50 + radius * Math.cos(angle),
-      y: 50 + radius * Math.sin(angle),
-      angleDeg: (angle * 180) / Math.PI - 90,
-    };
-  });
-}
-
-// Greedy sequential: first emojis claim max scale, later ones fit around them
-function computeGreedyScales(positions) {
-  const scales = new Array(positions.length);
-
-  for (let i = 0; i < positions.length; i++) {
-    const pos = positions[i];
-    let maxAllowed = MAX_SCALE;
-
-    // card circle boundary
-    const distFromCenter = Math.sqrt((pos.x - 50) ** 2 + (pos.y - 50) ** 2);
-    const scaleFromBounds =
-      (CARD_CIRCLE_RADIUS - distFromCenter - SCALE_PADDING) / BASE_EMOJI_RADIUS;
-    maxAllowed = Math.min(maxAllowed, scaleFromBounds);
-
-    // already-placed emojis
-    for (let j = 0; j < i; j++) {
-      const dx = pos.x - positions[j].x;
-      const dy = pos.y - positions[j].y;
-      const dist = Math.sqrt(dx * dx + dy * dy);
-      // available space = dist minus the already-claimed radius of j
-      const available = dist - scales[j] * BASE_EMOJI_RADIUS - SCALE_PADDING;
-      maxAllowed = Math.min(maxAllowed, available / BASE_EMOJI_RADIUS);
-    }
-
-    // not-yet-placed emojis (assume symmetric MIN_SCALE for them)
-    for (let j = i + 1; j < positions.length; j++) {
-      const dx = pos.x - positions[j].x;
-      const dy = pos.y - positions[j].y;
-      const dist = Math.sqrt(dx * dx + dy * dy);
-      const available = dist - MIN_SCALE * BASE_EMOJI_RADIUS - SCALE_PADDING;
-      maxAllowed = Math.min(maxAllowed, available / BASE_EMOJI_RADIUS);
-    }
-
-    scales[i] = Math.max(MIN_SCALE, maxAllowed);
-  }
-
-  return scales;
-}
+const SIZE_SEED = 0x2f6e2b1;
 
 // A slow picture must not leave a hole on the card
 function showFallbackWhileLoading($el, $img, symbol) {
@@ -193,11 +128,11 @@ export function positionEmojis(
   const useCustomEmojiImages = layoutOptions.useCustomEmojiImages !== false;
   const emojiSetKey = layoutOptions.emojiSetKey;
 
-  // A separate random, so that this option does not change the sizes and angles
+  // Separate randoms, so that one option does not change the others
   const turnRandom = new SeededRandom(seed ^ CARD_TURN_SEED).random();
   const turn = layoutOptions.rotateCard ? turnRandom - 0.5 : 0;
-  const positions = computeEmojiPositions(count, turn);
-  const maxScales = computeGreedyScales(positions);
+  const sizes = new SeededRandom(seed ^ SIZE_SEED);
+  const places = layoutCard(count, () => sizes.random(), turn);
 
   shuffledCard.forEach((symbol, i) => {
     const $el = document.createElement('div');
@@ -221,19 +156,14 @@ export function positionEmojis(
       $el.textContent = symbol;
     }
 
-    const { x, y, angleDeg } = positions[i];
+    const { x, y, angleDeg, scale } = places[i];
     $el.style.left = `${roundUiNumber(x)}%`;
     $el.style.top = `${roundUiNumber(y)}%`;
 
-    // Scale within safe bounds to avoid overlap
-    const safeMax = maxScales[i];
-    const sizeVariation = MIN_SCALE + rng.random() * (safeMax - MIN_SCALE);
-
-    // Always take the random number, so that the sizes of the next symbols do
-    // not depend on the rotation setting
     const jitter = (rng.random() - 0.5) * rotationRangeDegrees;
     const rotation = (rotateByPosition ? angleDeg : 0) + jitter;
-    $el.style.scale = `${roundUiNumber(sizeVariation)}`;
+    $el.style.scale = `${roundUiNumber(scale)}`;
+    $el.style.setProperty('--scale', roundUiNumber(scale)); // for the animations
     $el.style.rotate = `${roundUiNumber(rotation)}deg`;
 
     if (isClickable && onSymbolClick) {

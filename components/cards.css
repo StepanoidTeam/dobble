@@ -167,28 +167,48 @@
   }
 }
 
+/* Dev option: round colliders of the symbols, see helpers/card-layout.js */
+[data-colliders] {
+  .emoji-item::after {
+    content: '';
+    position: absolute;
+    /* COLLIDER_SHARE is 1.1 of the picture */
+    inset: -5%;
+    border-radius: 50%;
+    background: #ff2d5533;
+    box-shadow: inset 0 0 0 1px #ff2d55;
+    pointer-events: none;
+  }
+
+  .card-circle::after {
+    border: 1px solid #2d7dff;
+    width: 100%;
+    height: 100%;
+  }
+}
+
 @keyframes hintPulse {
   0%,
   100% {
-    scale: 1;
+    scale: var(--scale, 1);
   }
   50% {
-    scale: 1.4;
+    scale: calc(var(--scale, 1) * 1.25);
   }
 }
 
 @keyframes correctPop {
   0% {
-    scale: 1;
+    scale: var(--scale, 1);
   }
   50% {
-    scale: 2;
+    scale: calc(var(--scale, 1) * 1.45);
     rotate: 0deg;
     filter: drop-shadow(0 0 3px lime) drop-shadow(0 0 3px lime)
       drop-shadow(0 0 3px lime);
   }
   100% {
-    scale: 1;
+    scale: var(--scale, 1);
   }
 }
 
