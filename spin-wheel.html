@@ -13,7 +13,7 @@
     />
     <title data-i18n="spinWheel.pageTitle">Spin Wheel — Dobble</title>
     <link rel="stylesheet" href="style.css?v=heads1" />
-    <link rel="stylesheet" href="spin-wheel.css?v=pointer1" />
+    <link rel="stylesheet" href="spin-wheel.css?v=spiral1" />
     <script type="importmap">
       {
         "imports": {
@@ -25,7 +25,7 @@
       }
     </script>
     <link rel="shortcut icon" href="./images/favicon.png" type="image/x-icon" />
-    <script src="./spin-wheel.js?v=rollback1" type="module" defer></script>
+    <script src="./spin-wheel.js?v=spiral1" type="module" defer></script>
   </head>
   <body>
     <!-- ===== background layer ===== -->
@@ -48,10 +48,10 @@
         <div class="spin-wheel-ring"></div>
         <!-- Sectors and pegs, rotates as a whole -->
         <div id="$wheelRotor" class="spin-wheel-rotor"></div>
-        <div class="spin-wheel-hub" aria-hidden="true"></div>
+        <div id="$wheelHub" class="spin-wheel-hub" aria-hidden="true"></div>
 
         <!-- Same box as in helpers/wheel-pointer.js -->
-        <svg class="spin-wheel-pointer" viewBox="0 0 240 240" aria-hidden="true">
+        <svg class="spin-wheel-pointer" viewBox="-24 -24 288 288" aria-hidden="true">
           <g id="$wheelPointer">
             <path d="M112 3a8 8 0 0 1 16 0Q127 14 120 28Q113 14 112 3Z" />
             <circle cx="120" cy="3" r="3" />

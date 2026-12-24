@@ -9,15 +9,16 @@ import {
 const EMOJI_SET_KEY = 'classicSet';
 
 // ===== Sector Config =====
+// The colour must differ from the picture on it and from both neighbours
 const SECTORS = [
-  { emoji: '💎', value: 500, label: '+500' },
-  { emoji: '🪙', value: 200, label: '+200' },
-  { emoji: '🟣', value: 150, label: '+150' },
-  { emoji: '🎁', value: 50, label: '+50' },
-  { emoji: '🗝️', value: 1, label: '+1' },
-  { emoji: '⚡️', value: 50, label: '+50' },
-  { emoji: '💩', value: 100, label: '+100' },
-  { emoji: '🐱', value: 1, label: '+1' },
+  { color: '#ff5fa2', emoji: '💎', value: 500, label: '+500' },
+  { color: '#a45cf5', emoji: '🪙', value: 200, label: '+200' },
+  { color: '#ffd02e', emoji: '🟣', value: 150, label: '+150' },
+  { color: '#4fd06b', emoji: '🎁', value: 50, label: '+50' },
+  { color: '#3fa9ff', emoji: '🗝️', value: 1, label: '+1' },
+  { color: '#ff5c5c', emoji: '⚡️', value: 50, label: '+50' },
+  { color: '#3fdcc8', emoji: '💩', value: 100, label: '+100' },
+  { color: '#ff9a2e', emoji: '🐱', value: 1, label: '+1' },
 ];
 
 // ===== State =====
@@ -48,6 +49,28 @@ function drawPointer() {
   $wheelPointer.setAttribute('transform', `rotate(${-pointer.lean} 120 3)`);
 }
 
+// ===== Motion blur =====
+const MAX_BLUR_PX = 2.5;
+const BLUR_IN_MS = 200;
+
+// The blur follows the speed of the wheel, the slope of easeOut()
+function playBlur() {
+  const getBlur = (progress) => `blur(${MAX_BLUR_PX * (1 - progress) ** 3}px)`;
+  const blurIn = BLUR_IN_MS / SPIN_DURATION;
+  const keyframes = [0.1, 0.2, 0.3, 0.4, 0.5, 0.65, 0.8, 1].map((offset) => ({
+    offset,
+    filter: getBlur(offset),
+  }));
+  $wheelRotor.animate(
+    [
+      { offset: 0, filter: 'blur(0px)' },
+      { offset: blurIn, filter: getBlur(blurIn) },
+      ...keyframes,
+    ],
+    { duration: SPIN_DURATION },
+  );
+}
+
 // ===== Spin Animation (rAF) =====
 function animateSpin(startDeg, totalDelta, overshoot, onComplete) {
   const duration = SPIN_DURATION + (overshoot ? ROLLBACK_DURATION : 0);
@@ -71,6 +94,7 @@ function animateSpin(startDeg, totalDelta, overshoot, onComplete) {
       (totalDelta + overshoot) * easeOut(spinProgress) -
       overshoot * easeInOut(rollProgress);
     $wheelRotor.style.rotate = `${deg}deg`;
+    $wheelHub.style.rotate = `${deg}deg`;
     pointer.update(lastDeg, deg, dt);
     drawPointer();
     lastDeg = deg;
@@ -86,6 +110,24 @@ function animateSpin(startDeg, totalDelta, overshoot, onComplete) {
   }
 
   requestAnimationFrame(frame);
+  playBlur();
+}
+
+// ===== Hub =====
+// The spiral unwinds clockwise, like the wheel turns, so it seems to pull
+// everything into the centre.
+function buildHub() {
+  const TURNS = 2.6;
+  const PITCH = 26; // between two turns, the hub is 100 wide
+  const STEPS = 90;
+  const points = Array.from({ length: STEPS + 1 }, (_, i) => {
+    const turn = (i / STEPS) * TURNS;
+    const angle = turn * 2 * Math.PI;
+    const x = 50 + PITCH * turn * Math.cos(angle);
+    const y = 50 + PITCH * turn * Math.sin(angle);
+    return `${x.toFixed(1)} ${y.toFixed(1)}`;
+  });
+  $wheelHub.innerHTML = `<svg viewBox="0 0 100 100"><path d="M${points.join('L')}" /></svg>`;
 }
 
 // ===== Build Wheel =====
@@ -133,7 +175,7 @@ function buildWheel(sectors) {
 
     $slice.innerHTML = `
       <svg class="spin-wheel-sector-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        <path d="${wedgePath}" />
+        <path d="${wedgePath}" fill="${sector.color}" />
       </svg>
       <div class="spin-wheel-sector-label">
         ${renderEmojiHtml(sector.emoji, EMOJI_SET_KEY, 'spin-wheel-label-emoji')}
@@ -198,6 +240,7 @@ function showResult(sector) {
 function init() {
   initI18n();
   buildWheel(SECTORS);
+  buildHub();
   bindEvents();
   console.log('🎰 spin wheel ready');
 }
