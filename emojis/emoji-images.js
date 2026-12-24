@@ -36,6 +36,9 @@ const CLASSIC_FILE_NAMES = {
   '😎': '🕶️',
 };
 
+// Old classic art refreshed in place, including the filenames used by aliases.
+const REFRESHED_CLASSIC_FILES = new Set(["🦠", "🦖", "🐢", "🥕", "🌳", "🌵", "🍀", "🍏", "🐉", "🐦", "🕸️", "👁️", "🕯️", "🔨", "🎼", "🍼", "⚓️", "⏰", "🐬", "⛄", "✏️", "🏠", "💧", "🎯", "🤡", "❤️", "🍁", "💋", "🐞", "☀️", "⚡️", "💡", "🌙", "⚠️", "🧀", "🌼", "🦓", "🔒", "☯️", "🕷️", "☠️", "♟️", "🕶️", "💣", "🍕", "🍉", "🚀", "💎"]);
+
 export function getEmojiImageUrl(emoji, setKey) {
   if (setKey === 'claudeSet') {
     for (const [folder, symbols] of Object.entries(CLAUDE_SHARED_IMAGES)) {
@@ -54,13 +57,14 @@ export function getEmojiImageUrl(emoji, setKey) {
   }
   const folder = EMOJI_SETS.find((set) => set.key === setKey)?.imageFolder;
   if (!folder) return null;
+  const name = (setKey === 'classicSet' && CLASSIC_FILE_NAMES[emoji]) || emoji;
   // Refresh new and redrawn UI artwork without invalidating all deck art.
   const version = folder === 'classic'
-    ? emoji === '✋' ? '?v=mascot1'
+    ? REFRESHED_CLASSIC_FILES.has(name) ? '?v=classic-refresh2'
+      : emoji === '✋' ? '?v=mascot1'
       : ['🌪️', '🛡️', '🪞'].includes(emoji) ? '?v=hud3'
       : ['🏆', '🔥'].includes(emoji) ? '?v=stats3'
       : ['🚕', '🍪', '🔑', '🧊', '👻', '❄️', '🛑', '🐶'].includes(emoji) ? '?v=classic-refresh1' : ''
     : folder === 'insects' ? '?v=insects3' : '';
-  const name = (setKey === 'classicSet' && CLASSIC_FILE_NAMES[emoji]) || emoji;
   return `./images/emojis/${folder}/${encodeURIComponent(name)}.png${version}`;
 }
