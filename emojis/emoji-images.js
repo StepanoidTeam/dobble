@@ -58,7 +58,8 @@ export function getEmojiImageUrl(emoji, setKey) {
   const version = folder === 'classic'
     ? emoji === '✋' ? '?v=mascot1'
       : ['🌪️', '🛡️', '🪞'].includes(emoji) ? '?v=hud3'
-      : ['🏆', '🔥'].includes(emoji) ? '?v=stats3' : ''
+      : ['🏆', '🔥'].includes(emoji) ? '?v=stats3'
+      : ['🚕', '🍪', '🔑', '🧊', '👻', '❄️', '🛑', '🐶'].includes(emoji) ? '?v=classic-refresh1' : ''
     : folder === 'insects' ? '?v=insects3' : '';
   const name = (setKey === 'classicSet' && CLASSIC_FILE_NAMES[emoji]) || emoji;
   return `./images/emojis/${folder}/${encodeURIComponent(name)}.png${version}`;
