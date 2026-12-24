@@ -234,5 +234,7 @@
   "run.surrender": "Сдаться",
   "run.keepFighting": "Играть дальше",
   "run.restartTitle": "Начать заново?",
-  "run.restartText": "Весь путь и трофеи пропадут"
+  "run.restartText": "Путь и бонусы пропадут",
+  "run.restartTrophy": "Путь и бонусы пропадут. Какой трофей возьмёшь с собой?",
+  "run.trophyOwned": "Этот трофей уже у тебя!"
 }

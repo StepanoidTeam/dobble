@@ -234,5 +234,7 @@
   "run.surrender": "Give up",
   "run.keepFighting": "Keep playing",
   "run.restartTitle": "Start over?",
-  "run.restartText": "Your route and trophies will be lost"
+  "run.restartText": "Your route and bonuses will be lost",
+  "run.restartTrophy": "Your route and bonuses will be lost. Which trophy will you take along?",
+  "run.trophyOwned": "You already have this trophy!"
 }

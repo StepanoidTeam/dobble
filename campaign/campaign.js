@@ -51,9 +51,10 @@ export class Campaign {
     this.renderRun();
   }
 
-  newGame() {
+  // trophy: the debuff taken from the previous run
+  newGame(trophy = null) {
     stopConfetti();
-    this.run = { route: ['start'], lives: START_LIVES, bonuses: {}, hand: [] };
+    this.run = { route: ['start'], lives: START_LIVES, bonuses: {}, hand: trophy ? [trophy] : [] };
     this.save();
     this.renderRun();
     this.map.playIntro();
@@ -74,7 +75,10 @@ export class Campaign {
       const isKnown =
         run.hand.every((key) => Object.hasOwn(ABILITIES, key)) &&
         Object.keys(run.bonuses).every((key) => Object.hasOwn(BONUSES, key));
-      return isRoad && isKnown && run.lives > 0 && run.route.length > 1 ? run : null;
+      // Nothing has happened yet: better to show the flight again
+      const isFresh =
+        run.route.length === 1 && !run.hand.length && run.lives === START_LIVES;
+      return isRoad && isKnown && run.lives > 0 && !isFresh ? run : null;
     } catch {
       return null; // no save or the map has changed since then
     }
@@ -115,20 +119,29 @@ export class Campaign {
     $lives.innerHTML = `${renderEmojiHtml('❤️', 'classicSet')}<b>${lives}</b>`;
   }
 
+  // One trophy may go to the next run
   async askToRestart() {
     if (this.map.isBusy) return;
-    if (this.run.route.length > 1) {
-      const isSure = await showDialog({
-        title: t('run.restartTitle'),
-        text: t('run.restartText'),
-        options: [
-          { value: false, label: t('btn.cancel'), isMain: true },
-          { value: true, label: t('map.newGame') },
-        ],
-      });
-      if (!isSure) return;
+    const { hand, route } = this.run;
+    if (!hand.length && route.length === 1) {
+      this.newGame();
+      return;
     }
-    this.newGame();
+    const answer = await showDialog({
+      title: t('run.restartTitle'),
+      text: t(hand.length ? 'run.restartTrophy' : 'run.restartText'),
+      options: [
+        ...hand.map((key) => ({
+          value: key,
+          icon: ABILITIES[key].ICON,
+          label: t(`ability.${key}`),
+        })),
+        ...(hand.length ? [] : [{ value: 'none', label: t('map.newGame') }]),
+        { value: 'cancel', label: t('btn.cancel'), isMain: true },
+      ],
+    });
+    if (answer === 'cancel') return;
+    this.newGame(answer === 'none' ? null : answer);
   }
 
   // ===== Levels =====
@@ -273,9 +286,13 @@ export class Campaign {
     const { ICON } = ABILITIES[attack];
     const title = t('run.trophyTitle');
     const isLast = !level.next.length;
-    if (hand.includes(attack)) return;
+    if (hand.includes(attack)) {
+      // It came from the previous run, so the boss gives a life instead
+      if (this.run.lives < MAX_LIVES) await this.giveLife(level, t('run.trophyOwned'));
+      return;
+    }
     if (hand.length < HAND_SIZE || isLast) {
-      if (hand.length < HAND_SIZE) hand.push(attack);
+      hand.push(attack); // after the final boss there is nobody to fight, all fit
       this.renderRun();
       await showDialog({
         picture: { icon: ICON },
