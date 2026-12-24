@@ -184,6 +184,8 @@
   "map.duel": "Duel",
   "map.elite": "Elite",
   "map.chest": "Chest",
+  "chest.open": "Open!",
+  "chest.take": "Take it",
   "map.rest": "Rest",
   "map.event": "Surprise",
   "map.newGame": "New game",

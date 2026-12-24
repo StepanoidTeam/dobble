@@ -184,6 +184,8 @@
   "map.duel": "Дуэль",
   "map.elite": "Силач",
   "map.chest": "Сундук",
+  "chest.open": "Открыть!",
+  "chest.take": "Забрать",
   "map.rest": "Отдых",
   "map.event": "Сюрприз",
   "map.newGame": "Новая игра",
