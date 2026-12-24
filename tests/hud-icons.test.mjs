@@ -39,3 +39,17 @@ test('language options use self-recognizable short labels without flags', () => 
     ['uk', 'УКР', 'Українська'], ['ru', 'РУС', 'Русский'], ['en', 'ENG', 'English'],
   ]);
 });
+
+
+test('tutorial points with the mascot PNG, and the classic hand uses matching art', () => {
+  const guide = html.match(/<img id="\$tutorialHand" class="tutorial-hand" src="([^"]+)" alt="" aria-hidden="true" draggable="false"/);
+  assert.ok(guide, 'the guide is a decorative PNG, not a system emoji');
+  isPng(guide[1]);
+  assert.doesNotMatch(html, /👆/);
+  const palm = getEmojiImageUrl('✋', 'classicSet');
+  assert.match(palm, /\?v=mascot1$/);
+  isPng(palm);
+  const tutorialCss = readFileSync(new URL('../tutorial.css', import.meta.url), 'utf8');
+  assert.match(tutorialCss, /\.tutorial-guide\s*\{[^}]*pointer-events:\s*none/);
+  assert.match(tutorialCss, /\.tutorial-hand\s*\{[^}]*translate:\s*-62% -5%/);
+});

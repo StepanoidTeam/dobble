@@ -104,9 +104,14 @@
 
 .tutorial-hand {
   position: absolute;
-  translate: -50% 10%;
-  font-size: 56px;
-  line-height: 1;
+  /* Anchor the actual index fingertip, not the center of the asymmetric hand. */
+  translate: -62% -5%;
+  transform-origin: 62% 5%;
+  display: block;
+  width: clamp(52px, 16vw, 70px);
+  height: auto;
+  object-fit: contain;
+  user-select: none;
   filter: drop-shadow(0 3px 4px #00000080);
   animation: tutorialTap 900ms ease-in-out infinite;
 }
