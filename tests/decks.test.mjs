@@ -69,3 +69,19 @@ test('classic and Claude each have 57 existing custom PNGs', () => {
   assert.match(getEmojiImageUrl('🦊', 'claudeSet'), /\/animals\//);
   assert.match(getEmojiImageUrl('🐙', 'claudeSet'), /\/classic\//);
 });
+
+test('insects deck contains 21 distinct custom images and supports five symbols per card', () => {
+  const { symbols } = EMOJI_SETS.find(set => set.key === 'insectsSet');
+  assert.equal(symbols.length, 21);
+  assert.equal(new Set(symbols).size, 21);
+  for (const symbol of symbols) {
+    const url = getEmojiImageUrl(symbol, 'insectsSet');
+    assert.match(url, /\/insects\//);
+    assert.ok(existsSync(new URL('.' + decodeURIComponent(url), import.meta.url)), url);
+  }
+  const { deck, stats } = buildDeck(symbols, 5);
+  assert.equal(deck.length, 21);
+  assert.equal(stats.totalSymbolsUsed, 21);
+  assert.equal(stats.unusedSymbols, 0);
+  assert.equal(stats.symbolsPerCard, 5);
+});

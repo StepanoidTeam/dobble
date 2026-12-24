@@ -13,4 +13,12 @@ export const EMOJIS_INSECTS = [
   '🐛',
   '🐌',
   '🦂',
+  // Associated natural objects make a full 21-symbol deck.
+  '🕸️',
+  '🍯',
+  '🌼',
+  '🍃',
+  '🪵',
+  '🍄',
+  '🐚',
 ];
