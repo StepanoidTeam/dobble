@@ -74,14 +74,14 @@ export const LEVELS = [
   { id: 'ladybug', biome: 'park', type: 'duel', icon: '🐞', row: 1, x: 50, next: ['parkChest', 'frog'] },
   { id: 'parkChest', biome: 'park', type: 'chest', image: 'nodes/treasure', row: 2, x: 25, next: ['knight'] },
   { id: 'frog', biome: 'park', type: 'duel', icon: '🐸', row: 2, x: 75, next: ['knight'] },
-  { id: 'knight', biome: 'park', type: 'boss', icon: '♟️', attack: 'knight', row: 3.15, x: 50, next: ['owl', 'autumnEvent'] },
+  { id: 'knight', biome: 'park', type: 'boss', icon: '♟️', image: 'bosses/knight', attack: 'knight', row: 3.15, x: 50, next: ['owl', 'autumnEvent'] },
 
   { id: 'owl', biome: 'autumn', type: 'duel', icon: '🦉', row: 4.3, x: 24, next: ['parrot', 'autumnRest'] },
   { id: 'autumnEvent', biome: 'autumn', type: 'event', image: 'nodes/event', row: 4.3, x: 74, next: ['autumnRest', 'turtle'] },
   { id: 'parrot', biome: 'autumn', type: 'elite', icon: '🦜', row: 5.3, x: 18, next: ['maple'] },
   { id: 'autumnRest', biome: 'autumn', type: 'rest', image: 'nodes/rest', row: 5.3, x: 50, next: ['maple'] },
   { id: 'turtle', biome: 'autumn', type: 'duel', icon: '🐢', row: 5.3, x: 82, next: ['maple'] },
-  { id: 'maple', biome: 'autumn', type: 'boss', icon: '🍁', attack: 'tornado', row: 6.45, x: 50, next: ['cat'] },
+  { id: 'maple', biome: 'autumn', type: 'boss', icon: '🍁', image: 'bosses/maple', attack: 'tornado', row: 6.45, x: 50, next: ['cat'] },
 
   { id: 'cat', biome: 'dark', type: 'duel', icon: '🐱', row: 7.6, x: 50, next: ['ghost', 'darkEvent', 'darkChest'] },
   { id: 'ghost', biome: 'dark', type: 'elite', icon: '👻', row: 8.6, x: 18, next: ['spider'] },
@@ -93,7 +93,7 @@ export const LEVELS = [
   { id: 'winterChest', biome: 'winter', type: 'chest', image: 'nodes/treasure', row: 10.9, x: 74, next: ['winterRest'] },
   { id: 'whale', biome: 'winter', type: 'elite', icon: '🐳', row: 11.9, x: 24, next: ['snowman'] },
   { id: 'winterRest', biome: 'winter', type: 'rest', image: 'nodes/rest', row: 11.9, x: 76, next: ['snowman'] },
-  { id: 'snowman', biome: 'winter', type: 'boss', icon: '⛄', attack: 'freeze', row: 13.05, x: 50, next: ['dinosaur', 'volcanoEvent'] },
+  { id: 'snowman', biome: 'winter', type: 'boss', icon: '⛄', image: 'bosses/snowman', attack: 'freeze', row: 13.05, x: 50, next: ['dinosaur', 'volcanoEvent'] },
 
   { id: 'dinosaur', biome: 'volcano', type: 'duel', icon: '🦖', row: 14.2, x: 25, next: ['dragon', 'volcanoChest'] },
   { id: 'volcanoEvent', biome: 'volcano', type: 'event', image: 'nodes/event', row: 14.2, x: 75, next: ['volcanoChest', 'volcanoRest'] },
