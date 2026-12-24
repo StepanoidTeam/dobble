@@ -51,6 +51,7 @@ class DobbleCard extends HTMLElement {
   }
 
   setEmojis(card, isClickable, onSymbolClick, layoutOptions) {
+    this.emojiArgs = [card, isClickable, onSymbolClick, layoutOptions];
     positionEmojis(
       card,
       this.$circle,
@@ -60,7 +61,18 @@ class DobbleCard extends HTMLElement {
     );
   }
 
+  // Same symbols in the same places, drawn with changed options
+  updateLayout(changedOptions) {
+    if (!this.emojiArgs) return;
+    const [card, isClickable, onSymbolClick, layoutOptions] = this.emojiArgs;
+    this.setEmojis(card, isClickable, onSymbolClick, {
+      ...layoutOptions,
+      ...changedOptions,
+    });
+  }
+
   setContent(html) {
+    this.emojiArgs = null;
     this.$circle.innerHTML = html;
   }
 

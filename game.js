@@ -257,6 +257,9 @@ const Game = {
 
   applyTimePerCardSeconds(seconds) {
     const snappedSeconds = snapTimerSeconds(seconds);
+    // The paused card keeps its share of the time: a shorter timer must not
+    // end the game at once
+    this.pausedCardElapsed *= (snappedSeconds * 1000) / this.timePerCard;
     this.timePerCard = snappedSeconds * 1000;
     localStorage.setItem(TIME_PER_CARD_STORAGE_KEY, `${this.timePerCard}`);
     this.updateTimerDisplay(snappedSeconds);
@@ -596,6 +599,7 @@ const Game = {
     this.devTaps = 0;
     this.renderDevLock();
     $nextDeckNote.hidden = returnTo !== 'game';
+    this._layoutBeforeSettings = JSON.stringify(this.getCardLook());
     this.syncSettingsControls();
     this.showScreen($screenSettings);
   },
@@ -604,6 +608,9 @@ const Game = {
     if (this._settingsReturnTo === 'game') {
       this._settingsReturnTo = null;
       this.showScreen($screenGame);
+      if (JSON.stringify(this.getCardLook()) !== this._layoutBeforeSettings) {
+        this.updateCardsLook();
+      }
       // Resume solo game if was playing
       if (this.pausedCardElapsed > 0) {
         this.isPlaying = true;
@@ -865,13 +872,27 @@ const Game = {
 
   // ===== Card Layout Helpers =====
 
-  getLayoutOptions(emojiSetKey = this.selectedEmojiSetKey) {
+  // Dev options: they may change in the middle of a match
+  getCardLook() {
     return {
       rotationRangeDegrees: this.iconRotationDegrees,
       rotateByPosition: this.rotateByPosition,
       useCustomEmojiImages: this.useCustomEmojiRender,
-      emojiSetKey,
     };
+  },
+
+  getLayoutOptions(emojiSetKey = this.selectedEmojiSetKey) {
+    return { ...this.getCardLook(), emojiSetKey };
+  },
+
+  // The deck of the match stays. A running debuff goes on over the new symbols.
+  updateCardsLook() {
+    this.clearFriendHint();
+    this.effects.cancelAnimations();
+    [this.$deck, this.$buffer, this.$player].forEach(($card) =>
+      $card.updateLayout(this.getCardLook()),
+    );
+    this.effects.attach();
   },
 
   getSymbolClickHandler() {

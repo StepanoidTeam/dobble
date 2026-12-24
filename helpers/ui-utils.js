@@ -222,10 +222,9 @@ export function positionEmojis(
     const safeMax = maxScales[i];
     const sizeVariation = MIN_SCALE + rng.random() * (safeMax - MIN_SCALE);
 
-    const jitter =
-      rotationRangeDegrees === 0
-        ? 0
-        : -rotationRangeDegrees / 2 + rng.random() * rotationRangeDegrees;
+    // Always take the random number, so that the sizes of the next symbols do
+    // not depend on the rotation setting
+    const jitter = (rng.random() - 0.5) * rotationRangeDegrees;
     const rotation =
       i === 0 ? jitter : (rotateByPosition ? angleDeg : 0) + jitter;
     $el.style.scale = `${roundUiNumber(sizeVariation)}`;
