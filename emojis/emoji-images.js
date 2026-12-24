@@ -32,7 +32,7 @@ const CLAUDE_SHARED_IMAGES = {
 export function getEmojiImageUrl(emoji, setKey) {
   if (setKey === 'claudeSet') {
     for (const [folder, symbols] of Object.entries(CLAUDE_SHARED_IMAGES)) {
-      if (symbols.has(emoji)) return `./images/emojis/${folder}/${encodeURIComponent(emoji)}.png${folder === 'insects' ? '?v=insects2' : ''}`;
+      if (symbols.has(emoji)) return `./images/emojis/${folder}/${encodeURIComponent(emoji)}.png${folder === 'insects' ? '?v=insects3' : ''}`;
     }
   }
   const themed = THEMED_IMAGES[setKey];
@@ -51,6 +51,6 @@ export function getEmojiImageUrl(emoji, setKey) {
   const version = folder === 'classic'
     ? ['🌪️', '🛡️', '🪞'].includes(emoji) ? '?v=hud3'
       : ['🏆', '🔥'].includes(emoji) ? '?v=stats3' : ''
-    : folder === 'insects' ? '?v=insects2' : '';
+    : folder === 'insects' ? '?v=insects3' : '';
   return `./images/emojis/${folder}/${encodeURIComponent(emoji)}.png${version}`;
 }
