@@ -13,7 +13,7 @@
     />
     <title data-i18n="spinWheel.pageTitle">Spin Wheel — Dobble</title>
     <link rel="stylesheet" href="style.css?v=heads1" />
-    <link rel="stylesheet" href="spin-wheel.css?v=spiral1" />
+    <link rel="stylesheet" href="spin-wheel.css?v=layout1" />
     <script type="importmap">
       {
         "imports": {
@@ -25,7 +25,7 @@
       }
     </script>
     <link rel="shortcut icon" href="./images/favicon.png" type="image/x-icon" />
-    <script src="./spin-wheel.js?v=spiral1" type="module" defer></script>
+    <script src="./spin-wheel.js?v=layout1" type="module" defer></script>
   </head>
   <body>
     <!-- ===== background layer ===== -->
@@ -50,12 +50,12 @@
         <div id="$wheelRotor" class="spin-wheel-rotor"></div>
         <div id="$wheelHub" class="spin-wheel-hub" aria-hidden="true"></div>
 
-        <!-- Same box as in helpers/wheel-pointer.js -->
-        <svg class="spin-wheel-pointer" viewBox="-24 -24 288 288" aria-hidden="true">
-          <g id="$wheelPointer">
-            <path d="M112 3a8 8 0 0 1 16 0Q127 14 120 28Q113 14 112 3Z" />
-            <circle cx="120" cy="3" r="3" />
-          </g>
+        <!-- An element of its own above everything. It is drawn in the units of
+             helpers/wheel-pointer.js, with spare room on every side -->
+        <svg id="$wheelPointer" class="spin-wheel-pointer" viewBox="104 -10 32 44" aria-hidden="true">
+          <path class="spin-wheel-pointer-shadow" d="M112 5a8 8 0 0 1 16 0Q127 16 120 30Q113 16 112 5Z" />
+          <path d="M112 3a8 8 0 0 1 16 0Q127 14 120 28Q113 14 112 3Z" />
+          <circle cx="120" cy="3" r="3" />
         </svg>
       </div>
 
@@ -66,6 +66,15 @@
       >
         КРУТИТЬ!
       </button>
+
+      <!-- To compare two layouts of the sectors, until one is chosen -->
+      <label class="setting-row spin-wheel-variant">
+        <span>Числа у края</span>
+        <span class="toggle">
+          <input type="checkbox" id="$toggleNumbersOutside" />
+          <span class="toggle-slider"></span>
+        </span>
+      </label>
 
       <!-- Result popup -->
       <div id="$spinResult" class="spin-result" hidden>

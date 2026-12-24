@@ -46,7 +46,7 @@ const SECTOR_DEG = 360 / SECTORS.length;
 const pointer = new WheelPointer(SECTORS.length, SECTOR_DEG / 2);
 
 function drawPointer() {
-  $wheelPointer.setAttribute('transform', `rotate(${-pointer.lean} 120 3)`);
+  $wheelPointer.style.rotate = `${-pointer.lean}deg`;
 }
 
 // ===== Motion blur =====
@@ -246,6 +246,12 @@ function init() {
 }
 
 function bindEvents() {
+  $toggleNumbersOutside.addEventListener('change', () => {
+    $wheelRotor.classList.toggle(
+      'numbers-outside',
+      $toggleNumbersOutside.checked,
+    );
+  });
   $btnSpin.addEventListener('click', spin);
   $spinResult.addEventListener('click', () => {
     $spinResult.hidden = true;
