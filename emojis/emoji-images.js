@@ -29,6 +29,13 @@ const CLAUDE_SHARED_IMAGES = {
   plants: new Set(['🌸', '🌻', '🍄', '🌺', '🍇', '🍓', '🌴', '🍋', '🌽', '🍒', '🌾', '🍑']),
 };
 
+// The classic deck has its own drawings for these symbols. The files keep the
+// old names: players may have the old symbols as their avatars.
+const CLASSIC_FILE_NAMES = {
+  '🛖': '🏠',
+  '😎': '🕶️',
+};
+
 export function getEmojiImageUrl(emoji, setKey) {
   if (setKey === 'claudeSet') {
     for (const [folder, symbols] of Object.entries(CLAUDE_SHARED_IMAGES)) {
@@ -53,5 +60,6 @@ export function getEmojiImageUrl(emoji, setKey) {
       : ['🌪️', '🛡️', '🪞'].includes(emoji) ? '?v=hud3'
       : ['🏆', '🔥'].includes(emoji) ? '?v=stats3' : ''
     : folder === 'insects' ? '?v=insects3' : '';
-  return `./images/emojis/${folder}/${encodeURIComponent(emoji)}.png${version}`;
+  const name = (setKey === 'classicSet' && CLASSIC_FILE_NAMES[emoji]) || emoji;
+  return `./images/emojis/${folder}/${encodeURIComponent(name)}.png${version}`;
 }

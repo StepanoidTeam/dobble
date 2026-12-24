@@ -70,6 +70,16 @@ test('classic and Claude each have 57 existing custom PNGs', () => {
   assert.match(getEmojiImageUrl('🐙', 'claudeSet'), /\/classic\//);
 });
 
+test('the classic smiley and igloo keep their own drawings', () => {
+  const name = (emoji, key) => decodeURIComponent(getEmojiImageUrl(emoji, key));
+  assert.match(name('😎', 'classicSet'), /🕶️\.png/);
+  assert.match(name('😎', 'claudeSet'), /😎\.png/);
+  assert.match(name('🛖', 'classicSet'), /🏠\.png/);
+  // Old avatars
+  assert.match(name('🕶️', 'classicSet'), /🕶️\.png/);
+  assert.match(name('🏠', 'classicSet'), /🏠\.png/);
+});
+
 test('insects deck contains 21 distinct custom images and supports five symbols per card', () => {
   const { symbols } = EMOJI_SETS.find(set => set.key === 'insectsSet');
   assert.equal(symbols.length, 21);
