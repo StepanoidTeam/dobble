@@ -30,7 +30,7 @@
   backdrop-filter: blur(3px);
 
   .stat-icon {
-    font-size: 40px;
+    font-size: clamp(40px, 10vh, 80px); /* a low screen has no room for big ones */
     display: block;
     width: 1em;
     height: 1em;
@@ -44,8 +44,30 @@
   }
 
   .stat-label {
-    font-size: 13px;
-    opacity: 0.7;
+    font-size: clamp(14px, 4.4vw, 17px);
+    line-height: 1.15;
+    opacity: 0.8;
     text-align: center;
+  }
+}
+
+/* A phone on its side: one row of numbers, one row of buttons */
+@media (orientation: landscape) and (max-height: 480px) {
+  #\$screenGameOver {
+    padding: 12px 20px;
+    gap: 16px;
+
+    .stats {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      width: min(100%, 720px);
+    }
+
+    .stat-icon {
+      font-size: 64px;
+    }
+
+    & > .flex-col {
+      flex-direction: row;
+    }
   }
 }

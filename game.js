@@ -177,7 +177,8 @@ const Game = {
     this.createFlashOverlay();
     Tutorial.init({
       $flashOverlay: this.$flashOverlay,
-      onExit: () => this.closeTutorial($screenStart),
+      onExit: () => this.closeTutorial(this.$tutorialReturnTo),
+      onMenu: () => this.closeTutorial($screenStart),
       onPlay: () => this.closeTutorial($screenPlayType),
     });
     initI18n(() => this.onLangApplied());
@@ -391,7 +392,9 @@ const Game = {
       .addEventListener('change', (e) => {
         this.selectedMode = e.target.value;
       });
-    $btnHowTo.addEventListener('click', () => this.openTutorial());
+    $btnHowTo.addEventListener('click', () =>
+      this.openTutorial($screenPlayType),
+    );
     $btnOpenSettings.addEventListener('click', () => this.openSettings());
     $btnGameMenu.addEventListener('click', () => this.openGameMenu());
     $btnCloseSettings.addEventListener('click', () => this.closeSettings());
@@ -590,7 +593,8 @@ const Game = {
     $btnOfferTutorial.focus();
   },
 
-  openTutorial() {
+  openTutorial($returnTo = $screenStart) {
+    this.$tutorialReturnTo = $returnTo;
     localStorage.setItem(TUTORIAL_OFFERED_KEY, 'true');
     this.showScreen($screenTutorial);
     Tutorial.start(this.getLayoutOptions());

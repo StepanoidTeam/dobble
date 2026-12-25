@@ -12,7 +12,7 @@
       content="black-translucent"
     />
     <title data-i18n="game.title">Dobble</title>
-    <link rel="stylesheet" href="style.css?v=sticky1" />
+    <link rel="stylesheet" href="style.css?v=big1" />
     <link rel="shortcut icon" href="./images/favicon.png" type="image/x-icon" />
     <script type="importmap">
       {
@@ -45,7 +45,7 @@
           "./abilities/support.js": "./abilities/support.js?v=ring1",
           "./abilities/index.js": "./abilities/index.js?v=debuffs9",
           "./leaderboard.js": "./leaderboard.js?v=safe1",
-          "./tutorial.js": "./tutorial.js?v=layout3",
+          "./tutorial.js": "./tutorial.js?v=menu1",
           "./helpers/logo-animations.js": "./helpers/logo-animations.js?v=mascot1",
           "./helpers/confetti.js": "./helpers/confetti.js?v=confetti2",
           "./helpers/card-animations.js": "./helpers/card-animations.js?v=debuffs9",
@@ -61,7 +61,7 @@
         }
       }
     </script>
-    <script src="./game.js?v=safe1" type="module" defer></script>
+    <script src="./game.js?v=menu1" type="module" defer></script>
   </head>
   <body>
     <!-- Pictures of the deck are loading, does not block anything -->
@@ -119,11 +119,6 @@
           <span aria-hidden="true">⚙️</span>
           <span data-i18n="btn.settings">Настройки</span>
         </button>
-
-        <button id="$btnHowTo" class="btn-secondary">
-          <span aria-hidden="true">🤨</span>
-          <span data-i18n="btn.howto">Как играть?</span>
-        </button>
       </div>
     </div>
 
@@ -151,6 +146,11 @@
           >
         </button>
       </div>
+
+      <button id="$btnHowTo" class="btn-secondary">
+        <span aria-hidden="true">🤨</span>
+        <span data-i18n="btn.howto">Как играть?</span>
+      </button>
 
       <button id="$btnPlayTypeBack" class="btn-secondary" data-i18n="btn.back">
         Назад
@@ -938,22 +938,22 @@
       <h2 id="$gameOverTitle" class="game-over-title">Отлично!</h2>
       <div class="stats">
         <div class="stat flex-col items-center gap-1">
-          <img class="stat-icon" src="./images/emojis/stats/⭐.png" alt="" aria-hidden="true" width="40" height="40" draggable="false" />
+          <img class="stat-icon" src="./images/emojis/stats/⭐.png" alt="" aria-hidden="true" width="80" height="80" draggable="false" />
           <span class="stat-value" id="$finalScore">0</span>
           <span class="stat-label" data-i18n="stat.score">Очки</span>
         </div>
         <div class="stat flex-col items-center gap-1">
-          <img class="stat-icon" src="./images/emojis/stats/⏱️.png" alt="" aria-hidden="true" width="40" height="40" draggable="false" />
+          <img class="stat-icon" src="./images/emojis/stats/⏱️.png" alt="" aria-hidden="true" width="80" height="80" draggable="false" />
           <span class="stat-value" id="$finalTime">0:00</span>
           <span class="stat-label" data-i18n="stat.time">Время</span>
         </div>
         <div class="stat flex-col items-center gap-1">
-          <img class="stat-icon" src="./images/emojis/classic/🏆.png?v=stats3" alt="" aria-hidden="true" width="40" height="40" draggable="false" />
+          <img class="stat-icon" src="./images/emojis/classic/🏆.png?v=stats3" alt="" aria-hidden="true" width="80" height="80" draggable="false" />
           <span class="stat-value" id="$finalBest">0:00</span>
           <span class="stat-label" data-i18n="stat.best">Лучшее среднее</span>
         </div>
         <div class="stat flex-col items-center gap-1">
-          <img class="stat-icon" src="./images/emojis/classic/🔥.png?v=stats3" alt="" aria-hidden="true" width="40" height="40" draggable="false" />
+          <img class="stat-icon" src="./images/emojis/classic/🔥.png?v=stats3" alt="" aria-hidden="true" width="80" height="80" draggable="false" />
           <span class="stat-value" id="$finalStreak">0</span>
           <span class="stat-label" data-i18n="stat.streak">Лучший стрик</span>
         </div>

@@ -75,14 +75,14 @@ export const Tutorial = {
   warningTimer: null,
   timerAnimation: null,
 
-  init({ $flashOverlay, onExit, onPlay }) {
+  init({ $flashOverlay, onExit, onMenu, onPlay }) {
     this.$flashOverlay = $flashOverlay;
-    this.bindEvents(onExit, onPlay);
+    this.bindEvents(onExit, onMenu, onPlay);
   },
 
-  bindEvents(onExit, onPlay) {
+  bindEvents(onExit, onMenu, onPlay) {
     $btnTutorialExit.addEventListener('click', () => onExit());
-    $btnTutorialMenu.addEventListener('click', () => onExit());
+    $btnTutorialMenu.addEventListener('click', () => onMenu());
     $btnTutorialPlay.addEventListener('click', () => onPlay());
     $tutorialMascot.addEventListener('click', () => {
       pokeMascot($tutorialMascotIcon, $tutorialMascotBody);

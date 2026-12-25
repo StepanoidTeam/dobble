@@ -48,6 +48,7 @@
 /* ===== Start Screen ===== */
 #\$screenStart {
   gap: 20px;
+  justify-content: safe center; /* otherwise the top of a long menu cannot be reached */
   overflow-y: auto;
 
   & > * {
