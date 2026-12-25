@@ -36,6 +36,25 @@ export function getMatchIndex($circle) {
   return getEmojis($circle).findIndex(($el) => symbols.has($el.dataset.symbol));
 }
 
+// Every debuff hides the match a little better than the other symbols.
+// play(matchIndex) starts the animations that depend on it and returns them.
+// When the match becomes another one, they continue with it from the same moment.
+export function trackMatch($circle, state, play) {
+  const startedAt = performance.now() - state.elapsed;
+  let animations = play(getMatchIndex($circle));
+  state.retarget = () => {
+    for (const animation of animations) animation.cancel();
+    animations = play(getMatchIndex($circle));
+    for (const animation of animations) {
+      animation.currentTime = performance.now() - startedAt;
+    }
+  };
+  return () => {
+    state.retarget = null;
+    for (const animation of animations) animation.cancel();
+  };
+}
+
 export function createImage(emoji, className = '') {
   const $img = document.createElement('img');
   $img.src = getEmojiImageUrl(emoji, 'classicSet');
@@ -70,19 +89,27 @@ export function placeAt($el, { x, y, rotate, scale }) {
   if (scale !== undefined) $el.style.scale = scale;
 }
 
-// from → to, hold, then back to from. All times are in ms.
+// from → to, hold, then back to from, which is reached at end. All times are in ms.
 export function animateInOut(
   $el,
   from,
   to,
-  { duration, start = 0, enter = 500, exit = 500, easing = 'ease-in-out' },
+  {
+    duration,
+    start = 0,
+    end = duration,
+    enter = 500,
+    exit = 500,
+    easing = 'ease-in-out',
+  },
 ) {
   return $el.animate(
     [
       { ...from, offset: 0 },
       { ...from, offset: start / duration, easing },
       { ...to, offset: (start + enter) / duration },
-      { ...to, offset: (duration - exit) / duration, easing },
+      { ...to, offset: (end - exit) / duration, easing },
+      { ...from, offset: end / duration },
       { ...from, offset: 1 },
     ],
     { duration },

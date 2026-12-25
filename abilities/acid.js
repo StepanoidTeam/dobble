@@ -1,11 +1,13 @@
 // ===== Acid Ability =====
 
+import { animateInOut, getEmojis, trackMatch } from './effect-utils.js';
+
 export const DURATION_MS = 6000;
 export const COOLDOWN_MS = 8000;
 export const ICON = '🫟';
 export const KEY = 'acid';
 
-export function animate($circle) {
+export function animate($circle, state = { elapsed: 0 }) {
   // Hue-rotate + saturate cycling on the whole card
   $circle.animate(
     [
@@ -65,4 +67,17 @@ export function animate($circle) {
       { duration: 600, iterations: Math.ceil(DURATION_MS / 600), delay },
     );
   });
+
+  // Acid eats into the symbols, the match dissolves most of all
+  return trackMatch($circle, state, (matchIndex) =>
+    getEmojis($circle).map(($el, i) => {
+      const isMatch = i === matchIndex;
+      return animateInOut(
+        $el,
+        { opacity: 1 },
+        { opacity: isMatch ? 0.3 : 0.8 },
+        { duration: DURATION_MS, end: DURATION_MS - (isMatch ? 0 : 900), enter: 900 },
+      );
+    }),
+  );
 }

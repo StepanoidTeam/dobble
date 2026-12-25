@@ -1,5 +1,11 @@
 import { t } from '../helpers/i18n.js';
 import { getEmojiImageUrl } from '../emojis/emoji-images.js';
+import {
+  animateInOut,
+  getEmojis,
+  getSymbolElement,
+  trackMatch,
+} from './effect-utils.js';
 
 export const DURATION_MS = 5000;
 export const COOLDOWN_MS = 10000;
@@ -148,6 +154,25 @@ export function animate($circle, state, onBreak) {
     [clear, { ...frozen, offset: 0.05 }, { ...frozen, offset: 0.82 }, clear],
     { duration: DURATION_MS },
   );
+  // The ice is the thickest over the match
+  const stopTracking = trackMatch($circle, state, (matchIndex) =>
+    getEmojis($circle).map(($el, i) => {
+      const isMatch = i === matchIndex;
+      return animateInOut(
+        getSymbolElement($el),
+        { opacity: 1, filter: 'blur(0em) brightness(1)' },
+        isMatch
+          ? { opacity: 0.3, filter: 'blur(0.07em) brightness(1.5)' }
+          : { opacity: 0.85, filter: 'blur(0em) brightness(1.1)' },
+        {
+          duration: DURATION_MS,
+          end: DURATION_MS - (isMatch ? 0 : 400),
+          enter: 250,
+          exit: 700,
+        },
+      );
+    }),
+  );
   $ice.addEventListener('click', (event) => {
     event.preventDefault();
     event.stopPropagation();
@@ -178,6 +203,7 @@ export function animate($circle, state, onBreak) {
     }
   });
   return () => {
+    stopTracking();
     $ice.remove();
     $label.remove();
     // the last flakes melt in the air

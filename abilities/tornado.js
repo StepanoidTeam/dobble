@@ -1,5 +1,7 @@
 // ===== Tornado Ability =====
 
+import { getEmojis, randomBetween, trackMatch } from './effect-utils.js';
+
 export const DURATION_MS = 5000;
 export const COOLDOWN_MS = 5000;
 export const ICON = '🌪️';
@@ -7,7 +9,9 @@ export const KEY = 'tornado';
 
 const SETTLE_MS = 150; // still symbols right before the end
 
-export function animate($circle) {
+const MATCH_SPIN = { turns: 8, delay: 0, end: DURATION_MS - SETTLE_MS };
+
+export function animate($circle, state) {
   // Card spins — smooth deceleration
   $circle.animate(
     [
@@ -31,24 +35,29 @@ export function animate($circle) {
     { duration: DURATION_MS / 2 },
   );
 
-  // Each emoji spins individually. Whatever the delay, it makes whole turns
-  // and slows down to its own angle before the effect ends.
-  const $$emojis = $circle.querySelectorAll('.emoji-item');
-  $$emojis.forEach(($el) => {
-    const baseRotate = parseFloat($el.style.rotate) || 0;
-    const spinDeg = 360 * (Math.random() < 0.5 ? 2 : 3);
-    const delay = Math.random() * DURATION_MS * 0.3;
-
-    $el.animate(
-      [
-        { rotate: `${baseRotate - spinDeg}deg` },
-        { rotate: `${baseRotate}deg` },
-      ],
-      {
-        duration: DURATION_MS - delay - SETTLE_MS,
-        delay,
-        easing: 'cubic-bezier(0.3, 0.1, 0.2, 1)',
-      },
-    );
-  });
+  // Each emoji spins individually, makes whole turns and slows down to its own
+  // angle. The match spins faster and settles last.
+  const spins = getEmojis($circle).map(($el) => ({
+    $el,
+    baseRotate: parseFloat($el.style.rotate) || 0,
+    turns: Math.random() < 0.5 ? 2 : 3,
+    delay: Math.random() * DURATION_MS * 0.2,
+    end: DURATION_MS * randomBetween(0.7, 0.86),
+  }));
+  return trackMatch($circle, state, (matchIndex) =>
+    spins.map(({ $el, baseRotate, ...spin }, i) => {
+      const { turns, delay, end } = i === matchIndex ? MATCH_SPIN : spin;
+      return $el.animate(
+        [
+          { rotate: `${baseRotate - 360 * turns}deg` },
+          { rotate: `${baseRotate}deg` },
+        ],
+        {
+          duration: end - delay,
+          delay,
+          easing: 'cubic-bezier(0.3, 0.1, 0.2, 1)',
+        },
+      );
+    }),
+  );
 }

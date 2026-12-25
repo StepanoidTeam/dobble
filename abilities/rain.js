@@ -8,12 +8,14 @@ import {
   createLabel,
   createLayer,
   getEmojis,
+  getMatchIndex,
   getSegmentDistance,
   getSymbolElement,
   listenRubs,
   placeAt,
   randomBetween,
   syncAnimations,
+  trackMatch,
 } from './effect-utils.js';
 
 export const DURATION_MS = 8000;
@@ -28,6 +30,7 @@ const SPLASH_MS = 160;
 const SOAK_MS = 650;
 const DISSOLVE_MS = 900;
 const DRY_MS = 900;
+const EARLY_MS = 700; // the wrong symbols dry so much earlier
 const WIPE_MS = 260;
 const WIPE_RADIUS = 13; // % of the card, about half a symbol
 const DRY = 'blur(0em) saturate(1)';
@@ -51,7 +54,12 @@ function createDrops($circle) {
       y: 50 + Math.sin(angle) * randomBetween(12, 40),
     });
   }
-  return Random.shuffle(targets).map((target, i) => ({
+  // The match gets wet first
+  const matchIndex = getMatchIndex($circle);
+  const order = Random.shuffle(targets).sort(
+    (a, b) => (b.emojiIndex === matchIndex) - (a.emojiIndex === matchIndex),
+  );
+  return order.map((target, i) => ({
     ...target,
     start: i * DROP_INTERVAL_MS,
     size: randomBetween(24, 32),
@@ -137,33 +145,44 @@ export function animate($circle, state, onBreak) {
 
     const $item = $$emojis[drop.emojiIndex];
     if (!$item || state.wiped.has(drop.emojiIndex)) continue;
-    const timing = {
-      duration: DURATION_MS,
-      start: drop.start + FALL_MS,
-      enter: DISSOLVE_MS,
-      exit: DRY_MS,
-      easing: 'ease-out',
-    };
     const $symbol = getSymbolElement($item);
     // The paint spreads over the wet paper
     const $stain = $item.cloneNode(true);
     $stain.className = 'fx-stain';
     $stains.append($stain);
-    const spreading = animateInOut(
-      $stain,
-      { transform: 'scale(1)', opacity: 0, filter: 'blur(0.03em)' },
-      { transform: 'scale(1.75)', opacity: 0.7, filter: 'blur(0.17em)' },
-      timing,
-    );
-    const fading = animateInOut(
-      $symbol,
-      { filter: DRY, opacity: 1 },
-      { filter: 'blur(0.08em) saturate(0.65)', opacity: 0.6 },
-      timing,
-    );
-    const smears = [spreading, fading, splashing];
-    wetSpots.push({ ...drop, $symbol, $stain, $splash, smears });
+    wetSpots.push({ ...drop, $symbol, $stain, $splash, splashing, smears: [] });
   }
+  // The match dissolves most of all and dries last
+  const stopTracking = trackMatch($circle, state, (matchIndex) =>
+    wetSpots.flatMap((spot) => {
+      if (state.wiped.has(spot.emojiIndex)) return [];
+      const isMatch = spot.emojiIndex === matchIndex;
+      const timing = {
+        duration: DURATION_MS,
+        start: spot.start + FALL_MS,
+        end: DURATION_MS - (isMatch ? 0 : EARLY_MS),
+        enter: DISSOLVE_MS,
+        exit: DRY_MS,
+        easing: 'ease-out',
+      };
+      const spreading = animateInOut(
+        spot.$stain,
+        { transform: 'scale(1)', opacity: 0, filter: 'blur(0.03em)' },
+        { transform: 'scale(1.75)', opacity: 0.7, filter: 'blur(0.17em)' },
+        timing,
+      );
+      const fading = animateInOut(
+        spot.$symbol,
+        { filter: DRY, opacity: 1 },
+        isMatch
+          ? { filter: 'blur(0.13em) saturate(0.5)', opacity: 0.35 }
+          : { filter: 'blur(0.08em) saturate(0.65)', opacity: 0.6 },
+        timing,
+      );
+      spot.smears = [spreading, fading, spot.splashing];
+      return [spreading, fading];
+    }),
+  );
   syncAnimations($drops, state.elapsed);
 
   // The smearing is cancelled, not just covered by a newer animation:
@@ -212,6 +231,7 @@ export function animate($circle, state, onBreak) {
   return () => {
     clearTimeout(finishTimer);
     stopListening();
+    stopTracking();
     for (const $layer of [$stains, $puddles, $drops, $tip]) $layer.remove();
   };
 }

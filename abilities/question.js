@@ -12,6 +12,7 @@ import {
   getEmojis,
   getSymbolElement,
   randomBetween,
+  trackMatch,
 } from './effect-utils.js';
 
 export const DURATION_MS = 4500;
@@ -21,6 +22,7 @@ export const KEY = 'question';
 
 const FLIP_MS = 160;
 const FLIP_INTERVAL_MS = 60;
+const EARLY_MS = [350, 900]; // the wrong symbols open so much earlier
 const ROCK_MS = 950;
 const ROCK_DEG = 12;
 const MARK_SIZE = 128;
@@ -84,33 +86,15 @@ async function colorMark($mark, $symbol) {
   }
 }
 
-export function animate($circle) {
+export function animate($circle, state) {
   // The mark lives inside the symbol: taps, hints and mistakes work as usual
-  const $$marks = getEmojis($circle).map(($item, i) => {
+  const flips = getEmojis($circle).map(($item, i) => {
     const $symbol = getSymbolElement($item);
     const $mark = createCanvas(MARK_SIZE);
     $mark.className = 'fx-question';
     $item.append($mark);
     colorMark($mark, $symbol);
 
-    const start = i * FLIP_INTERVAL_MS;
-    animateInOut(
-      $symbol,
-      { transform: 'scaleX(1)' },
-      { transform: 'scaleX(0)' },
-      { duration: DURATION_MS, start, enter: FLIP_MS, exit: FLIP_MS },
-    );
-    animateInOut(
-      $mark,
-      { transform: 'scaleX(0)' },
-      { transform: 'scaleX(1)' },
-      {
-        duration: DURATION_MS,
-        start: start + FLIP_MS,
-        enter: FLIP_MS,
-        exit: FLIP_MS * 2,
-      },
-    );
     // Marks rock slowly, each at its own pace
     const angle = -parseFloat($item.style.rotate) || 0;
     const side = i % 2 ? 1 : -1;
@@ -127,7 +111,43 @@ export function animate($circle) {
         easing: 'ease-in-out',
       },
     );
-    return $mark;
+    return {
+      $symbol,
+      $mark,
+      start: (i + 1) * FLIP_INTERVAL_MS,
+      end: DURATION_MS - randomBetween(...EARLY_MS),
+    };
   });
-  return () => $$marks.forEach(($mark) => $mark.remove());
+
+  // The match turns first and opens last
+  const stopTracking = trackMatch($circle, state, (matchIndex) =>
+    flips.flatMap(({ $symbol, $mark, ...times }, i) => {
+      const { start, end } =
+        i === matchIndex ? { start: 0, end: DURATION_MS } : times;
+      return [
+        animateInOut(
+          $symbol,
+          { transform: 'scaleX(1)' },
+          { transform: 'scaleX(0)' },
+          { duration: DURATION_MS, start, end, enter: FLIP_MS, exit: FLIP_MS },
+        ),
+        animateInOut(
+          $mark,
+          { transform: 'scaleX(0)' },
+          { transform: 'scaleX(1)' },
+          {
+            duration: DURATION_MS,
+            start: start + FLIP_MS,
+            end: end - FLIP_MS,
+            enter: FLIP_MS,
+            exit: FLIP_MS,
+          },
+        ),
+      ];
+    }),
+  );
+  return () => {
+    stopTracking();
+    for (const { $mark } of flips) $mark.remove();
+  };
 }

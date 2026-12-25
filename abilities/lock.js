@@ -6,6 +6,8 @@ import {
   createLabel,
   createLayer,
   createShade,
+  getEmojis,
+  getMatchIndex,
   syncAnimations,
 } from './effect-utils.js';
 
@@ -31,6 +33,7 @@ const KEY_INTERVAL_MS = 120;
 const UNWIND_MS = 750;
 const UNWIND_INTERVAL_MS = 90;
 const UNWIND_STEPS = 12;
+const TURN_MS = 300;
 // Each chain falls from its own side, all of them cross in the center.
 // side: the end of the chain it is pulled off by when the lock opens
 const CHAINS = [
@@ -38,6 +41,23 @@ const CHAINS = [
   { angle: -45, from: [95, -95], side: 1 },
   { angle: 0, from: [0, -130], side: -1 },
 ];
+
+// All chains turn a little, so that one of them always lies on the match.
+// The match in the center is under the padlock anyway.
+function getChainsTurn($circle) {
+  const $match = getEmojis($circle)[getMatchIndex($circle)];
+  if (!$match) return 0;
+  const x = parseFloat($match.style.left) - 50;
+  const y = parseFloat($match.style.top) - 50;
+  if (Math.hypot(x, y) < 5) return 0;
+  const angle = (Math.atan2(y, x) * 180) / Math.PI;
+  // A chain is a line: the same after a half turn
+  const turns = CHAINS.map((chain) => {
+    const turn = (angle - chain.angle + 720) % 180;
+    return turn > 90 ? turn - 180 : turn;
+  });
+  return turns.reduce((a, b) => (Math.abs(b) < Math.abs(a) ? b : a));
+}
 
 // Links get shorter and darker towards the rim, as if the chain goes
 // around the card and closes behind it. Fewer links are bigger links.
@@ -159,6 +179,11 @@ export function animate($circle, state, onBreak) {
   const $svg = document.createElementNS(SVG_NS, 'svg');
   $svg.setAttribute('viewBox', '0 0 100 100');
   $svg.setAttribute('aria-hidden', 'true');
+  $svg.style.rotate = `${getChainsTurn($circle)}deg`;
+  state.retarget = () => {
+    $svg.style.transition = `rotate ${TURN_MS}ms ease-out`;
+    $svg.style.rotate = `${getChainsTurn($circle)}deg`;
+  };
   CHAINS.forEach((chain, i) => {
     const $chain = drawChain(chain);
     $svg.append($chain);

@@ -7,6 +7,7 @@ import {
   getSymbolElement,
   randomBetween,
   syncAnimations,
+  trackMatch,
 } from './effect-utils.js';
 
 export const DURATION_MS = 7000;
@@ -18,6 +19,7 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 const CRUMB_COUNT = 34;
 const STEAM_COUNT = 7;
 const STEAM_MS = 2300;
+const EARLY_MS = 700; // the wrong symbols come out so much earlier
 const PLAIN =
   'grayscale(0) brightness(1) sepia(0) saturate(1) hue-rotate(0deg) drop-shadow(0 0 0 #ffe9bd00)';
 // The light lower edge presses chips into the dough
@@ -94,14 +96,18 @@ export function animate($circle, state) {
   for (const $layer of [$dough, $dome, $steam]) {
     animateInOut($layer, { opacity: 0 }, { opacity: 1 }, timing);
   }
-  for (const $el of getEmojis($circle)) {
-    animateInOut(
-      getSymbolElement($el),
-      { filter: PLAIN },
-      { filter: CHOCOLATE },
-      timing,
-    );
-  }
+  // The match sinks into the dough deeper and comes out last
+  const stopTracking = trackMatch($circle, state, (matchIndex) =>
+    getEmojis($circle).map(($el, i) => {
+      const isMatch = i === matchIndex;
+      return animateInOut(
+        getSymbolElement($el),
+        { filter: PLAIN, opacity: 1 },
+        { filter: CHOCOLATE, opacity: isMatch ? 0.4 : 1 },
+        { ...timing, end: DURATION_MS - (isMatch ? 0 : EARLY_MS) },
+      );
+    }),
+  );
   // The dough rises
   animateInOut(
     $circle,
@@ -112,6 +118,7 @@ export function animate($circle, state) {
   syncAnimations($steam, state.elapsed);
 
   return () => {
+    stopTracking();
     $dough.remove();
     $dome.remove();
     $steam.remove();

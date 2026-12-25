@@ -7,6 +7,7 @@ import {
   getEmojis,
   randomBetween,
   syncAnimations,
+  trackMatch,
 } from './effect-utils.js';
 
 export const DURATION_MS = 8000;
@@ -21,6 +22,10 @@ const DRIFT_MS = 600;
 const JOIN_MS = 450;
 const DRIFT_DISTANCE = 9; // % of the card
 const MAX_TURN_DEG = 9;
+// The piece with the match goes farther and comes back last
+const MATCH_DRIFT = 1.45;
+const MATCH_TURN_DEG = 14;
+const EARLY_MS = 500;
 const CUT_ATTEMPTS = 4000;
 const MAX_CUT_SHIFT = 26;
 
@@ -171,13 +176,20 @@ function isOnPiece($el, { polygon }, cuts) {
   );
 }
 
-function driftApart($part, { dx, dy, turn }, cutEnd) {
-  showBetween($part, cutEnd, DURATION_MS);
-  animateInOut(
+function driftApart($part, { dx, dy, turn }, cutEnd, isMatch) {
+  const far = isMatch ? MATCH_DRIFT : 1;
+  const angle = isMatch ? Math.sign(turn) * MATCH_TURN_DEG : turn;
+  return animateInOut(
     $part,
     { transform: 'none' },
-    { transform: `translate(${dx}%, ${dy}%) rotate(${turn}deg)` },
-    { duration: DURATION_MS, start: cutEnd, enter: DRIFT_MS, exit: JOIN_MS },
+    { transform: `translate(${dx * far}%, ${dy * far}%) rotate(${angle}deg)` },
+    {
+      duration: DURATION_MS,
+      start: cutEnd,
+      end: DURATION_MS - (isMatch ? 0 : EARLY_MS),
+      enter: DRIFT_MS,
+      exit: JOIN_MS,
+    },
   );
 }
 
@@ -210,9 +222,21 @@ export function animate($circle, state) {
       ...$$symbols.filter(($el) => isOnPiece($el, piece, state.cuts)),
     );
     holders.push($holder);
-    for (const $part of [$piece, $holder]) driftApart($part, piece, cutEnd);
+    for (const $part of [$piece, $holder]) {
+      showBetween($part, cutEnd, DURATION_MS);
+    }
   }
   $layer.append(...papers, ...holders);
+  const $$emojis = getEmojis($circle);
+  const stopTracking = trackMatch($circle, state, (matchIndex) => {
+    const $match = $$emojis[matchIndex];
+    return state.pieces.flatMap((piece, i) => {
+      const isMatch = !!$match && isOnPiece($match, piece, state.cuts);
+      return [papers[i], holders[i]].map(($part) =>
+        driftApart($part, piece, cutEnd, isMatch),
+      );
+    });
+  });
 
   const $cuts = document.createElementNS(SVG_NS, 'svg');
   $cuts.setAttribute('class', 'fx-cuts');
@@ -261,5 +285,8 @@ export function animate($circle, state) {
 
   syncAnimations($layer, state.elapsed);
   $layer.addEventListener('click', (event) => forwardTap(event, $circle));
-  return () => $layer.remove();
+  return () => {
+    stopTracking();
+    $layer.remove();
+  };
 }

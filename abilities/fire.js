@@ -11,6 +11,7 @@ import {
   getSymbolElement,
   listenRubs,
   randomBetween,
+  trackMatch,
 } from './effect-utils.js';
 
 export const DURATION_MS = 7000;
@@ -24,12 +25,15 @@ const CLEAN_MS = 300;
 // All sizes are in % of the card circle
 const RUB_RADIUS = 15;
 const SYMBOL_RUB_DISTANCE = 13;
+const MATCH_RUB_DISTANCE = 6; // the soot sticks to it
 const CLEAN_SHARE = 0.75; // the rest of the soot goes away by itself
 const SOOT_CANVAS_SIZE = 360;
 const FLAME_COUNT = 13;
 const EMBER_COUNT = 16;
+const EARLY_MS = 600; // the wrong symbols recover so much earlier
 const PLAIN = 'grayscale(0) brightness(1) drop-shadow(0 0 0 #ff6a0000)';
 const BURNT = 'grayscale(0.85) brightness(0.27) drop-shadow(0 0 2px #ff6a00aa)';
+const BURNT_MATCH = 'grayscale(1) brightness(0.1) drop-shadow(0 0 0 #ff6a0000)';
 
 function paintSoot(ctx) {
   const size = SOOT_CANVAS_SIZE;
@@ -77,6 +81,7 @@ function createSootPoints() {
 export function animate($circle, state, onBreak) {
   const $card = $circle.parentElement;
   state.strokes ??= [];
+  state.cleaned ??= new Set();
   // The glowing edge runs slightly ahead of the char
   const $$layers = ['fx-glow', 'fx-char'].map((className, i) => {
     const $layer = createLayer($circle, className);
@@ -129,32 +134,39 @@ export function animate($circle, state, onBreak) {
     fill: 'both',
   });
 
-  const burntSymbols = [];
-  for (const $el of getEmojis($circle)) {
-    // Lower symbols catch fire first
-    const height = (100 - parseFloat($el.style.top)) / 100;
-    const $symbol = getSymbolElement($el);
-    const burning = animateInOut(
-      $symbol,
-      { filter: PLAIN },
-      { filter: BURNT },
-      {
-        duration: DURATION_MS,
-        start: height * BURN_MS * 0.8,
-        enter: 450,
-        exit: RESTORE_MS,
-      },
-    );
-    burntSymbols.push({
-      $symbol,
-      burning,
-      position: [parseFloat($el.style.left), parseFloat($el.style.top)],
-    });
-  }
+  const burntSymbols = getEmojis($circle).map(($el, index) => ({
+    index,
+    $symbol: getSymbolElement($el),
+    burning: null,
+    isMatch: false,
+    position: [parseFloat($el.style.left), parseFloat($el.style.top)],
+  }));
+  // The match burns blacker than the others and recovers last
+  const stopTracking = trackMatch($circle, state, (matchIndex) =>
+    burntSymbols.flatMap((symbol) => {
+      symbol.isMatch = symbol.index === matchIndex;
+      if (state.cleaned.has(symbol.index)) return [];
+      // Lower symbols catch fire first
+      const height = (100 - symbol.position[1]) / 100;
+      symbol.burning = animateInOut(
+        symbol.$symbol,
+        { filter: PLAIN },
+        { filter: symbol.isMatch ? BURNT_MATCH : BURNT },
+        {
+          duration: DURATION_MS,
+          start: height * BURN_MS * 0.8,
+          end: DURATION_MS - (symbol.isMatch ? 0 : EARLY_MS),
+          enter: 450,
+          exit: RESTORE_MS,
+        },
+      );
+      return [symbol.burning];
+    }),
+  );
 
   function cleanSymbol(symbol) {
-    if (symbol.isClean) return;
-    symbol.isClean = true;
+    if (state.cleaned.has(symbol.index)) return;
+    state.cleaned.add(symbol.index);
     const { filter } = getComputedStyle(symbol.$symbol);
     // Cancelled, not covered: otherwise it could turn black again
     symbol.burning.cancel();
@@ -172,7 +184,8 @@ export function animate($circle, state, onBreak) {
       (point) => getSegmentDistance(point, from, to) > RUB_RADIUS * 0.8,
     );
     for (const symbol of burntSymbols) {
-      if (getSegmentDistance(symbol.position, from, to) < SYMBOL_RUB_DISTANCE) {
+      const reach = symbol.isMatch ? MATCH_RUB_DISTANCE : SYMBOL_RUB_DISTANCE;
+      if (getSegmentDistance(symbol.position, from, to) < reach) {
         cleanSymbol(symbol);
       }
     }
@@ -244,6 +257,7 @@ export function animate($circle, state, onBreak) {
   return () => {
     clearTimeout(finishTimer);
     stopListening();
+    stopTracking();
     for (const $layer of [...$$layers, $flames, $tip]) $layer.remove();
   };
 }

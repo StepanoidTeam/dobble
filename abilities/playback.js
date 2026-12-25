@@ -77,7 +77,8 @@ export class AbilityPlayback {
 
   // A rival has won the round: my card stays, but the match on it is new
   retarget() {
-    if (this.current?.ability.TRACKS_MATCH) this.attach();
+    if (this.current?.retarget) this.current.retarget();
+    else if (this.current?.ability.TRACKS_MATCH) this.attach();
   }
 
   // Can be called again for the current effect: it continues from the same
