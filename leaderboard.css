@@ -1,11 +1,16 @@
 /* ===== Leaderboard Screen ===== */
 #\$screenLeaderboard {
-  padding: 10px;
-  gap: 20px;
+  --lb-gap: 14px;
+
+  /* The same space above and below the title and the button */
+  gap: var(--lb-gap);
+  padding: calc(var(--lb-gap) + env(safe-area-inset-top)) 10px
+    calc(var(--lb-gap) + env(safe-area-inset-bottom));
 }
 
 .lb-title {
   font-size: 28px;
+  line-height: 1;
   color: var(--accent);
   text-shadow: 2px 2px 2px #4b00b9;
   text-transform: uppercase;
@@ -13,12 +18,17 @@
 
 .lb-container {
   width: min(100%, 460px);
-  max-height: 60vh;
+  --lb-header-height: 30px;
+
+  flex: 1;
+  min-height: 0;
+  align-content: start;
   overflow-y: auto;
+  overscroll-behavior: contain;
   background: rgba(20, 8, 36, 0.5);
   border: 1px solid rgba(179, 117, 229, 0.35);
   border-radius: 16px;
-  padding: 8px;
+  padding: 0 8px 8px;
   backdrop-filter: blur(3px);
   display: grid;
   grid-template-columns: auto 1fr auto auto;
@@ -36,14 +46,16 @@
   grid-column: 1 / -1;
   position: sticky;
   top: 0;
-  z-index: 1;
-  padding: 8px 12px;
+  z-index: 2;
+  align-items: center;
+  height: var(--lb-header-height);
+  margin: 0 -8px;
+  padding: 0 20px;
+  background: #3b1d75;
   gap: 8px;
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-
-  backdrop-filter: blur(3px);
 
   .lb-rank {
     text-align: center;
@@ -79,8 +91,17 @@
   }
 
   &.lb-row--me {
-    background: rgba(245, 197, 24, 0.12);
-    border: 1px solid rgba(245, 197, 24, 0.3);
+    /* Never leaves the list: sticks to its upper or lower edge */
+    position: sticky;
+    top: calc(var(--lb-header-height) + 2px);
+    bottom: -5px; /* into the padding of the list */
+    z-index: 1;
+    background: linear-gradient(#ffe566, var(--accent));
+    box-shadow:
+      0 0 0 2px #fff6c9,
+      0 0 14px 2px #f5c518b0,
+      0 3px 8px 2px #1c0a3aa0;
+    color: #3b1d75;
   }
 
   .lb-rank {
@@ -109,6 +130,21 @@
     opacity: 0.6;
     text-align: right;
     white-space: nowrap;
+  }
+}
+
+.lb-row.lb-row--me {
+  .lb-name {
+    font-size: 16px;
+    font-weight: 900;
+  }
+
+  .lb-score {
+    color: inherit;
+  }
+
+  .lb-meta {
+    opacity: 0.85;
   }
 }
 
