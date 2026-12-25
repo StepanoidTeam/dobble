@@ -21,6 +21,7 @@ import { preloadDeck } from './helpers/deck-preloader.js';
 import { getEmojiImageUrl } from './emojis/emoji-images.js';
 import { rankPlayers } from './helpers/mp-rankings.js';
 import { roundUiNumber, renderAvatarHtml } from './helpers/ui-utils.js';
+import { escapeHtml, toSafeNumber } from './helpers/safe-html.js';
 import {
   EMOJI_SET_STORAGE_KEY,
   TIME_PER_CARD_STORAGE_KEY,
@@ -1591,7 +1592,7 @@ const Game = {
       $row.innerHTML = `
         <span class="lobby-player-avatar">${avatarHtml}</span>
         ${isHost ? '<span class="lobby-player-crown">👑</span>' : ''}
-        <span class="lobby-player-name">${playerData.displayName || t('player.anonymous')}</span>
+        <span class="lobby-player-name">${escapeHtml(playerData.displayName || t('player.anonymous'))}</span>
         <span class="lobby-player-status ${statusClass}">${statusEmoji} ${statusText}</span>
       `;
 
@@ -2335,10 +2336,10 @@ const Game = {
       $row.innerHTML = `
         <span class="mp-result-place">${placeIcon}</span>
         <span class="mp-result-avatar">${avatarHtml}</span>
-        <span class="mp-result-name">${data.displayName || t('player.anonymous')}</span>
+        <span class="mp-result-name">${escapeHtml(data.displayName || t('player.anonymous'))}</span>
         <span class="mp-result-cards">
           <span class="mp-result-cards-icon">🃏</span>
-          ${data.cardsWon || 0}
+          ${toSafeNumber(data.cardsWon)}
         </span>
       `;
       $mpResultsList.appendChild($row);

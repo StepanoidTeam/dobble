@@ -14,6 +14,7 @@ import {
   serverTimestamp,
 } from './firebase/firebase.js';
 import { t } from './helpers/i18n.js';
+import { escapeHtml, toSafeNumber } from './helpers/safe-html.js';
 import { Profile } from './profile.js';
 
 const LEADERBOARD_COLLECTION = 'leaderboard';
@@ -128,22 +129,16 @@ export const Leaderboard = {
       const rank = index + 1;
       const medal =
         rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : '';
-      const timePerCard = Math.round(entry.timePerCardMs / 1000);
+      const timePerCard = Math.round(toSafeNumber(entry.timePerCardMs) / 1000);
 
       $row.innerHTML = `
         <span class="lb-rank">${medal || rank}</span>
-        <span class="lb-name">${this.escapeHtml(entry.displayName)}</span>
-        <span class="lb-score">${entry.score}</span>
-        <span class="lb-meta">⏱️${t('timer.seconds', { value: timePerCard })} 🔥${entry.bestStreak || 0} 🃏${entry.cardsPlayed || 0}</span>
+        <span class="lb-name">${escapeHtml(entry.displayName)}</span>
+        <span class="lb-score">${toSafeNumber(entry.score)}</span>
+        <span class="lb-meta">⏱️${t('timer.seconds', { value: timePerCard })} 🔥${toSafeNumber(entry.bestStreak)} 🃏${toSafeNumber(entry.cardsPlayed)}</span>
       `;
 
       $leaderboardList.appendChild($row);
     });
-  },
-
-  escapeHtml(str) {
-    const div = document.createElement('div');
-    div.textContent = str;
-    return div.innerHTML;
   },
 };

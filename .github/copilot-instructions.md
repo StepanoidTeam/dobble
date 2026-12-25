@@ -35,6 +35,7 @@
 - Cache frequently used elements once (in `init()` or at module top-level), never re-query in loops
 - Manipulate classes with `classList.add/remove/toggle/contains`
 - Use `dataset` for reading `data-*` attributes
+- Data written by other players (names, avatars, scores) goes into the page with `textContent`, or through `escapeHtml` / `toSafeNumber` from `helpers/safe-html.js` if it is a part of `innerHTML`
 
 ### Events
 

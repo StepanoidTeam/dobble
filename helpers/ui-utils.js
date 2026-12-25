@@ -3,6 +3,7 @@ import { SeededRandom, cardToSeed } from './seeded-random.js';
 import { DEFAULT_ICON_ROTATION_DEGREES } from '../settings.js';
 import { getEmojiImageUrl } from '../emojis/emoji-images.js';
 import { isAvatarImage } from './avatar-image.js';
+import { escapeHtml } from './safe-html.js';
 
 // ===== Avatar Rendering =====
 // image: the picture uploaded by the player, goes before the emoji
@@ -12,9 +13,9 @@ export function renderAvatarHtml(emoji, useCustomImages = false, image = null) {
   }
   if (useCustomImages && emoji) {
     const url = getEmojiImageUrl(emoji, 'classicSet');
-    if (url) return `<img class="avatar-img" src="${url}" alt="${emoji}">`;
+    if (url) return `<img class="avatar-img" src="${escapeHtml(url)}" alt="${escapeHtml(emoji)}">`;
   }
-  return `<span class="avatar-emoji">${emoji || '👤'}</span>`;
+  return `<span class="avatar-emoji">${escapeHtml(emoji || '👤')}</span>`;
 }
 
 // ===== Generic Emoji → HTML =====

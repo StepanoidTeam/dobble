@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import { rankPlayers } from '../helpers/mp-rankings.js';
+import { escapeHtml, toSafeNumber } from '../helpers/safe-html.js';
 import { getValidOrders } from '../helpers/dobble-math.js';
 
 // Exercise the actual Game methods against tiny DOM and room doubles;
@@ -24,7 +25,7 @@ function element() {
 function client(uid, multiplayer, dispatch) {
   const ctx = {
     console, setTimeout, clearTimeout, rankPlayers, getValidOrders,
-    t: x => x, renderAvatarHtml: ()=>'',
+    t: x => x, renderAvatarHtml: ()=>'', escapeHtml, toSafeNumber,
     DEFAULT_TIME_PER_CARD_MS: 10000, DEFAULT_ICON_ROTATION_DEGREES: 10,
     EMOJI_SETS: ['classicSet','plantsSet'].map(key => ({ key, symbols: Array.from({length:57},(_,i)=>key+i) })),
     Random: { shuffle: x => x },
