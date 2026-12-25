@@ -10,6 +10,7 @@ import {
   serverTimestamp,
 } from './firebase/firebase.js';
 import { EMOJIS_CLASSIC } from './emojis/emojis-classic.js';
+import { isAvatarImage } from './helpers/avatar-image.js';
 
 const PROFILES_COLLECTION = 'profiles';
 const MAX_NAME_LENGTH = 20;
@@ -17,13 +18,14 @@ const MAX_NAME_LENGTH = 20;
 export const Profile = {
   displayName: 'Anonymous',
   avatar: null,
+  avatarImage: null, // uploaded picture, is shown instead of the emoji
 
   // ===== Init =====
   init(onReady) {
     onAuthStateChanged(auth, async (user) => {
       if (user) {
         await this.load();
-        if (onReady) onReady(this.displayName, this.avatar);
+        if (onReady) onReady(this.displayName, this.avatar, this.avatarImage);
       }
     });
   },
@@ -41,6 +43,7 @@ export const Profile = {
         const data = snapshot.data();
         this.displayName = data.displayName || 'Anonymous';
         this.avatar = data.avatar || this.randomAvatar();
+        this.avatarImage = isAvatarImage(data.avatarImage) ? data.avatarImage : null;
         // Backfill avatar for existing profiles
         if (!data.avatar) {
           await setDoc(docRef, { avatar: this.avatar }, { merge: true });
@@ -71,20 +74,43 @@ export const Profile = {
   async updateAvatar(emoji) {
     const user = auth.currentUser;
     if (!user) return;
-    if (!emoji || emoji === this.avatar) return;
+    if (!emoji || (emoji === this.avatar && !this.avatarImage)) return;
 
     this.avatar = emoji;
+    this.avatarImage = null;
 
     try {
       const profileRef = doc(db, PROFILES_COLLECTION, user.uid);
       await setDoc(
         profileRef,
-        { avatar: emoji, updatedAt: serverTimestamp() },
+        { avatar: emoji, avatarImage: null, updatedAt: serverTimestamp() },
         { merge: true },
       );
       console.log('👤 avatar updated', emoji);
     } catch (err) {
       console.error('👤 avatar update failed', err);
+    }
+  },
+
+  // Returns false if the picture could not be saved
+  async updateAvatarImage(image) {
+    const user = auth.currentUser;
+    if (!user || !isAvatarImage(image)) return false;
+
+    this.avatarImage = image;
+
+    try {
+      const profileRef = doc(db, PROFILES_COLLECTION, user.uid);
+      await setDoc(
+        profileRef,
+        { avatarImage: image, updatedAt: serverTimestamp() },
+        { merge: true },
+      );
+      console.log('👤 avatar image updated', image.length);
+      return true;
+    } catch (err) {
+      console.error('👤 avatar image update failed', err);
+      return false;
     }
   },
 

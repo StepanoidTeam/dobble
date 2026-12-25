@@ -12,7 +12,7 @@
       content="black-translucent"
     />
     <title data-i18n="game.title">Dobble</title>
-    <link rel="stylesheet" href="style.css?v=run2-pointer1" />
+    <link rel="stylesheet" href="style.css?v=photo1" />
     <link rel="shortcut icon" href="./images/favicon.png" type="image/x-icon" />
     <script type="importmap">
       {
@@ -21,7 +21,8 @@
           "./settings.js": "./settings.js?v=layout3",
           "./emojis/emojis-classic.js": "./emojis/emojis-classic.js?v=igloo1",
           "./emojis/emoji-images.js": "./emojis/emoji-images.js?v=classic-refresh2",
-          "./multiplayer.js": "./multiplayer.js?v=preload1",
+          "./profile.js": "./profile.js?v=photo1",
+          "./multiplayer.js": "./multiplayer.js?v=photo1",
           "./helpers/room-codes.js": "./helpers/room-codes.js?v=roomwords2",
           "./components/input-range.js": "./components/input-range.js?v=pill1",
           "./helpers/deck.js": "./helpers/deck.js?v=pair1",
@@ -40,7 +41,7 @@
           "./abilities/lock.js": "./abilities/lock.js?v=chains1",
           "./abilities/effect-utils.js": "./abilities/effect-utils.js?v=debuffs10",
           "./abilities/dominant-color.js": "./abilities/dominant-color.js?v=debuffs9",
-          "./abilities/playback.js": "./abilities/playback.js?v=guard1",
+          "./abilities/playback.js": "./abilities/playback.js?v=photo1",
           "./abilities/support.js": "./abilities/support.js?v=ring1",
           "./abilities/index.js": "./abilities/index.js?v=debuffs9",
           "./leaderboard.js": "./leaderboard.js?v=leaders1",
@@ -48,19 +49,19 @@
           "./helpers/logo-animations.js": "./helpers/logo-animations.js?v=mascot1",
           "./helpers/confetti.js": "./helpers/confetti.js?v=confetti2",
           "./helpers/card-animations.js": "./helpers/card-animations.js?v=debuffs9",
-          "./helpers/i18n.js": "./helpers/i18n.js?v=run2",
-          "./helpers/ui-utils.js": "./helpers/ui-utils.js?v=layout3",
+          "./helpers/i18n.js": "./helpers/i18n.js?v=photo1",
+          "./helpers/ui-utils.js": "./helpers/ui-utils.js?v=photo1",
           "./settings-options/index.js": "./settings-options/index.js?v=layout3",
           "./settings-options/card-rotation-option.js": "./settings-options/card-rotation-option.js?v=cardtoggle1",
           "./settings-options/rotate-by-position-option.js": "./settings-options/rotate-by-position-option.js?v=cardtoggle1",
           "./settings-options/custom-emoji-render-option.js": "./settings-options/custom-emoji-render-option.js?v=preload1",
-          "./components/player.js": "./components/player.js?v=debuff1",
+          "./components/player.js": "./components/player.js?v=photo1",
           "./components/card.js": "./components/card.js?v=cardturn1",
           "./components/button-ability.js": "./components/button-ability.js?v=debuffs9"
         }
       }
     </script>
-    <script src="./game.js?v=run2" type="module" defer></script>
+    <script src="./game.js?v=photo1" type="module" defer></script>
   </head>
   <body>
     <!-- Pictures of the deck are loading, does not block anything -->
@@ -778,8 +779,17 @@
 
           <div class="setting-row setting-row-avatar">
             <span class="text-nowrap" data-i18n="settings.avatar">Аватар</span>
+            <button
+              id="$btnAvatarUpload"
+              class="btn-secondary avatar-upload"
+              data-i18n="avatar.upload"
+            >
+              Загрузить
+            </button>
             <div id="$avatarCurrent" class="avatar-current"></div>
+            <input id="$avatarFile" type="file" accept="image/*" hidden />
           </div>
+          <p id="$avatarError" class="avatar-error" role="alert" hidden></p>
           <div class="avatar-picker-grid" id="$avatarGrid">
             <!-- Rendered by JS -->
           </div>

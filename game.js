@@ -33,6 +33,7 @@ import {
   snapTimerSeconds,
 } from './settings.js';
 import { SettingsOptionsManager } from './settings-options/index.js';
+import { editAvatarImage } from './components/avatar-editor.js';
 import { Leaderboard } from './leaderboard.js';
 import { Profile } from './profile.js';
 import { Multiplayer } from './multiplayer.js';
@@ -184,9 +185,9 @@ const Game = {
     this.startPreviewCycle();
     this.updateCardsRemaining();
     this.updateElapsedTime();
-    Profile.init((displayName, avatar) => {
+    Profile.init((displayName) => {
       if ($playerNameInput) $playerNameInput.value = displayName;
-      this.renderAvatarPicker(avatar);
+      this.renderAvatarPicker();
     });
     // Start logo auto-play if on start screen
     if (!$screenStart.hidden) {
@@ -1218,58 +1219,85 @@ const Game = {
   },
 
   // ===== Avatar Picker =====
-  renderAvatarPicker(selectedAvatar) {
-    const $grid = document.getElementById('$avatarGrid');
-    if (!$grid) return;
+  avatarPhoto: null, // stays in the grid after an emoji has been chosen
 
-    $grid.innerHTML = '';
-    EMOJIS_CLASSIC.forEach((emoji) => {
+  renderAvatarPicker() {
+    this.avatarPhoto = Profile.avatarImage ?? this.avatarPhoto;
+
+    const addItem = (emoji, image) => {
       const $btn = document.createElement('button');
       $btn.className = 'avatar-picker-item';
-      $btn.dataset.emoji = emoji;
-      if (emoji === selectedAvatar)
-        $btn.classList.add('avatar-picker-item--selected');
+      if (image) {
+        $btn.dataset.photo = '';
+        $btn.setAttribute('aria-label', t('avatar.mine'));
+      } else {
+        $btn.dataset.emoji = emoji;
+      }
+      $btn.innerHTML = renderAvatarHtml(emoji, this.useCustomEmojiRender, image);
+      $avatarGrid.append($btn);
+    };
 
-      const html = renderAvatarHtml(emoji, this.useCustomEmojiRender);
-      $btn.innerHTML = html;
-      $grid.appendChild($btn);
-    });
+    $avatarGrid.innerHTML = '';
+    if (this.avatarPhoto) addItem(null, this.avatarPhoto);
+    EMOJIS_CLASSIC.forEach((emoji) => addItem(emoji));
+    this.showCurrentAvatar();
+  },
 
-    // Update current avatar display
-    const $current = document.getElementById('$avatarCurrent');
-    if ($current) {
-      $current.innerHTML = renderAvatarHtml(
-        selectedAvatar,
-        this.useCustomEmojiRender,
-      );
+  showCurrentAvatar() {
+    const { avatar, avatarImage } = Profile;
+    $avatarCurrent.innerHTML = renderAvatarHtml(
+      avatar,
+      this.useCustomEmojiRender,
+      avatarImage,
+    );
+    for (const $btn of $avatarGrid.children) {
+      const isSelected = avatarImage
+        ? $btn.dataset.photo !== undefined
+        : $btn.dataset.emoji === avatar;
+      $btn.classList.toggle('avatar-picker-item--selected', isSelected);
     }
   },
 
   bindAvatarPicker() {
-    const $grid = document.getElementById('$avatarGrid');
-    if (!$grid) return;
-
-    $grid.addEventListener('click', (e) => {
+    $avatarGrid.addEventListener('click', (e) => {
       const $btn = e.target.closest('.avatar-picker-item');
       if (!$btn) return;
 
-      const emoji = $btn.dataset.emoji;
-      if (!emoji) return;
-
-      // Update selection
-      $grid
-        .querySelectorAll('.avatar-picker-item--selected')
-        .forEach(($el) => $el.classList.remove('avatar-picker-item--selected'));
-      $btn.classList.add('avatar-picker-item--selected');
-
-      // Update current display
-      const $current = document.getElementById('$avatarCurrent');
-      if ($current) {
-        $current.innerHTML = renderAvatarHtml(emoji, this.useCustomEmojiRender);
+      this.showAvatarError(null);
+      if ($btn.dataset.photo !== undefined) {
+        this.saveAvatarPhoto(this.avatarPhoto);
+      } else {
+        Profile.updateAvatar($btn.dataset.emoji);
+        this.showCurrentAvatar();
       }
-
-      Profile.updateAvatar(emoji);
     });
+
+    $btnAvatarUpload.addEventListener('click', () => $avatarFile.click());
+    $avatarFile.addEventListener('change', async () => {
+      const [file] = $avatarFile.files;
+      $avatarFile.value = ''; // the same file may be chosen again
+      if (!file) return;
+
+      this.showAvatarError(null);
+      try {
+        const image = await editAvatarImage(file);
+        if (image) await this.saveAvatarPhoto(image);
+      } catch (err) {
+        console.error('👤 avatar image failed', err);
+        this.showAvatarError('avatar.badFile');
+      }
+    });
+  },
+
+  async saveAvatarPhoto(image) {
+    const saving = Profile.updateAvatarImage(image);
+    this.renderAvatarPicker();
+    if (!(await saving)) this.showAvatarError('avatar.notSaved');
+  },
+
+  showAvatarError(key) {
+    $avatarError.hidden = !key;
+    $avatarError.textContent = key ? t(key) : '';
   },
 
   // ===== Multiplayer Methods =====
@@ -1550,6 +1578,7 @@ const Game = {
       const avatarHtml = renderAvatarHtml(
         playerData.avatar,
         this.useCustomEmojiRender,
+        playerData.avatarImage,
       );
       const statusEmoji = !playerData.connected ? '🔌' : '✅';
       const statusClass = !playerData.connected
@@ -1886,6 +1915,7 @@ const Game = {
     sorted.forEach(([uid, data]) => {
       const playerData = {
         avatar: data.avatar,
+        avatarImage: data.avatarImage,
         name: data.displayName,
         score: data.cardsWon || 0,
         useCustomImages: this.useCustomEmojiRender,
@@ -2299,6 +2329,7 @@ const Game = {
       const avatarHtml = renderAvatarHtml(
         data.avatar,
         this.useCustomEmojiRender,
+        data.avatarImage,
       );
 
       $row.innerHTML = `
@@ -2501,6 +2532,7 @@ const Game = {
       uid: data.from,
       name: player.displayName || t('player.anonymous'),
       avatar: player.avatar,
+      avatarImage: player.avatarImage,
     };
 
     if (SUPPORT[data.type]?.guard) {

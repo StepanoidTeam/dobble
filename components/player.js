@@ -1,7 +1,7 @@
 // ===== <dobble-player> Web Component =====
 // Light DOM player row with avatar, name, and score.
 // Usage: <dobble-player class="mp-player-row"></dobble-player>
-// Call .update({ avatar, name, score, useCustomImages }) to populate.
+// Call .update({ avatar, avatarImage, name, score, useCustomImages }) to populate.
 // .showDebuff({ id, icon, label, durationMs, queue }) shows the debuff the player
 // has now and its time, .showDebuff(null) removes it.
 
@@ -49,9 +49,13 @@ class DobblePlayer extends HTMLElement {
     this.append($topRow, this._$name);
   }
 
-  update({ avatar, name, score, useCustomImages } = {}) {
+  update({ avatar, avatarImage, name, score, useCustomImages } = {}) {
     this._ensureBuilt();
-    this._$avatar.innerHTML = renderAvatarHtml(avatar || '', useCustomImages);
+    this._$avatar.innerHTML = renderAvatarHtml(
+      avatar || '',
+      useCustomImages,
+      avatarImage,
+    );
     this._$name.textContent = name || t('player.anonymous');
     this._$score.textContent = score ?? 0;
   }

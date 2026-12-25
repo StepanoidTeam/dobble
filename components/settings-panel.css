@@ -265,6 +265,11 @@
   display: block;
 }
 
+.avatar-img--photo {
+  object-fit: cover;
+  border-radius: 50%;
+}
+
 .avatar-emoji {
   line-height: 1;
 }
@@ -274,7 +279,20 @@
   padding-bottom: 4px;
 }
 
+.avatar-upload {
+  margin-left: auto;
+  font-size: 16px;
+  text-transform: none;
+}
+
+.avatar-error {
+  margin-bottom: 6px;
+  color: #ffb3ab;
+  font-size: 14px;
+}
+
 .avatar-current {
+  flex-shrink: 0;
   width: 40px;
   height: 40px;
   border-radius: 50%;

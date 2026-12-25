@@ -323,6 +323,11 @@
   color: #bcffe8;
 }
 
+.notice-avatar .avatar-img {
+  width: 1.3em;
+  height: 1.3em;
+}
+
 .support-panel button-ability,
 .support-notice {
   border-color: #71fcd5;

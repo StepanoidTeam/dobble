@@ -1,6 +1,6 @@
 import { ABILITIES } from './index.js';
 import { t } from '../helpers/i18n.js';
-import { renderEmojiHtml } from '../helpers/ui-utils.js';
+import { renderAvatarHtml, renderEmojiHtml } from '../helpers/ui-utils.js';
 
 export const IMMUNITY_MS = 1500;
 
@@ -142,5 +142,8 @@ export function renderAbilityNotice($notice, current, immune) {
     .filter(Boolean)
     .map(({ ICON }) => renderEmojiHtml(ICON, 'classicSet'))
     .join('');
-  $notice.append(sender.avatar || '👤', $name, '→', $icons);
+  const $avatar = document.createElement('span');
+  $avatar.className = 'notice-avatar';
+  $avatar.innerHTML = renderAvatarHtml(sender.avatar, false, sender.avatarImage);
+  $notice.append($avatar, $name, '→', $icons);
 }

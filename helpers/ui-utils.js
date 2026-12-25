@@ -2,9 +2,14 @@ import { layoutCard } from './card-layout.js';
 import { SeededRandom, cardToSeed } from './seeded-random.js';
 import { DEFAULT_ICON_ROTATION_DEGREES } from '../settings.js';
 import { getEmojiImageUrl } from '../emojis/emoji-images.js';
+import { isAvatarImage } from './avatar-image.js';
 
 // ===== Avatar Rendering =====
-export function renderAvatarHtml(emoji, useCustomImages = false) {
+// image: the picture uploaded by the player, goes before the emoji
+export function renderAvatarHtml(emoji, useCustomImages = false, image = null) {
+  if (isAvatarImage(image)) {
+    return `<img class="avatar-img avatar-img--photo" src="${image}" alt="" draggable="false">`;
+  }
   if (useCustomImages && emoji) {
     const url = getEmojiImageUrl(emoji, 'classicSet');
     if (url) return `<img class="avatar-img" src="${url}" alt="${emoji}">`;

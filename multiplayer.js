@@ -66,6 +66,7 @@ export const Multiplayer = {
         [uid]: {
           displayName,
           avatar: avatar || null,
+          avatarImage: Profile.avatarImage,
           score: 0,
           cardsWon: 0,
           connected: true,
@@ -151,6 +152,7 @@ export const Multiplayer = {
     await set(playerRef, {
       displayName,
       avatar: avatar || null,
+      avatarImage: Profile.avatarImage,
       score: 0,
       cardsWon: 0,
       connected: true,
