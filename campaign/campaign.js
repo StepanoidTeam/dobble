@@ -4,7 +4,8 @@
 import { ABILITIES } from '../abilities/index.js';
 import { SUPPORT } from '../abilities/support.js';
 import { AudioManager } from '../audio-manager.js';
-import { Duel, MY_AVATAR } from '../duel/duel.js';
+import { Duel } from '../duel/duel.js';
+import { loadMyAvatar } from '../helpers/my-avatar.js';
 import { launchConfetti, stopConfetti } from '../helpers/confetti.js';
 import { t } from '../helpers/i18n.js';
 import { Random } from '../helpers/seeded-random.js';
@@ -49,7 +50,7 @@ export class Campaign {
     this.map = new CampaignMap($map, {
       biomes: BIOMES,
       levels: LEVELS,
-      hero: MY_AVATAR,
+      hero: loadMyAvatar(),
       canEnter: (level) => this.canEnter(level),
       onArrive: (level) => this.playLevel(level),
       onRoute: (route) => {

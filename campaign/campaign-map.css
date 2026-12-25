@@ -380,6 +380,12 @@
     width: 100%;
     filter: drop-shadow(0 0 2px #fff) drop-shadow(0 5px 4px #0007);
   }
+
+  .avatar-img--photo {
+    height: auto;
+    aspect-ratio: 1;
+    border: 3px solid var(--accent);
+  }
 }
 
 @keyframes map-hero {

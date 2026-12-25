@@ -4,7 +4,7 @@
 
 import { ABILITIES } from '../abilities/index.js';
 import { t } from '../helpers/i18n.js';
-import { renderEmojiHtml } from '../helpers/ui-utils.js';
+import { renderAvatarHtml, renderEmojiHtml } from '../helpers/ui-utils.js';
 import { renderPicture } from './dialog.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -118,7 +118,7 @@ export class CampaignMap {
 
     this.$hero = document.createElement('div');
     this.$hero.className = 'map-hero';
-    this.$hero.innerHTML = renderEmojiHtml(hero, 'classicSet', 'map-hero-body');
+    this.$hero.innerHTML = `<span class="map-hero-body">${renderAvatarHtml(hero.avatar, true, hero.avatarImage)}</span>`;
     this.$world.append(this.$hero);
 
     this.$scroll.append(this.$world);

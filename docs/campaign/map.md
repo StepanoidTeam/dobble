@@ -64,6 +64,7 @@
 - `campaign/journey.js` — биомы, уровни и сила соперников.
 - `campaign/bonuses.js` — бонусы, их сила и цена.
 - `campaign/progress.js` — то, что остаётся между забегами. `campaign/items.js` — страница «Вещи».
+- `helpers/my-avatar.js` — аватар игрока из профиля: он герой на карте и в бою.
 - `campaign/campaign.js` — ход забега, `campaign-map.js` — карта, `dialog.js`, `chest.js` и `unlock.js` — окна.
 - `duel/duel.js` — дуэль, `duel/duel-rival.js` — летающий соперник.
 

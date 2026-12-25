@@ -11,6 +11,7 @@ import {
 } from './firebase/firebase.js';
 import { EMOJIS_CLASSIC } from './emojis/emojis-classic.js';
 import { isAvatarImage } from './helpers/avatar-image.js';
+import { saveMyAvatar } from './helpers/my-avatar.js';
 
 const PROFILES_COLLECTION = 'profiles';
 const MAX_NAME_LENGTH = 20;
@@ -44,6 +45,7 @@ export const Profile = {
         this.displayName = data.displayName || 'Anonymous';
         this.avatar = data.avatar || this.randomAvatar();
         this.avatarImage = isAvatarImage(data.avatarImage) ? data.avatarImage : null;
+        saveMyAvatar(this);
         // Backfill avatar for existing profiles
         if (!data.avatar) {
           await setDoc(docRef, { avatar: this.avatar }, { merge: true });
@@ -52,6 +54,7 @@ export const Profile = {
       } else {
         this.displayName = user.displayName || 'Anonymous';
         this.avatar = this.randomAvatar();
+        saveMyAvatar(this);
         await setDoc(docRef, {
           displayName: this.displayName,
           avatar: this.avatar,
@@ -78,6 +81,7 @@ export const Profile = {
 
     this.avatar = emoji;
     this.avatarImage = null;
+    saveMyAvatar(this);
 
     try {
       const profileRef = doc(db, PROFILES_COLLECTION, user.uid);
@@ -98,6 +102,7 @@ export const Profile = {
     if (!user || !isAvatarImage(image)) return false;
 
     this.avatarImage = image;
+    saveMyAvatar(this);
 
     try {
       const profileRef = doc(db, PROFILES_COLLECTION, user.uid);

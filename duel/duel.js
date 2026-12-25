@@ -24,6 +24,7 @@ import {
   flashOverlay,
   showFeedbackIcon,
 } from '../helpers/feedback.js';
+import { loadMyAvatar } from '../helpers/my-avatar.js';
 import { t } from '../helpers/i18n.js';
 import { Random } from '../helpers/seeded-random.js';
 import { renderEmojiHtml } from '../helpers/ui-utils.js';
@@ -39,7 +40,6 @@ const MAX_TICK_MS = 100; // a pause of the page is not time for the bot
 const RAGE_HEALTH = 0.5; // the boss gets angry when half of its health is left
 const RANDOM_SLOTS = 3;
 const CARD_OPTIONS = { emojiSetKey: 'classicSet' };
-export const MY_AVATAR = '😎';
 
 // Same layout as the match screen in index.html
 const SCREEN_HTML = `
@@ -222,7 +222,7 @@ export class Duel {
       useCustomImages: true,
     });
     this.$me.update({
-      avatar: MY_AVATAR,
+      ...loadMyAvatar(),
       name: t('test.me'),
       score: '',
       useCustomImages: true,
