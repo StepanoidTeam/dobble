@@ -84,11 +84,12 @@
   "leaderboard.loading": "Loading...",
 
   "btn.multiplayer": "Multiplayer",
-  "playtype.title": "SELECT MODE",
+  "playtype.title": "How do you want to play?",
   "playtype.solo": "Solo",
   "playtype.pvp": "Player vs Player",
   "playtype.online": "Online",
   "mp.title": "MULTIPLAYER",
+  "mp.confirmCreate": "Create",
   "mp.createRoom": "Create room",
   "mp.join": "Join",
   "mp.codePlaceholder": "WORD",

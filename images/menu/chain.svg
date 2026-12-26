@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+ <linearGradient id="metal"><stop stop-color="#6341ba"/><stop offset=".35" stop-color="#fcffff"/><stop offset="1" stop-color="#348ef7"/></linearGradient>
+ <g transform="rotate(42 50 50)" fill="none" stroke-linecap="round">
+ <g id="links"><rect x="33" y="3" width="34" height="40" rx="17"/><rect x="33" y="57" width="34" height="40" rx="17"/><path d="M49 30h2v40h-2z"/></g>
+ <use href="#links" stroke="#321762" stroke-width="16"/><use href="#links" stroke="url(#metal)" stroke-width="10"/>
+ </g>
+</svg>

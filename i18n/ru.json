@@ -84,11 +84,12 @@
   "leaderboard.loading": "Загрузка...",
 
   "btn.multiplayer": "Мультиплеер",
-  "playtype.title": "ВЫБЕРИТЕ РЕЖИМ",
+  "playtype.title": "Как будем играть?",
   "playtype.solo": "Одиночная",
   "playtype.pvp": "Игрок vs Игрок",
   "playtype.online": "Сетевая",
   "mp.title": "МУЛЬТИПЛЕЕР",
+  "mp.confirmCreate": "Создать",
   "mp.createRoom": "Создать комнату",
   "mp.join": "Войти",
   "mp.codePlaceholder": "СЛОВО",

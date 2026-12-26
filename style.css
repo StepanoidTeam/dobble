@@ -1,16 +1,16 @@
 @import './utils.css';
 @import './components/input-range.css?v=flat1';
 @import './components/select.css';
-@import './screens.css?v=menu1';
+@import './screens.css?v=menu2';
 @import './logo.css';
 @import './components/cards.css?v=layout3';
 @import './game-screen.css?v=debuff1';
 @import './tutorial.css?v=mascot-pointer1';
-@import './components/settings-panel.css?v=again1';
+@import './components/settings-panel.css?v=menu2';
 @import './components/avatar-editor.css?v=photo1';
 @import './game-over.css?v=place1';
-@import './leaderboard.css?v=record1';
-@import './lobby.css?v=again1';
+@import './leaderboard.css?v=menu2';
+@import './lobby.css?v=menu2';
 @import './abilities.css?v=photo1';
 @import './abilities/effects.css?v=soot1';
 @import './components/ability-btn.css?v=guard2';
@@ -147,4 +147,12 @@ body:has(#\$screenGame:not([hidden])) .deck-loading {
   z-index: 1; */
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+.menu-icon {
+  width: 1.25em;
+  height: 1.25em;
+  vertical-align: -0.23em;
+  object-fit: contain;
+  pointer-events: none;
 }

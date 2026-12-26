@@ -118,7 +118,7 @@ function checkEasterEgg() {
   if (clickTimestamps.length >= EASTER_EGG_CLICKS && !easterEggActive) {
     easterEggActive = true;
     setMascotSrc(EASTER_SRC);
-    console.log('🥚 easter egg activated!');
+    document.dispatchEvent(new Event('mascot-easter-egg'));
   }
 }
 

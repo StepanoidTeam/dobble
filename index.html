@@ -12,7 +12,7 @@
       content="black-translucent"
     />
     <title data-i18n="game.title">Dobble</title>
-    <link rel="stylesheet" href="style.css?v=again1" />
+    <link rel="stylesheet" href="style.css?v=menu2" />
     <link rel="shortcut icon" href="./images/favicon.png" type="image/x-icon" />
     <script type="importmap">
       {
@@ -45,12 +45,12 @@
           "./abilities/support.js": "./abilities/support.js?v=ring1",
           "./abilities/index.js": "./abilities/index.js?v=debuffs9",
           "./firebase/firebase.js": "./firebase/firebase.js?v=place1",
-          "./leaderboard.js": "./leaderboard.js?v=record1",
+          "./leaderboard.js": "./leaderboard.js?v=menu2",
           "./tutorial.js": "./tutorial.js?v=menu1",
-          "./helpers/logo-animations.js": "./helpers/logo-animations.js?v=mascot1",
+          "./helpers/logo-animations.js": "./helpers/logo-animations.js?v=menu2",
           "./helpers/confetti.js": "./helpers/confetti.js?v=confetti2",
           "./helpers/card-animations.js": "./helpers/card-animations.js?v=debuffs9",
-          "./helpers/i18n.js": "./helpers/i18n.js?v=again1",
+          "./helpers/i18n.js": "./helpers/i18n.js?v=menu2",
           "./helpers/ui-utils.js": "./helpers/ui-utils.js?v=safe1",
           "./settings-options/index.js": "./settings-options/index.js?v=record1",
           "./settings-options/card-rotation-option.js": "./settings-options/card-rotation-option.js?v=cardtoggle1",
@@ -62,7 +62,7 @@
         }
       }
     </script>
-    <script src="./game.js?v=again1" type="module" defer></script>
+    <script src="./game.js?v=menu2" type="module" defer></script>
   </head>
   <body>
     <!-- Pictures of the deck are loading, does not block anything -->
@@ -112,12 +112,12 @@
           играть!
         </button>
         <button id="$btnLeaderboard" class="btn-secondary">
-          <span aria-hidden="true">🏆</span>
+          <span aria-hidden="true"><img class="menu-icon" src="./images/emojis/classic/🏆.png" alt="" aria-hidden="true" draggable="false" /></span>
           <span data-i18n="btn.leaderboard">Лидерборд</span>
         </button>
 
         <button id="$btnOpenSettings" class="btn-secondary">
-          <span aria-hidden="true">⚙️</span>
+          <span aria-hidden="true"><img class="menu-icon" src="./images/menu/gear.svg" alt="" aria-hidden="true" draggable="false" /></span>
           <span data-i18n="btn.settings">Настройки</span>
         </button>
       </div>
@@ -125,23 +125,23 @@
 
     <!-- Play Type Screen -->
     <div id="$screenPlayType" class="screen" hidden>
-      <h2 class="mode-title" data-i18n="playtype.title">ВЫБЕРИТЕ РЕЖИМ</h2>
+      <h2 class="mode-title" data-i18n="playtype.title">КАК БУДЕМ ИГРАТЬ?</h2>
 
       <div class="mode-cards">
         <button id="$btnSolo" class="mode-card mode-card--classic">
-          <span class="mode-card-icon">😎</span>
+          <span class="mode-card-icon"><img class="menu-icon" src="./images/emojis/classic/😎.png" alt="" aria-hidden="true" draggable="false" /></span>
           <span class="mode-card-name" data-i18n="playtype.solo"
             >Одиночная</span
           >
         </button>
         <button id="$btnPvP" class="mode-card mode-card--chain" disabled>
-          <span class="mode-card-icon">🤼‍♂️</span>
+          <span class="mode-card-icon"><img class="menu-icon" src="./images/emojis/classic/🐉.png" alt="" aria-hidden="true" draggable="false" /><img class="menu-icon" src="./images/emojis/classic/🛡️.png" alt="" aria-hidden="true" draggable="false" /></span>
           <span class="mode-card-name" data-i18n="playtype.pvp"
             >Игрок vs Игрок</span
           >
         </button>
         <button id="$btnOnline" class="mode-card mode-card--hellpot">
-          <span class="mode-card-icon">🌐</span>
+          <span class="mode-card-icon"><img class="menu-icon" src="./images/menu/globe.svg" alt="" aria-hidden="true" draggable="false" /></span>
           <span class="mode-card-name" data-i18n="playtype.online"
             >Сетевая</span
           >
@@ -149,7 +149,7 @@
       </div>
 
       <button id="$btnHowTo" class="btn-secondary">
-        <span aria-hidden="true">🤨</span>
+        <span aria-hidden="true"><img class="menu-icon" src="./images/emojis/classic/❓.png" alt="" aria-hidden="true" draggable="false" /></span>
         <span data-i18n="btn.howto">Как играть?</span>
       </button>
 
@@ -160,28 +160,27 @@
 
     <!-- Mode Select Screen -->
     <div id="$screenModeSelect" class="screen" hidden>
-      <div class="mode-trophy" aria-hidden="true">🏆</div>
       <h2 class="mode-title" data-i18n="mode.title">ВЫБЕРИТЕ РЕЖИМ</h2>
 
       <form class="mode-cards">
         <label class="mode-card mode-card--classic">
           <input type="radio" name="gameMode" value="classic" checked />
-          <span class="mode-card-icon">🔍</span>
+          <span class="mode-card-icon"><img class="menu-icon" src="./images/emojis/stats/🃏.png" alt="" aria-hidden="true" draggable="false" /><img class="menu-icon" src="./images/emojis/classic/🎯.png" alt="" aria-hidden="true" draggable="false" /></span>
           <span class="mode-card-name" data-i18n="mode.classic">Классика</span>
         </label>
         <label class="mode-card mode-card--campaign">
           <input type="radio" name="gameMode" value="campaign" />
-          <span class="mode-card-icon">🗺️</span>
+          <span class="mode-card-icon"><img class="menu-icon" src="./images/menu/map.svg" alt="" aria-hidden="true" draggable="false" /></span>
           <span class="mode-card-name" data-i18n="mode.campaign">Кампания</span>
         </label>
         <label class="mode-card mode-card--chain">
           <input type="radio" name="gameMode" value="chain" disabled />
-          <span class="mode-card-icon">⛓️</span>
+          <span class="mode-card-icon"><img class="menu-icon" src="./images/menu/chain.svg" alt="" aria-hidden="true" draggable="false" /></span>
           <span class="mode-card-name" data-i18n="mode.chain">С цепочки</span>
         </label>
         <label class="mode-card mode-card--hellpot">
           <input type="radio" name="gameMode" value="hellpot" disabled />
-          <span class="mode-card-icon">🔥</span>
+          <span class="mode-card-icon"><img class="menu-icon" src="./images/emojis/classic/🔥.png" alt="" aria-hidden="true" draggable="false" /></span>
           <span class="mode-card-name" data-i18n="mode.hellpot"
             >Адский котёл</span
           >
@@ -209,50 +208,58 @@
 
       <div class="mp-actions flex-col items-center gap-2">
         <div class="mp-options">
-          <div class="setting-row">
-            <span id="$maxPlayersLabel" data-i18n="mp.maxPlayers">Макс. игроков</span>
-            <div class="mp-max-players-control">
-              <input-range
-                id="$selectMaxPlayers"
-                discrete
-                data-label-id="$maxPlayersLabel"
-                min="2"
-                max="6"
-                step="1"
-                value="2"
-              ></input-range>
-              <span id="$maxPlayersValue" class="setting-value">2</span>
-            </div>
-          </div>
-          <div class="setting-row">
-            <span data-i18n="mp.autoMatchmaking">Открытая комната</span>
-            <label class="toggle">
-              <input type="checkbox" id="$toggleAutoMatch" checked />
-              <span class="toggle-slider"></span>
-            </label>
-          </div>
-
-          <label class="setting-row">
-            <span data-i18n="mp.abilities">Способности</span>
-            <span class="toggle">
-              <input type="checkbox" id="$toggleMpAbilities" checked />
-              <span class="toggle-slider"></span>
-            </span>
-          </label>
-          <button
-            id="$btnCreateRoom"
-            class="btn-primary"
-            data-i18n="mp.createRoom"
-          >
-            Создать комнату
+          <button id="$btnFindGame" class="btn-primary" data-i18n="mp.findGame">
+            Найти игру
           </button>
+          <div class="mp-room-stats" id="$roomStats">
+            <span class="mp-room-stats-icon"><img class="menu-icon" src="./images/menu/globe.svg" alt="" aria-hidden="true" draggable="false" /></span>
+            <span data-i18n="mp.roomsAvailable">Доступно комнат:</span>
+            <span id="$roomStatsCount" class="mp-room-stats-count">–</span>
+          </div>
         </div>
 
-        <div class="mp-divider flex-row items-center gap-1">
-          <span class="mp-divider-line"></span>
-          <span class="mp-divider-text" data-i18n="mp.or">или</span>
-          <span class="mp-divider-line"></span>
-        </div>
+        <details class="room-setup">
+          <summary class="btn-secondary" data-i18n="mp.createRoom">Создать комнату</summary>
+          <div class="mp-options">
+            <div class="setting-row">
+              <span id="$maxPlayersLabel" data-i18n="mp.maxPlayers">Макс. игроков</span>
+              <div class="mp-max-players-control">
+                <input-range
+                  id="$selectMaxPlayers"
+                  discrete
+                  data-label-id="$maxPlayersLabel"
+                  min="2"
+                  max="6"
+                  step="1"
+                  value="2"
+                ></input-range>
+                <span id="$maxPlayersValue" class="setting-value">2</span>
+              </div>
+            </div>
+            <div class="setting-row">
+              <span data-i18n="mp.autoMatchmaking">Открытая комната</span>
+              <label class="toggle">
+                <input type="checkbox" id="$toggleAutoMatch" checked />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+
+            <label class="setting-row">
+              <span data-i18n="mp.abilities">Способности</span>
+              <span class="toggle">
+                <input type="checkbox" id="$toggleMpAbilities" checked />
+                <span class="toggle-slider"></span>
+              </span>
+            </label>
+            <button
+              id="$btnCreateRoom"
+              class="btn-secondary"
+              data-i18n="mp.confirmCreate"
+            >
+              Создать
+            </button>
+          </div>
+        </details>
 
         <div class="mp-options">
           <div class="mp-join-row flex-row items-center gap-4">
@@ -268,26 +275,9 @@
               placeholder="WORD"
               data-i18n-placeholder="mp.codePlaceholder"
             />
-            <button id="$btnJoinRoom" class="btn-primary" data-i18n="mp.join">
+            <button id="$btnJoinRoom" class="btn-secondary" data-i18n="mp.join">
               Войти
             </button>
-          </div>
-        </div>
-
-        <div class="mp-divider flex-row items-center gap-1">
-          <span class="mp-divider-line"></span>
-          <span class="mp-divider-text" data-i18n="mp.or">или</span>
-          <span class="mp-divider-line"></span>
-        </div>
-
-        <div class="mp-options">
-          <button id="$btnFindGame" class="btn-primary" data-i18n="mp.findGame">
-            Найти игру
-          </button>
-          <div class="mp-room-stats" id="$roomStats">
-            <span class="mp-room-stats-icon">🌐</span>
-            <span data-i18n="mp.roomsAvailable">Доступно комнат:</span>
-            <span id="$roomStatsCount" class="mp-room-stats-count">–</span>
           </div>
         </div>
       </div>
@@ -548,7 +538,7 @@
         class="tutorial-finish flex-col items-center justify-center gap-6"
         hidden
       >
-        <span class="tutorial-finish-icon" aria-hidden="true">🏆</span>
+        <span class="tutorial-finish-icon" aria-hidden="true"><img class="menu-icon" src="./images/emojis/classic/🏆.png" alt="" aria-hidden="true" draggable="false" /></span>
         <h2 class="tutorial-finish-title" data-i18n="tutorial.done">
           Отлично! Теперь ты знаешь правила
         </h2>
@@ -573,7 +563,7 @@
     <div id="$screenSettings" class="screen overlay" hidden>
       <div class="settings-panel flex-col items-center gap-2">
         <h2>
-          <span aria-hidden="true">⚙️</span>
+          <span aria-hidden="true"><img class="menu-icon" src="./images/menu/gear.svg" alt="" aria-hidden="true" draggable="false" /></span>
           <span data-i18n="settings.title">Настройки</span>
         </h2>
 
@@ -585,17 +575,17 @@
             aria-selected="true"
             data-tab="game"
           >
-            <span aria-hidden="true">🎮</span>
+            <span aria-hidden="true"><img class="menu-icon" src="./images/emojis/classic/🎲.png" alt="" aria-hidden="true" draggable="false" /></span>
             <span data-i18n="settings.tab.game">Игра</span>
           </button>
           <button
-            id="$tabDev"
+            id="$tabDev" hidden
             class="settings-tab"
             role="tab"
             aria-selected="false"
             data-tab="dev"
           >
-            <span aria-hidden="true" id="$tabDevIcon">🔧</span>
+            <img id="$tabDevIcon" class="menu-icon" src="./images/emojis/classic/🔒.png" alt="" aria-hidden="true" draggable="false" />
             <span data-i18n="settings.tab.dev">Дев</span>
           </button>
           <button
@@ -604,7 +594,7 @@
             aria-selected="false"
             data-tab="profile"
           >
-            <span aria-hidden="true">👤</span>
+            <span aria-hidden="true"><img class="menu-icon" src="./images/emojis/classic/😎.png" alt="" aria-hidden="true" draggable="false" /></span>
             <span data-i18n="settings.tab.profile">Профиль</span>
           </button>
         </div>
@@ -736,7 +726,7 @@
           <!-- A new tab keeps the current match alive -->
           <nav class="dev-links">
             <a class="dev-link" href="./campaign.html" target="_blank" rel="noopener">
-              <span aria-hidden="true">🗺️</span>
+              <span aria-hidden="true"><img class="menu-icon" src="./images/menu/map.svg" alt="" aria-hidden="true" draggable="false" /></span>
               <span data-i18n="dev.map">Карта</span>
             </a>
             <a class="dev-link" href="./duel-test.html" target="_blank" rel="noopener">
@@ -744,35 +734,35 @@
               <span data-i18n="dev.duel">Дуэль</span>
             </a>
             <a class="dev-link" href="./debuffs-test.html" target="_blank" rel="noopener">
-              <span aria-hidden="true">🌪️</span>
+              <span aria-hidden="true"><img class="menu-icon" src="./images/emojis/classic/🌪️.png" alt="" aria-hidden="true" draggable="false" /></span>
               <span data-i18n="dev.debuffs">Дебафы</span>
             </a>
             <a class="dev-link" href="./confetti-test.html" target="_blank" rel="noopener">
-              <span aria-hidden="true">🎉</span>
+              <span aria-hidden="true"><img class="menu-icon" src="./images/emojis/stats/⭐.png" alt="" aria-hidden="true" draggable="false" /></span>
               <span data-i18n="dev.confetti">Конфетти</span>
             </a>
             <a class="dev-link" href="./decks-test.html" target="_blank" rel="noopener">
-              <span aria-hidden="true">🗂️</span>
+              <span aria-hidden="true"><img class="menu-icon" src="./images/emojis/stats/🃏.png" alt="" aria-hidden="true" draggable="false" /></span>
               <span data-i18n="dev.decks">Отбор колод</span>
             </a>
             <a class="dev-link" href="./emoji-test.html" target="_blank" rel="noopener">
-              <span aria-hidden="true">😎</span>
+              <span aria-hidden="true"><img class="menu-icon" src="./images/emojis/classic/😎.png" alt="" aria-hidden="true" draggable="false" /></span>
               <span data-i18n="dev.emoji">Эмоджи</span>
             </a>
             <a class="dev-link" href="./cards-test.html" target="_blank" rel="noopener">
-              <span aria-hidden="true">🃏</span>
+              <span aria-hidden="true"><img class="menu-icon" src="./images/emojis/stats/🃏.png" alt="" aria-hidden="true" draggable="false" /></span>
               <span data-i18n="dev.cards">Карточки</span>
             </a>
             <a class="dev-link" href="./avatar-test.html" target="_blank" rel="noopener">
-              <span aria-hidden="true">👤</span>
+              <span aria-hidden="true"><img class="menu-icon" src="./images/emojis/classic/😎.png" alt="" aria-hidden="true" draggable="false" /></span>
               <span data-i18n="dev.avatar">Аватары</span>
             </a>
             <a class="dev-link" href="./spin-wheel.html" target="_blank" rel="noopener">
-              <span aria-hidden="true">🎡</span>
+              <span aria-hidden="true"><img class="menu-icon" src="./images/emojis/classic/🎯.png" alt="" aria-hidden="true" draggable="false" /></span>
               <span data-i18n="dev.wheel">Рулетка</span>
             </a>
             <a class="dev-link" href="./chest-test.html" target="_blank" rel="noopener">
-              <span aria-hidden="true">🎁</span>
+              <span aria-hidden="true"><img class="menu-icon" src="./images/emojis/classic/🎁.png" alt="" aria-hidden="true" draggable="false" /></span>
               <span data-i18n="map.chest">Сундук</span>
             </a>
           </nav>
@@ -917,7 +907,7 @@
     <!-- Leaderboard Screen -->
     <div id="$screenLeaderboard" class="screen" hidden>
       <h2 class="lb-title">
-        <span aria-hidden="true">🏆</span>
+        <span aria-hidden="true"><img class="menu-icon" src="./images/emojis/classic/🏆.png" alt="" aria-hidden="true" draggable="false" /></span>
         <span data-i18n="leaderboard.title">Лидерборд</span>
       </h2>
       <div class="lb-container">
@@ -981,11 +971,11 @@
       </div>
       <button id="$gameOverPlace" class="lb-place" hidden>
         <span id="$gameOverPlaceTitle" class="lb-place-title">
-          <span aria-hidden="true">🏆</span>
+          <span aria-hidden="true"><img class="menu-icon" src="./images/emojis/classic/🏆.png" alt="" aria-hidden="true" draggable="false" /></span>
           <span data-i18n="btn.leaderboard">Лидерборд</span>
         </span>
         <span id="$gameOverRecordTitle" class="lb-place-title" hidden>
-          <span aria-hidden="true">🎉</span>
+          <span aria-hidden="true"><img class="menu-icon" src="./images/emojis/stats/⭐.png" alt="" aria-hidden="true" draggable="false" /></span>
           <span data-i18n="gameover.record">Новый рекорд!</span>
         </span>
         <span id="$gameOverPlaceList" class="lb-place-list"></span>
@@ -999,7 +989,7 @@
           Играть снова
         </button>
         <button id="$btnGameOverLeaderboard" class="btn-secondary">
-          <span aria-hidden="true">🏆</span>
+          <span aria-hidden="true"><img class="menu-icon" src="./images/emojis/classic/🏆.png" alt="" aria-hidden="true" draggable="false" /></span>
           <span data-i18n="btn.leaderboard">Лидерборд</span>
         </button>
         <button id="$btnMenu" class="btn-secondary" data-i18n="btn.menu">
@@ -1010,7 +1000,7 @@
 
     <!-- Multiplayer Results Screen -->
     <div id="$screenMpResults" class="screen" hidden>
-      <h2 class="mp-results-title" id="$mpResultsTitle">🏆</h2>
+      <h2 class="mp-results-title" id="$mpResultsTitle"></h2>
       <div class="mp-results-list" id="$mpResultsList">
         <!-- Rendered by JS -->
       </div>
@@ -1018,7 +1008,7 @@
         <button id="$btnMpReplay" class="btn-primary" data-i18n="btn.playAgain" hidden>Играть снова</button>
         <p id="$mpReplayWaiting" class="lobby-status mp-replay-status" role="status" hidden></p>
         <button id="$btnMpResultsLeaderboard" class="btn-secondary">
-          <span aria-hidden="true">🏆</span>
+          <span aria-hidden="true"><img class="menu-icon" src="./images/emojis/classic/🏆.png" alt="" aria-hidden="true" draggable="false" /></span>
           <span data-i18n="btn.leaderboard">Лидерборд</span>
         </button>
         <button

@@ -84,11 +84,12 @@
   "leaderboard.loading": "Завантаження…",
 
   "btn.multiplayer": "Гра разом",
-  "playtype.title": "ОБЕРИ РЕЖИМ",
+  "playtype.title": "Як гратимемо?",
   "playtype.solo": "Соло",
   "playtype.pvp": "Дуель",
   "playtype.online": "Онлайн",
   "mp.title": "ГРА РАЗОМ",
+  "mp.confirmCreate": "Створити",
   "mp.createRoom": "Створити кімнату",
   "mp.join": "Увійти",
   "mp.codePlaceholder": "СЛОВО",

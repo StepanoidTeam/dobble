@@ -209,11 +209,18 @@ const Game = {
       const $option = document.createElement('option');
       $option.value = setConfig.key;
       const label = t(`emojiSet.${setConfig.key}`);
-      $option.textContent = `${setConfig.symbols[0]} ${label}`;
+      $option.textContent = label;
       $emojiSetSelect.appendChild($option);
     });
 
     $emojiSetSelect.value = this.selectedEmojiSetKey;
+    this.renderDeckIcon();
+  },
+
+  renderDeckIcon() {
+    const deck = EMOJI_SETS.find(set => set.key === this.selectedEmojiSetKey);
+    const url = deck && getEmojiImageUrl(deck.symbols[0], deck.key);
+    $emojiSetSelect.style.setProperty('--deck-icon', `url("${url || './images/emojis/stats/🃏.png'}")`);
   },
 
   populateLangOptions() {
@@ -354,6 +361,9 @@ const Game = {
   },
 
   bindEvents() {
+    document.addEventListener('mascot-easter-egg', () => {
+      $tabDev.hidden = false;
+    });
     $logoIcon.addEventListener('click', () => {
       playLogoEffect($logoIcon, { fromClick: true });
       playLogoPress($logoContainer);
@@ -533,6 +543,7 @@ const Game = {
       if (!EMOJI_SETS.find((x) => x.key === nextSetKey)) return;
 
       this.selectedEmojiSetKey = nextSetKey;
+      this.renderDeckIcon();
       localStorage.setItem(EMOJI_SET_STORAGE_KEY, this.selectedEmojiSetKey);
       SettingsOptionsManager.syncControls(this);
       this.renderPreviewCard();
@@ -566,7 +577,8 @@ const Game = {
   renderDevLock() {
     const isUnlocked = this.isDevUnlocked();
     $tabDev.classList.toggle('locked', !isUnlocked);
-    $tabDevIcon.textContent = isUnlocked ? '🔧' : '🔒';
+    if (isUnlocked) $tabDev.hidden = false;
+    $tabDevIcon.src = isUnlocked ? './images/emojis/classic/🔨.png' : './images/emojis/classic/🔒.png';
   },
 
   tryUnlockDev() {
@@ -2400,9 +2412,7 @@ const Game = {
   },
 
   mpShowResults(rankings, currentUid) {
-    const placeEmojis = ['🥇', '🥈', '🥉'];
-
-    $mpResultsTitle.textContent = `🏆 ${t('mp.results')}`;
+    $mpResultsTitle.textContent = t('mp.results');
     $mpResultsList.innerHTML = '';
     this._mpResultRows.clear();
 
@@ -2412,7 +2422,7 @@ const Game = {
       if (place === 1) $row.classList.add('mp-result-row--winner');
       if (uid === currentUid) $row.classList.add('mp-result-row--me');
 
-      const placeIcon = placeEmojis[place - 1] || `${place}`;
+      const placeNumber = toSafeNumber(place);
       const avatarHtml = renderAvatarHtml(
         data.avatar,
         this.useCustomEmojiRender,
@@ -2420,11 +2430,11 @@ const Game = {
       );
 
       $row.innerHTML = `
-        <span class="mp-result-place">${placeIcon}</span>
+        <span class="mp-result-place" data-place="${placeNumber}">${placeNumber}</span>
         <span class="mp-result-avatar">${avatarHtml}</span>
         <span class="mp-result-name">${escapeHtml(data.displayName || t('player.anonymous'))}</span>
         <span class="mp-result-cards">
-          <span class="mp-result-cards-icon">🃏</span>
+          <span class="mp-result-cards-icon"><img class="menu-icon" src="./images/emojis/stats/🃏.png" alt="" aria-hidden="true" draggable="false" /></span>
           ${toSafeNumber(data.cardsWon)}
         </span>
         <span class="mp-result-mark" aria-hidden="true"></span>

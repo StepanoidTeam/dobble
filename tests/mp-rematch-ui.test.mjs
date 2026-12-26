@@ -71,7 +71,7 @@ test('host and guest see tied results, return to same lobby, choose deck and sta
   for (const a of [host,guest]) {
     assert.equal(a.ctx.$screenMpResults.hidden,false);
     assert.equal(a.ctx.$mpResultsList.children.length,2);
-    assert.ok(a.ctx.$mpResultsList.children.every(row=>row.classList.added.includes('mp-result-row--winner') && row.innerHTML.includes('🥇')));
+    assert.ok(a.ctx.$mpResultsList.children.every(row=>row.classList.added.includes('mp-result-row--winner') && row.innerHTML.includes('data-place="1">1</span>')));
   }
   assert.equal(host.ctx.$btnMpReplay.hidden,false);
   assert.equal(guest.ctx.$btnMpReplay.hidden,false,'everyone can ask for one more match');
