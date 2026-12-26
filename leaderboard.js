@@ -23,6 +23,7 @@ const LEADERBOARD_COLLECTION = 'leaderboard';
 const LEADERBOARD_LIMIT = 50;
 const SUBMIT_WAIT_MS = 3000; // offline the submit never ends
 const PLACE_WAIT_MS = 5000;
+const SPARKS_COUNT = 10;
 const MEDALS = ['🥇', '🥈', '🥉'];
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms, null));
@@ -32,6 +33,7 @@ export const Leaderboard = {
   submitting: null,
 
   // ===== Submit Score =====
+  // Resolves with true if it is a new record
   submitScore(result) {
     this.submitting = this.sendScore(result);
     return this.submitting;
@@ -49,7 +51,7 @@ export const Leaderboard = {
     const user = auth.currentUser;
     if (!user) {
       console.log('🏆 no user, skip leaderboard submit');
-      return;
+      return false;
     }
 
     try {
@@ -59,7 +61,7 @@ export const Leaderboard = {
       const existing = await getDoc(docRef);
       if (existing.exists() && existing.data().score >= score) {
         console.log('🏆 existing score is higher, skip');
-        return;
+        return false;
       }
 
       const entry = {
@@ -77,8 +79,10 @@ export const Leaderboard = {
 
       await setDoc(docRef, entry);
       console.log('🏆 score submitted', entry);
+      return score > 0;
     } catch (err) {
       console.error('🏆 submit failed', err);
+      return false;
     }
   },
 
@@ -175,16 +179,31 @@ export const Leaderboard = {
     return $row;
   },
 
-  // Three rows for the end of the game. Returns false if there is nothing to show
+  // Three rows for the end of the game. Returns null if there is nothing to show
   async renderMyPlace($list) {
-    await this.waitForSubmit();
+    const isRecord = !!(await this.waitForSubmit());
     const places = await Promise.race([
       this.fetchMyNeighbours(),
       wait(PLACE_WAIT_MS),
     ]);
-    if (!places?.length) return false;
+    if (!places?.length) return null;
     $list.replaceChildren(...places.map((place) => this.createRow(place)));
-    return true;
+    if (isRecord) this.addSparks($list.querySelector('.lb-row--me'));
+    return { isRecord };
+  },
+
+  // Little stars twinkle along the edges of the row
+  addSparks($row) {
+    for (let i = 0; i < SPARKS_COUNT; i++) {
+      const $spark = document.createElement('i');
+      $spark.className = 'lb-spark';
+      const x = ((i + Math.random()) / SPARKS_COUNT) * 100;
+      $spark.style.left = `${x}%`;
+      $spark.style.top = `${i % 2 ? 100 : 0}%`;
+      $spark.style.setProperty('--size', `${10 + Math.random() * 10}px`);
+      $spark.style.animationDelay = `${-Math.random() * 1600}ms`;
+      $row.append($spark);
+    }
   },
 
   async render() {

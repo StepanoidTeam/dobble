@@ -6,10 +6,10 @@
 @import './components/cards.css?v=layout3';
 @import './game-screen.css?v=debuff1';
 @import './tutorial.css?v=mascot-pointer1';
-@import './components/settings-panel.css?v=place1';
+@import './components/settings-panel.css?v=record1';
 @import './components/avatar-editor.css?v=photo1';
 @import './game-over.css?v=place1';
-@import './leaderboard.css?v=place1';
+@import './leaderboard.css?v=record1';
 @import './lobby.css?v=leaders1';
 @import './abilities.css?v=photo1';
 @import './abilities/effects.css?v=soot1';

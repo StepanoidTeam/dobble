@@ -1222,10 +1222,13 @@ const Game = {
     $gameOverPlaceList.replaceChildren();
     $gameOverPlace.hidden = true;
     $btnGameOverLeaderboard.hidden = false;
-    const isShown = await Leaderboard.renderMyPlace($gameOverPlaceList);
-    if (game !== this.startTime) return; // the next game has already started
-    $gameOverPlace.hidden = !isShown;
-    $btnGameOverLeaderboard.hidden = isShown;
+    const result = await Leaderboard.renderMyPlace($gameOverPlaceList);
+    if (!result || game !== this.startTime) return; // offline or the next game
+    $gameOverPlace.classList.toggle('lb-place--record', result.isRecord);
+    $gameOverPlaceTitle.hidden = result.isRecord;
+    $gameOverRecordTitle.hidden = !result.isRecord;
+    $gameOverPlace.hidden = false;
+    $btnGameOverLeaderboard.hidden = true;
   },
 
   resetProgress() {
@@ -1271,7 +1274,6 @@ const Game = {
       this.useCustomEmojiRender,
       avatarImage,
     );
-    $avatarNote.hidden = !avatarImage;
     for (const $btn of $avatarGrid.children) {
       const isSelected = avatarImage
         ? $btn.dataset.photo !== undefined
@@ -1917,6 +1919,14 @@ const Game = {
     };
 
     showNext();
+  },
+
+  // After an option that changes how the rivals look
+  async mpRefreshPlayers() {
+    if (!Multiplayer.roomCode) return;
+    const session = this.mpSession;
+    const roomData = await Multiplayer.getRoomData();
+    if (session === this.mpSession && this.isPlaying) this.mpRenderPlayersList(roomData);
   },
 
   mpRenderPlayersList(roomData) {

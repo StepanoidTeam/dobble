@@ -21,10 +21,7 @@ import { buildDeck, findCommonSymbol } from './helpers/deck.js';
 import { Random } from './helpers/seeded-random.js';
 import { Profile } from './profile.js';
 import { claimRoomCode, normalizeRoomCode } from './helpers/room-codes.js';
-import {
-  arePicturesAllowed,
-  removeForbiddenPictures,
-} from './helpers/room-pictures.js';
+import { applyPicturesOption } from './helpers/player-pictures.js';
 
 // ===== Constants =====
 const DISCONNECT_TIMEOUT_MS = 30_000;
@@ -70,7 +67,7 @@ export const Multiplayer = {
         [uid]: {
           displayName,
           avatar: avatar || null,
-          avatarImage: arePicturesAllowed(settings) ? Profile.avatarImage : null,
+          avatarImage: Profile.avatarImage,
           score: 0,
           cardsWon: 0,
           connected: true,
@@ -156,7 +153,7 @@ export const Multiplayer = {
     await set(playerRef, {
       displayName,
       avatar: avatar || null,
-      avatarImage: arePicturesAllowed(roomData) ? Profile.avatarImage : null,
+      avatarImage: Profile.avatarImage,
       score: 0,
       cardsWon: 0,
       connected: true,
@@ -483,7 +480,7 @@ export const Multiplayer = {
       // Check for disconnected players
       this.checkDisconnectedPlayers(data);
 
-      if (this.onRoomUpdate) this.onRoomUpdate(removeForbiddenPictures(data));
+      if (this.onRoomUpdate) this.onRoomUpdate(applyPicturesOption(data, uid));
     });
 
     this.listeners.push(unsub);
@@ -661,7 +658,7 @@ export const Multiplayer = {
   async getRoomData() {
     if (!this.roomRef) return null;
     const snapshot = await get(this.roomRef);
-    return removeForbiddenPictures(snapshot.val());
+    return applyPicturesOption(snapshot.val(), auth.currentUser?.uid);
   },
 
   // ===== Rejoin Room After Page Reload =====
@@ -700,6 +697,6 @@ export const Multiplayer = {
     this.startHeartbeat();
 
     console.log('🎮 Rejoined room:', roomCode, 'status:', roomData.status);
-    return removeForbiddenPictures(roomData);
+    return applyPicturesOption(roomData, uid);
   },
 };
