@@ -1,11 +1,11 @@
 /* ===== Game Over Screen ===== */
 #\$screenGameOver {
-  padding: 40px 20px;
-  gap: 24px;
+  padding: 12px 20px;
+  gap: clamp(15px, 2.8vh, 24px);
 
   .game-over-title,
   h2 {
-    font-size: 36px;
+    font-size: clamp(26px, 8.5vw, 36px);
     color: var(--accent);
 
     text-shadow: 2px 2px 2px #4b00b9;
@@ -69,5 +69,15 @@
     & > .flex-col {
       flex-direction: row;
     }
+  }
+}
+
+@media (max-height: 620px) and (orientation: portrait) {
+  #\$screenGameOver > .flex-col {
+    gap: 10px;
+  }
+
+  #\$screenGameOver .stat {
+    padding: 10px;
   }
 }

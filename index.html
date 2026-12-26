@@ -12,7 +12,7 @@
       content="black-translucent"
     />
     <title data-i18n="game.title">Dobble</title>
-    <link rel="stylesheet" href="style.css?v=big1" />
+    <link rel="stylesheet" href="style.css?v=place1" />
     <link rel="shortcut icon" href="./images/favicon.png" type="image/x-icon" />
     <script type="importmap">
       {
@@ -22,7 +22,7 @@
           "./emojis/emojis-classic.js": "./emojis/emojis-classic.js?v=igloo1",
           "./emojis/emoji-images.js": "./emojis/emoji-images.js?v=classic-refresh2",
           "./profile.js": "./profile.js?v=hero1",
-          "./multiplayer.js": "./multiplayer.js?v=photo1",
+          "./multiplayer.js": "./multiplayer.js?v=place1",
           "./helpers/room-codes.js": "./helpers/room-codes.js?v=roomwords2",
           "./components/input-range.js": "./components/input-range.js?v=pill1",
           "./helpers/deck.js": "./helpers/deck.js?v=pair1",
@@ -44,12 +44,13 @@
           "./abilities/playback.js": "./abilities/playback.js?v=hide1",
           "./abilities/support.js": "./abilities/support.js?v=ring1",
           "./abilities/index.js": "./abilities/index.js?v=debuffs9",
-          "./leaderboard.js": "./leaderboard.js?v=safe1",
+          "./firebase/firebase.js": "./firebase/firebase.js?v=place1",
+          "./leaderboard.js": "./leaderboard.js?v=place1",
           "./tutorial.js": "./tutorial.js?v=menu1",
           "./helpers/logo-animations.js": "./helpers/logo-animations.js?v=mascot1",
           "./helpers/confetti.js": "./helpers/confetti.js?v=confetti2",
           "./helpers/card-animations.js": "./helpers/card-animations.js?v=debuffs9",
-          "./helpers/i18n.js": "./helpers/i18n.js?v=photo1",
+          "./helpers/i18n.js": "./helpers/i18n.js?v=place1",
           "./helpers/ui-utils.js": "./helpers/ui-utils.js?v=safe1",
           "./settings-options/index.js": "./settings-options/index.js?v=layout3",
           "./settings-options/card-rotation-option.js": "./settings-options/card-rotation-option.js?v=cardtoggle1",
@@ -61,7 +62,7 @@
         }
       }
     </script>
-    <script src="./game.js?v=menu1" type="module" defer></script>
+    <script src="./game.js?v=place1" type="module" defer></script>
   </head>
   <body>
     <!-- Pictures of the deck are loading, does not block anything -->
@@ -789,6 +790,9 @@
             <div id="$avatarCurrent" class="avatar-current"></div>
             <input id="$avatarFile" type="file" accept="image/*" hidden />
           </div>
+          <p id="$avatarNote" class="avatar-note" data-i18n="avatar.note" hidden>
+            В открытых комнатах вместо картинки видно эмодзи
+          </p>
           <p id="$avatarError" class="avatar-error" role="alert" hidden></p>
           <div class="avatar-picker-grid" id="$avatarGrid">
             <!-- Rendered by JS -->
@@ -950,7 +954,7 @@
         <div class="stat flex-col items-center gap-1">
           <img class="stat-icon" src="./images/emojis/classic/🏆.png?v=stats3" alt="" aria-hidden="true" width="80" height="80" draggable="false" />
           <span class="stat-value" id="$finalBest">0:00</span>
-          <span class="stat-label" data-i18n="stat.best">Лучшее среднее</span>
+          <span class="stat-label" data-i18n="stat.best">Рекорд</span>
         </div>
         <div class="stat flex-col items-center gap-1">
           <img class="stat-icon" src="./images/emojis/classic/🔥.png?v=stats3" alt="" aria-hidden="true" width="80" height="80" draggable="false" />
@@ -958,6 +962,13 @@
           <span class="stat-label" data-i18n="stat.streak">Лучший стрик</span>
         </div>
       </div>
+      <button id="$gameOverPlace" class="lb-place" hidden>
+        <span class="lb-place-title">
+          <span aria-hidden="true">🏆</span>
+          <span data-i18n="btn.leaderboard">Лидерборд</span>
+        </span>
+        <span id="$gameOverPlaceList" class="lb-place-list"></span>
+      </button>
       <div class="flex-col gap-4">
         <button
           id="$btnPlayAgain"

@@ -435,6 +435,9 @@ const Game = {
     $btnGameOverLeaderboard.addEventListener('click', () =>
       this.showLeaderboard($screenGameOver),
     );
+    $gameOverPlace.addEventListener('click', () =>
+      this.showLeaderboard($screenGameOver),
+    );
     $btnMpResultsLeaderboard.addEventListener('click', () =>
       this.showLeaderboard($screenMpResults),
     );
@@ -1209,7 +1212,20 @@ const Game = {
 
     AudioManager.play('gameover');
     this.showScreen($screenGameOver);
+    this.showMyPlace();
     if (won) launchConfetti();
+  },
+
+  // My place among the closest rivals, instead of the leaderboard button
+  async showMyPlace() {
+    const game = this.startTime;
+    $gameOverPlaceList.replaceChildren();
+    $gameOverPlace.hidden = true;
+    $btnGameOverLeaderboard.hidden = false;
+    const isShown = await Leaderboard.renderMyPlace($gameOverPlaceList);
+    if (game !== this.startTime) return; // the next game has already started
+    $gameOverPlace.hidden = !isShown;
+    $btnGameOverLeaderboard.hidden = isShown;
   },
 
   resetProgress() {
@@ -1255,6 +1271,7 @@ const Game = {
       this.useCustomEmojiRender,
       avatarImage,
     );
+    $avatarNote.hidden = !avatarImage;
     for (const $btn of $avatarGrid.children) {
       const isSelected = avatarImage
         ? $btn.dataset.photo !== undefined

@@ -7,6 +7,8 @@ import {
   query,
   orderBy,
   limit,
+  where,
+  getCountFromServer,
   getDocs,
   doc,
   setDoc,
@@ -20,6 +22,11 @@ import { Profile } from './profile.js';
 const LEADERBOARD_COLLECTION = 'leaderboard';
 const LEADERBOARD_LIMIT = 50;
 const SUBMIT_WAIT_MS = 3000; // offline the submit never ends
+const PLACE_WAIT_MS = 5000;
+const MEDALS = ['🥇', '🥈', '🥉'];
+
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms, null));
+const toEntry = (docSnap) => ({ ...docSnap.data(), id: docSnap.id });
 
 export const Leaderboard = {
   submitting: null,
@@ -84,18 +91,102 @@ export const Leaderboard = {
         limit(LEADERBOARD_LIMIT),
       );
       const snapshot = await getDocs(q);
-      const entries = [];
-      snapshot.forEach((docSnap) => {
-        entries.push({ id: docSnap.id, ...docSnap.data() });
-      });
-      return entries;
+      return snapshot.docs.map(toEntry);
     } catch (err) {
       console.error('🏆 fetch failed', err);
       return [];
     }
   },
 
-  // ===== Render Leaderboard =====
+  // ===== My Place =====
+  // { rank, entry } by my best score, or null if I have none
+  async fetchMyPlace() {
+    const uid = auth.currentUser?.uid;
+    if (!uid) return null;
+    try {
+      const docSnap = await getDoc(doc(db, LEADERBOARD_COLLECTION, uid));
+      if (!docSnap.exists()) return null;
+      const entry = toEntry(docSnap);
+      const better = await getCountFromServer(
+        query(
+          collection(db, LEADERBOARD_COLLECTION),
+          where('score', '>', entry.score),
+        ),
+      );
+      return { rank: better.data().count + 1, entry };
+    } catch (err) {
+      console.error('🏆 my place failed', err);
+      return null;
+    }
+  },
+
+  // My row between the closest rivals: [{ rank, entry }], best first
+  async fetchMyNeighbours() {
+    const me = await this.fetchMyPlace();
+    if (!me) return [];
+    const { rank, entry } = me;
+    const fetchClosest = async (...conditions) => {
+      const snapshot = await getDocs(
+        query(collection(db, LEADERBOARD_COLLECTION), ...conditions),
+      );
+      return snapshot.docs.map(toEntry).find(({ id }) => id !== entry.id);
+    };
+    try {
+      const [above, below] = await Promise.all([
+        fetchClosest(
+          where('score', '>', entry.score),
+          orderBy('score', 'asc'),
+          limit(1),
+        ),
+        // Two, because one of them may be me
+        fetchClosest(
+          where('score', '<=', entry.score),
+          orderBy('score', 'desc'),
+          limit(2),
+        ),
+      ]);
+      return [
+        above && { rank: rank - 1, entry: above },
+        me,
+        below && { rank: rank + 1, entry: below },
+      ].filter(Boolean);
+    } catch (err) {
+      console.error('🏆 neighbours failed', err);
+      return [me];
+    }
+  },
+
+  // ===== Render =====
+  waitForSubmit() {
+    return Promise.race([this.submitting, wait(SUBMIT_WAIT_MS)]);
+  },
+
+  createRow({ rank, entry }) {
+    const $row = document.createElement('div');
+    $row.classList.add('lb-row');
+    $row.classList.toggle('lb-row--me', entry.id === auth.currentUser?.uid);
+    const timePerCard = Math.round(toSafeNumber(entry.timePerCardMs) / 1000);
+    $row.innerHTML = `
+      <span class="lb-rank">${MEDALS[rank - 1] || rank}</span>
+      <span class="lb-name">${escapeHtml(entry.displayName)}</span>
+      <span class="lb-score">${toSafeNumber(entry.score)}</span>
+      <span class="lb-meta">⏱️${t('timer.seconds', { value: timePerCard })} 🔥${toSafeNumber(entry.bestStreak)} 🃏${toSafeNumber(entry.cardsPlayed)}</span>
+    `;
+    return $row;
+  },
+
+  // Three rows for the end of the game. Returns false if there is nothing to show
+  async renderMyPlace($list) {
+    await this.waitForSubmit();
+    const places = await Promise.race([
+      this.fetchMyNeighbours(),
+      wait(PLACE_WAIT_MS),
+    ]);
+    if (!places?.length) return false;
+    $list.replaceChildren(...places.map((place) => this.createRow(place)));
+    return true;
+  },
+
   async render() {
     if (!$leaderboardList) return;
 
@@ -104,10 +195,7 @@ export const Leaderboard = {
     $leaderboardList.innerHTML = '';
 
     // The score of the game that has just ended must be in the list
-    await Promise.race([
-      this.submitting,
-      new Promise((resolve) => setTimeout(resolve, SUBMIT_WAIT_MS)),
-    ]);
+    await this.waitForSubmit();
     const entries = await this.fetchTopScores();
 
     $leaderboardLoading.hidden = true;
@@ -117,28 +205,21 @@ export const Leaderboard = {
       return;
     }
 
-    const currentUid = auth.currentUser?.uid;
+    const places = entries.map((entry, i) => ({ rank: i + 1, entry }));
+    $leaderboardList.replaceChildren(
+      ...places.map((place) => this.createRow(place)),
+    );
 
-    entries.forEach((entry, index) => {
-      const $row = document.createElement('div');
-      $row.classList.add('lb-row');
-      if (entry.uid === currentUid) {
-        $row.classList.add('lb-row--me');
-      }
-
-      const rank = index + 1;
-      const medal =
-        rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : '';
-      const timePerCard = Math.round(toSafeNumber(entry.timePerCardMs) / 1000);
-
-      $row.innerHTML = `
-        <span class="lb-rank">${medal || rank}</span>
-        <span class="lb-name">${escapeHtml(entry.displayName)}</span>
-        <span class="lb-score">${toSafeNumber(entry.score)}</span>
-        <span class="lb-meta">⏱️${t('timer.seconds', { value: timePerCard })} 🔥${toSafeNumber(entry.bestStreak)} 🃏${toSafeNumber(entry.cardsPlayed)}</span>
-      `;
-
-      $leaderboardList.appendChild($row);
-    });
+    // Below the top my row goes last, with my real place
+    if (entries.some(({ id }) => id === auth.currentUser?.uid)) return;
+    const $lastRow = $leaderboardList.lastElementChild;
+    const me = await this.fetchMyPlace();
+    // The list may have been opened again meanwhile
+    if (!me || !$lastRow.isConnected) return;
+    const $gap = document.createElement('div');
+    $gap.className = 'lb-gap';
+    $gap.textContent = '•••';
+    const rank = Math.max(me.rank, entries.length + 1);
+    $leaderboardList.append($gap, this.createRow({ ...me, rank }));
   },
 };

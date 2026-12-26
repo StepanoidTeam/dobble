@@ -157,8 +157,16 @@ test('create, join and rejoin use the exact normalized code, including a collisi
     assert.equal(rooms['БУК'].hostUid, 'racer');
     assert.equal(rooms[code].hostUid, 'host');
     assert.equal(rooms[code].settings.abilitiesEnabled,false);
+    // A picture gets only into a closed room
+    const { Profile } = await import('data:text/javascript,' + encodeURIComponent(mock['./profile.js']));
+    Profile.avatarImage = 'picture';
+    const openCode = await Multiplayer.createRoom({ lang:'uk', maxPlayers:3, autoMatchmaking:true });
+    assert.equal(rooms[openCode].players.host.avatarImage, null);
     dbMock.auth.currentUser.uid = 'guest';
+    await Multiplayer.joinRoom(openCode);
+    assert.equal(rooms[openCode].players.guest.avatarImage, null);
     assert.equal(await Multiplayer.joinRoom(' груша '), code);
+    assert.equal(rooms[code].players.guest.avatarImage, 'picture');
     assert.equal(Multiplayer.roomCode, code);
     assert.equal(rooms[code].players.guest.displayName, 'Player');
     await Multiplayer.rejoinRoom('груша');
