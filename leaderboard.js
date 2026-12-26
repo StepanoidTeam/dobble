@@ -23,6 +23,7 @@ const LEADERBOARD_COLLECTION = 'leaderboard';
 const LEADERBOARD_LIMIT = 50;
 const SUBMIT_WAIT_MS = 3000; // offline the submit never ends
 const PLACE_WAIT_MS = 5000;
+const MEDALS = ['🥇', '🥈', '🥉'];
 const SPARKS_COUNT = 10;
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms, null));
@@ -171,7 +172,7 @@ export const Leaderboard = {
     $row.classList.toggle('lb-row--me', entry.id === auth.currentUser?.uid);
     const timePerCard = Math.round(toSafeNumber(entry.timePerCardMs) / 1000);
     $row.innerHTML = `
-      <span class="lb-rank">${rank}</span>
+      <span class="lb-rank">${MEDALS[rank - 1] || rank}</span>
       <span class="lb-name">${escapeHtml(entry.displayName)}</span>
       <span class="lb-score">${toSafeNumber(entry.score)}</span>
       <span class="lb-meta"><img class="menu-icon" src="./images/emojis/stats/⏱️.png" alt="" aria-hidden="true" draggable="false" />${t('timer.seconds', { value: timePerCard })} <img class="menu-icon" src="./images/emojis/classic/🔥.png" alt="" aria-hidden="true" draggable="false" />${toSafeNumber(entry.bestStreak)} <img class="menu-icon" src="./images/emojis/stats/🃏.png" alt="" aria-hidden="true" draggable="false" />${toSafeNumber(entry.cardsPlayed)}</span>
