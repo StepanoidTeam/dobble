@@ -15,7 +15,11 @@ const source = fs.readFileSync(new URL('../game.js', import.meta.url), 'utf8')
 function element() {
   return {
     hidden: true, disabled: false, textContent: '', value: '', children: [],
-    classList: { added: [], add(...x) { this.added.push(...x); } },
+    classList: {
+      added: [],
+      add(...x) { this.added.push(...x); },
+      toggle(name, on) { this.added = this.added.filter(x => x !== name); if (on) this.added.push(name); },
+    },
     appendChild(x) { this.children.push(x); },
     replaceChildren(...x) { this.children = x; },
     set innerHTML(s) { this.html = s; if (!s) this.children = []; },
@@ -70,8 +74,14 @@ test('host and guest see tied results, return to same lobby, choose deck and sta
     assert.ok(a.ctx.$mpResultsList.children.every(row=>row.classList.added.includes('mp-result-row--winner') && row.innerHTML.includes('🥇')));
   }
   assert.equal(host.ctx.$btnMpReplay.hidden,false);
+  assert.equal(guest.ctx.$btnMpReplay.hidden,false,'everyone can ask for one more match');
+  guestMp.requestRematch=async()=>dispatch({...finished,players:{...players,guest:{...players.guest,wantsRematch:true}}});
+  await guest.game.mpPlayAgain();
   assert.equal(guest.ctx.$btnMpReplay.hidden,true);
-  await host.game.mpReturnToLobby();
+  assert.equal(guest.ctx.$mpReplayWaiting.textContent,'mp.waitingHost');
+  assert.equal(host.ctx.$mpReplayWaiting.textContent,'mp.wantRematch Guest');
+  assert.ok(host.ctx.$mpResultsList.children[1].classList.added.includes('mp-result-row--ready'));
+  await host.game.mpPlayAgain();
   assert.equal(host.ctx.$screenLobby.hidden,false);
   assert.equal(guest.ctx.$screenLobby.hidden,false);
   assert.equal(host.ctx.$lobbyRoomCode.textContent,'МАК');
@@ -120,4 +130,21 @@ test('disabled abilities hide both panels and reject selection, send, receive an
   game.mpToggleHud(false);
   assert.equal(ctx.$supportPanel.hidden,true);
   assert.equal(ctx.$abilitiesPanel.hidden,true);
+});
+
+test('guests are told when the host has left', async () => {
+  const players={host:{displayName:'Host',cardsWon:5,connected:true},guest:{displayName:'Guest',cardsWon:3,connected:true}};
+  const finished={status:'finished',hostUid:'host',players,maxPlayers:2,settings:{}};
+  const mp={isHost:false,roomCode:'МАК'};
+  const {ctx,game}=client('guest',mp);
+  game.mpOpenSavedResults(finished);
+  assert.equal(ctx.$btnMpReplay.hidden,false);
+  mp.onRoomUpdate({...finished,players:{...players,host:{...players.host,connected:false}}});
+  assert.equal(ctx.$btnMpReplay.hidden,true);
+  assert.equal(ctx.$mpReplayWaiting.textContent,'mp.hostGone');
+  // The host has gone to the menu and the room is mine now
+  mp.isHost=true;
+  mp.onRoomUpdate({...finished,hostUid:'guest',players:{guest:players.guest}});
+  assert.equal(ctx.$btnMpReplay.hidden,false);
+  assert.equal(ctx.$mpReplayWaiting.hidden,true);
 });

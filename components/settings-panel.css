@@ -122,6 +122,20 @@
   }
 }
 
+.discord-link {
+  margin-top: 8px;
+  background: #5865f2;
+
+  &:hover {
+    background: #6f7af5;
+  }
+}
+
+.discord-link-name {
+  margin-left: auto;
+  opacity: 0.8;
+}
+
 /* ===== Setting Help ===== */
 .setting-name {
   display: flex;

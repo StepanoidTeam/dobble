@@ -258,7 +258,10 @@ export const Multiplayer = {
       const players = Object.fromEntries(
         Object.entries(room.players || {})
           .filter(([id, player]) => id === uid || player.connected)
-          .map(([id, player]) => [id, { ...player, score: 0, cardsWon: 0 }]),
+          .map(([id, player]) => [
+            id,
+            { ...player, score: 0, cardsWon: 0, wantsRematch: null },
+          ]),
       );
       return {
         ...room,
@@ -277,6 +280,16 @@ export const Multiplayer = {
       };
     }, { applyLocally: false });
     return result.committed;
+  },
+
+  // ===== Ask the host for one more match =====
+  async requestRematch() {
+    const uid = auth.currentUser?.uid;
+    if (!uid || !this.roomCode) return;
+    await set(
+      ref(rtdb, `rooms/${this.roomCode}/players/${uid}/wantsRematch`),
+      true,
+    );
   },
 
   // ===== Start Game (Host Only) =====
@@ -303,7 +316,12 @@ export const Multiplayer = {
       playerUids.forEach((id, i) => {
         playerCards[id] = drawPile[i];
         playerCardIndices[id] = i;
-        players[id] = { ...room.players[id], score: 0, cardsWon: 0 };
+        players[id] = {
+          ...room.players[id],
+          score: 0,
+          cardsWon: 0,
+          wantsRematch: null,
+        };
       });
 
       return {
@@ -552,9 +570,10 @@ export const Multiplayer = {
         );
 
         if (remainingUids.length > 0) {
-          // Pick next player by joinedAt
+          // Pick next player by joinedAt, those who are here go first
           const sorted = remainingUids.sort(
             (a, b) =>
+              !!data.players[b].connected - !!data.players[a].connected ||
               (data.players[a].joinedAt || 0) - (data.players[b].joinedAt || 0),
           );
           const newHostUid = sorted[0];

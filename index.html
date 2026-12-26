@@ -12,7 +12,7 @@
       content="black-translucent"
     />
     <title data-i18n="game.title">Dobble</title>
-    <link rel="stylesheet" href="style.css?v=record1" />
+    <link rel="stylesheet" href="style.css?v=again1" />
     <link rel="shortcut icon" href="./images/favicon.png" type="image/x-icon" />
     <script type="importmap">
       {
@@ -22,7 +22,7 @@
           "./emojis/emojis-classic.js": "./emojis/emojis-classic.js?v=igloo1",
           "./emojis/emoji-images.js": "./emojis/emoji-images.js?v=classic-refresh2",
           "./profile.js": "./profile.js?v=hero1",
-          "./multiplayer.js": "./multiplayer.js?v=record1",
+          "./multiplayer.js": "./multiplayer.js?v=again1",
           "./helpers/room-codes.js": "./helpers/room-codes.js?v=roomwords2",
           "./components/input-range.js": "./components/input-range.js?v=pill1",
           "./helpers/deck.js": "./helpers/deck.js?v=pair1",
@@ -50,7 +50,7 @@
           "./helpers/logo-animations.js": "./helpers/logo-animations.js?v=mascot1",
           "./helpers/confetti.js": "./helpers/confetti.js?v=confetti2",
           "./helpers/card-animations.js": "./helpers/card-animations.js?v=debuffs9",
-          "./helpers/i18n.js": "./helpers/i18n.js?v=record1",
+          "./helpers/i18n.js": "./helpers/i18n.js?v=again1",
           "./helpers/ui-utils.js": "./helpers/ui-utils.js?v=safe1",
           "./settings-options/index.js": "./settings-options/index.js?v=record1",
           "./settings-options/card-rotation-option.js": "./settings-options/card-rotation-option.js?v=cardtoggle1",
@@ -62,7 +62,7 @@
         }
       }
     </script>
-    <script src="./game.js?v=record1" type="module" defer></script>
+    <script src="./game.js?v=again1" type="module" defer></script>
   </head>
   <body>
     <!-- Pictures of the deck are loading, does not block anything -->
@@ -651,6 +651,18 @@
           <small id="$nextDeckNote" data-i18n="settings.nextDeck" hidden>
             Колода сменится в следующей игре
           </small>
+          <a
+            class="dev-link discord-link"
+            href="https://discord.gg/wjGYzVj6Ys"
+            target="_blank"
+            rel="noopener"
+          >
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 5h16v11h-9l-5 4v-4H4z" />
+            </svg>
+            <span data-i18n="settings.feedback">Отзывы и идеи</span>
+            <span class="discord-link-name">Discord</span>
+          </a>
         </div>
 
         <!-- Tab: Dev -->
@@ -1004,7 +1016,7 @@
       </div>
       <div class="flex-col gap-4">
         <button id="$btnMpReplay" class="btn-primary" data-i18n="btn.playAgain" hidden>Играть снова</button>
-        <p id="$mpReplayWaiting" class="lobby-status" data-i18n="mp.waitingHost" hidden>Хост может начать новую игру</p>
+        <p id="$mpReplayWaiting" class="lobby-status mp-replay-status" role="status" hidden></p>
         <button id="$btnMpResultsLeaderboard" class="btn-secondary">
           <span aria-hidden="true">🏆</span>
           <span data-i18n="btn.leaderboard">Лидерборд</span>

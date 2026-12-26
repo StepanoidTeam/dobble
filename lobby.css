@@ -345,6 +345,29 @@
   gap: 4px;
 }
 
+/* Who wants one more match and who has left */
+.mp-result-mark {
+  display: none;
+  font-size: 20px;
+
+  .mp-result-row--ready &,
+  .mp-result-row--gone & {
+    display: block;
+  }
+
+  .mp-result-row--ready &::before {
+    content: '✋';
+  }
+
+  .mp-result-row--gone &::before {
+    content: '🔌';
+  }
+}
+
+.mp-result-row--gone {
+  opacity: 0.55;
+}
+
 .mp-result-cards-icon {
   font-size: 16px;
 }
@@ -379,4 +402,13 @@
       gap: 10px;
     }
   }
+}
+
+.mp-replay-status {
+  max-width: 300px;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  opacity: 1;
+  text-align: center;
 }
