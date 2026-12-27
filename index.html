@@ -12,7 +12,7 @@
       content="black-translucent"
     />
     <title data-i18n="game.title">Dobble</title>
-    <link rel="stylesheet" href="style.css?v=podium1" />
+    <link rel="stylesheet" href="style.css?v=friends1" />
     <link rel="shortcut icon" href="./images/favicon.png" type="image/x-icon" />
     <script type="importmap">
       {
@@ -22,6 +22,9 @@
           "./emojis/emojis-classic.js": "./emojis/emojis-classic.js?v=igloo1",
           "./emojis/emoji-images.js": "./emojis/emoji-images.js?v=classic-refresh2",
           "./profile.js": "./profile.js?v=hero1",
+          "./friends.js": "./friends.js?v=friends1",
+          "./friends-ui.js": "./friends-ui.js?v=friends1",
+          "./firebase/firebase-rtdb.js": "./firebase/firebase-rtdb.js?v=friends1",
           "./multiplayer.js": "./multiplayer.js?v=again1",
           "./helpers/room-codes.js": "./helpers/room-codes.js?v=roomwords2",
           "./components/input-range.js": "./components/input-range.js?v=pill1",
@@ -44,13 +47,13 @@
           "./abilities/playback.js": "./abilities/playback.js?v=hide1",
           "./abilities/support.js": "./abilities/support.js?v=ring1",
           "./abilities/index.js": "./abilities/index.js?v=debuffs9",
-          "./firebase/firebase.js": "./firebase/firebase.js?v=place1",
+          "./firebase/firebase.js": "./firebase/firebase.js?v=friends1",
           "./leaderboard.js": "./leaderboard.js?v=podium1",
           "./tutorial.js": "./tutorial.js?v=menu1",
           "./helpers/logo-animations.js": "./helpers/logo-animations.js?v=menu2",
           "./helpers/confetti.js": "./helpers/confetti.js?v=confetti2",
           "./helpers/card-animations.js": "./helpers/card-animations.js?v=debuffs9",
-          "./helpers/i18n.js": "./helpers/i18n.js?v=menu2",
+          "./helpers/i18n.js": "./helpers/i18n.js?v=friends1",
           "./helpers/ui-utils.js": "./helpers/ui-utils.js?v=safe1",
           "./settings-options/index.js": "./settings-options/index.js?v=record1",
           "./settings-options/card-rotation-option.js": "./settings-options/card-rotation-option.js?v=cardtoggle1",
@@ -62,7 +65,7 @@
         }
       }
     </script>
-    <script src="./game.js?v=menu2" type="module" defer></script>
+    <script src="./game.js?v=friends1" type="module" defer></script>
   </head>
   <body>
     <!-- Pictures of the deck are loading, does not block anything -->
@@ -114,6 +117,12 @@
         <button id="$btnLeaderboard" class="btn-secondary">
           <span aria-hidden="true"><img class="menu-icon" src="./images/emojis/classic/🏆.png" alt="" aria-hidden="true" draggable="false" /></span>
           <span data-i18n="btn.leaderboard">Лидерборд</span>
+        </button>
+
+        <button id="$btnFriends" class="btn-secondary">
+          <span aria-hidden="true"><img class="menu-icon" src="./images/menu/friends.svg" alt="" aria-hidden="true" draggable="false" /></span>
+          <span data-i18n="btn.friends">Друзья</span>
+          <span class="friends-badge" hidden></span>
         </button>
 
         <button id="$btnOpenSettings" class="btn-secondary">
@@ -282,6 +291,12 @@
         </div>
       </div>
 
+      <button id="$btnMpFriends" class="btn-secondary">
+        <span aria-hidden="true"><img class="menu-icon" src="./images/menu/friends.svg" alt="" aria-hidden="true" draggable="false" /></span>
+        <span data-i18n="btn.friends">Друзья</span>
+        <span class="friends-badge" hidden></span>
+      </button>
+
       <button
         id="$btnMultiplayerBack"
         class="btn-secondary"
@@ -308,6 +323,10 @@
       <div class="lobby-players" id="$lobbyPlayersList">
         <!-- Player rows rendered by JS -->
       </div>
+
+      <button id="$btnLobbyInvite" class="btn-secondary" data-i18n="friends.inviteTitle" hidden>
+        Позвать друзей
+      </button>
 
       <div class="lobby-status" id="$lobbyStatus">
         <span data-i18n="mp.waitingPlayers">Ожидание игроков...</span>
@@ -944,6 +963,43 @@
       </button>
     </div>
 
+    <!-- Friends Screen -->
+    <div id="$screenFriends" class="screen" hidden>
+      <h2 class="lb-title">
+        <span aria-hidden="true"><img class="menu-icon" src="./images/menu/friends.svg" alt="" aria-hidden="true" draggable="false" /></span>
+        <span data-i18n="friends.title">Друзья</span>
+      </h2>
+      <div class="friends-container">
+        <div id="$friendsList" class="friends-list"></div>
+        <p id="$friendsHint" class="lb-empty"></p>
+      </div>
+      <p id="$friendsError" class="friends-error" role="alert" data-i18n="friends.error" hidden></p>
+      <button id="$btnFriendsBack" class="btn-secondary" data-i18n="btn.back">
+        Назад
+      </button>
+    </div>
+
+    <!-- Friends to invite, over the lobby -->
+    <div id="$screenInviteFriends" class="screen overlay" role="dialog" aria-labelledby="$inviteFriendsTitle" hidden>
+      <h2 id="$inviteFriendsTitle" class="lb-title" data-i18n="friends.inviteTitle">Позвать друзей</h2>
+      <div class="friends-container">
+        <div id="$inviteFriendsList" class="friends-list"></div>
+        <p id="$inviteFriendsHint" class="lb-empty" data-i18n="friends.nobodyOnline"></p>
+      </div>
+      <p id="$inviteFriendsError" class="friends-error" role="alert" data-i18n="friends.error" hidden></p>
+      <button id="$btnInviteFriendsClose" class="btn-secondary" data-i18n="btn.close">Закрыть</button>
+    </div>
+
+    <!-- Invite from a friend, over any screen except the game -->
+    <div id="$invitePopup" class="invite-popup" role="alert" hidden>
+      <span id="$invitePopupAvatar" class="lobby-player-avatar"></span>
+      <span id="$invitePopupText" class="invite-popup-text"></span>
+      <div class="invite-popup-buttons">
+        <button id="$btnInviteJoin" class="friend-btn friend-btn--invite" data-i18n="friends.join">Играть</button>
+        <button id="$btnInviteDismiss" class="friend-btn"></button>
+      </div>
+    </div>
+
     <!-- Game Over Screen (solo) -->
     <div id="$screenGameOver" class="screen" hidden>
       <h2 id="$gameOverTitle" class="game-over-title">Отлично!</h2>
@@ -1004,6 +1060,7 @@
       <div class="mp-results-list" id="$mpResultsList">
         <!-- Rendered by JS -->
       </div>
+      <p id="$mpResultsFriendHint" class="lobby-status mp-replay-status" role="status" hidden></p>
       <div class="flex-col gap-4">
         <button id="$btnMpReplay" class="btn-primary" data-i18n="btn.playAgain" hidden>Играть снова</button>
         <p id="$mpReplayWaiting" class="lobby-status mp-replay-status" role="status" hidden></p>

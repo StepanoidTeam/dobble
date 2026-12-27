@@ -15,6 +15,8 @@ import {
   query,
   orderByChild,
   equalTo,
+  serverTimestamp,
+  increment,
 } from 'https://www.gstatic.com/firebasejs/12.10.0/firebase-database.js';
 
 import {
@@ -57,4 +59,6 @@ export {
   query,
   orderByChild,
   equalTo,
+  serverTimestamp,
+  increment,
 };

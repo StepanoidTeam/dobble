@@ -38,6 +38,8 @@ import { editAvatarImage } from './components/avatar-editor.js';
 import { Leaderboard } from './leaderboard.js';
 import { Profile } from './profile.js';
 import { Multiplayer } from './multiplayer.js';
+import { Friends } from './friends.js';
+import { FriendsUI } from './friends-ui.js';
 import { auth, onAuthStateChanged } from './firebase/firebase.js';
 import {
   rtdb,
@@ -89,6 +91,11 @@ const SHIELD_EVENT = 'shieldWorked';
 const GUARD_BUSY_EVENT = 'guardBusy';
 const MP_WRONG_PENALTY_MS = 2000;
 const MP_ROOM_CODE_KEY = 'dobble_mp_room';
+const MP_JOIN_ERRORS = {
+  ROOM_NOT_FOUND: 'mp.roomNotFound',
+  ROOM_FULL: 'mp.roomFull',
+  GAME_ALREADY_STARTED: 'mp.gameStarted',
+};
 const BEST_SCORE_KEY = 'dobble_best_score';
 const DEV_UNLOCKED_KEY = 'dobble_dev_unlocked';
 const DEV_UNLOCK_TAPS = 5;
@@ -174,6 +181,7 @@ const Game = {
     this.syncSettingsControls();
     this.bindEvents();
     AudioManager.init();
+    this.initFriends();
     this.createFlashOverlay();
     Tutorial.init({
       $flashOverlay: this.$flashOverlay,
@@ -243,6 +251,7 @@ const Game = {
     this.updateTimerDisplay(this.getTimePerCardSeconds());
     this.updateRotationDisplay(this.iconRotationDegrees);
     if ($langSelect) $langSelect.value = getLang();
+    FriendsUI.refresh();
     if (this._mpRematchDraft) this.mpPopulateRematchSettings();
   },
 
@@ -453,6 +462,15 @@ const Game = {
     );
     $btnLeaderboardBack.addEventListener('click', () =>
       this.showScreen(this.$leaderboardReturnTo),
+    );
+
+    // ===== Friends Events =====
+    $btnFriends.addEventListener('click', () => this.showFriends($screenStart));
+    $btnMpFriends.addEventListener('click', () =>
+      this.showFriends($screenMultiplayer),
+    );
+    $btnFriendsBack.addEventListener('click', () =>
+      this.showScreen(this.$friendsReturnTo),
     );
 
     // ===== Multiplayer Events =====
@@ -830,6 +848,7 @@ const Game = {
       .querySelectorAll('.screen')
       .forEach(($screen) => ($screen.hidden = true));
     if ($screenEl) $screenEl.hidden = false;
+    FriendsUI.handleScreen();
 
     if ($screenEl !== $screenGameOver && $screenEl !== $screenMpResults) {
       stopConfetti();
@@ -1254,6 +1273,49 @@ const Game = {
     Leaderboard.render();
   },
 
+  // ===== Friends =====
+  initFriends() {
+    FriendsUI.init({
+      invite: (uid) => this.mpInviteFriend(uid),
+      join: (roomCode) => this.mpJoinInvite(roomCode),
+      isPlaying: () =>
+        this.isPlaying || !$screenGame.hidden || !$screenTutorial.hidden,
+      usePictures: () => this.useCustomEmojiRender,
+    });
+  },
+
+  showFriends($returnTo) {
+    this.$friendsReturnTo = $returnTo;
+    this.showScreen($screenFriends);
+    FriendsUI.open();
+  },
+
+  // From the lobby into the same room, from the menu into a new one for two.
+  // Returns false if there is another match to finish first
+  async mpInviteFriend(uid) {
+    if (!Multiplayer.roomCode || $screenLobby.hidden) {
+      const isInRoom = await this.mpCheckActiveGame();
+      if (isInRoom && $screenLobby.hidden) return false;
+      if (!isInRoom) await this.mpOpenRoom({ maxPlayers: 2, autoMatchmaking: false });
+    }
+    await Friends.invite(uid, Multiplayer.roomCode);
+    return true;
+  },
+
+  // Returns the key of the error, or null
+  async mpJoinInvite(roomCode) {
+    if (Multiplayer.roomCode === roomCode) return null;
+    try {
+      if (Multiplayer.roomCode) await this.mpLeaveRoom();
+      localStorage.removeItem(MP_ROOM_CODE_KEY);
+      this.mpEnterLobby(await Multiplayer.joinRoom(roomCode));
+      return null;
+    } catch (err) {
+      console.log('🎮 Invite error:', err.message);
+      return MP_JOIN_ERRORS[err.message] || 'friends.inviteFailed';
+    }
+  },
+
   // ===== Avatar Picker =====
   avatarPhoto: null, // stays in the grid after an emoji has been chosen
 
@@ -1345,21 +1407,24 @@ const Game = {
       const maxPlayers = parseInt($selectMaxPlayers.value, 10) || 2;
       const autoMatchmaking = $toggleAutoMatch.checked;
 
-      const roomCode = await Multiplayer.createRoom({
-        maxPlayers,
-        autoMatchmaking,
-        lang: getLang(),
-        emojiSet: this.selectedEmojiSetKey,
-        abilitiesEnabled: $toggleMpAbilities.checked,
-      });
-
-      this.mpEnterLobby(roomCode);
+      await this.mpOpenRoom({ maxPlayers, autoMatchmaking });
     } catch (err) {
       console.log('🎮 Create room error:', err);
       if (err.message === 'ROOM_CODE_UNAVAILABLE') {
         $lobbyStatus.textContent = t('mp.roomCodeUnavailable');
       }
     }
+  },
+
+  async mpOpenRoom({ maxPlayers, autoMatchmaking }) {
+    const roomCode = await Multiplayer.createRoom({
+      maxPlayers,
+      autoMatchmaking,
+      lang: getLang(),
+      emojiSet: this.selectedEmojiSetKey,
+      abilitiesEnabled: $toggleMpAbilities.checked,
+    });
+    this.mpEnterLobby(roomCode);
   },
 
   async mpJoinRoom() {
@@ -1377,11 +1442,7 @@ const Game = {
       this.mpEnterLobby(joinedCode);
     } catch (err) {
       console.log('🎮 Join error:', err.message);
-      const msgKey = {
-        ROOM_NOT_FOUND: 'mp.roomNotFound',
-        ROOM_FULL: 'mp.roomFull',
-        GAME_ALREADY_STARTED: 'mp.gameStarted',
-      }[err.message];
+      const msgKey = MP_JOIN_ERRORS[err.message];
       if (msgKey) $lobbyStatus.textContent = t(msgKey);
     }
   },
@@ -1490,6 +1551,8 @@ const Game = {
       if (uidB === roomData.hostUid) return 1;
       return (players[uidA].joinedAt || 0) - (players[uidB].joinedAt || 0);
     });
+
+    FriendsUI.setLobby(playerEntries.length < maxPlayers);
 
     // Detect new and removed players
     const currentUids = new Set(playerEntries.map(([uid]) => uid));
@@ -2269,6 +2332,7 @@ const Game = {
     $mpPlayersPanel.hidden = true;
     $abilitiesPanel.hidden = true;
     this.mpStopGameEffects();
+    Friends.recordMatch(roomData);
     // Keep room membership and heartbeat alive on the results screen.
     this._mpResultsRoom = roomData;
     this.mpWatchResults();
@@ -2313,6 +2377,7 @@ const Game = {
 
   mpOpenSavedResults(roomData) {
     this.isPlaying = false;
+    Friends.recordMatch(roomData);
     this.mpStopGameEffects();
     this._mpResultsRoom = roomData;
     this.mpWatchResults();
@@ -2443,6 +2508,7 @@ const Game = {
       $mpResultsList.appendChild($row);
     });
 
+    FriendsUI.showOnResults(this._mpResultRows, currentUid);
     this.mpUpdateReplayControls();
     this.showScreen($screenMpResults);
   },

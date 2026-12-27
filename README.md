@@ -30,6 +30,8 @@ for realtime database:
 
 `% firebase deploy --only database`
 
+Friends, invites and online statuses need these rules: pushing to `main` deploys only the hosting.
+
 for cloud functions:
 
 `% firebase deploy --only functions`

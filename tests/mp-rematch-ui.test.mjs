@@ -36,6 +36,8 @@ function client(uid, multiplayer, dispatch) {
     Guard: class {}, AbilityPlayback: class {},
     auth: { currentUser: { uid } }, Multiplayer: multiplayer,
     localStorage: { setItem() {} },
+    Friends: { recordMatch() {} },
+    FriendsUI: { setLobby() {}, showOnResults() {} },
     document: { createElement: element, addEventListener() {}, querySelector: () => null },
   };
   for (const key of [

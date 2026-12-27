@@ -62,6 +62,62 @@
           ".write": "auth != null && (root.child('rooms/' + $roomCode + '/hostUid').val() === auth.uid || newData.val() === 'finished')"
         }
       }
+    },
+
+    "friendRequests": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$fromUid": {
+          ".read": "auth != null && auth.uid === $fromUid",
+          ".write": "auth != null && $uid !== $fromUid && (auth.uid === $fromUid || (auth.uid === $uid && !newData.exists()))",
+          ".validate": "newData.isNumber() && newData.val() <= now"
+        }
+      }
+    },
+
+    "friends": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$friendUid": {
+          ".write": "auth != null && $uid !== $friendUid && ((auth.uid === $uid && (!newData.exists() || root.child('friendRequests/' + $uid + '/' + $friendUid).exists())) || (auth.uid === $friendUid && (!newData.exists() || root.child('friendRequests/' + $friendUid + '/' + $uid).exists())))",
+          ".validate": "newData.isNumber() && newData.val() <= now"
+        }
+      }
+    },
+
+    "presence": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || root.child('friends/' + $uid + '/' + auth.uid).exists())",
+        ".write": "auth != null && auth.uid === $uid",
+        "connections": {
+          "$connection": {
+            ".validate": "newData.isString() && newData.val().length <= 10"
+          }
+        },
+        "lastSeen": {
+          ".validate": "newData.isNumber() && newData.val() <= now"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+
+    "invites": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$fromUid": {
+          ".write": "auth != null && ((auth.uid === $fromUid && (!newData.exists() || root.child('friends/' + $uid + '/' + $fromUid).exists())) || (auth.uid === $uid && !newData.exists()))",
+          ".validate": "newData.hasChildren(['roomCode', 'at']) && newData.child('roomCode').isString() && newData.child('roomCode').val().length <= 12 && newData.child('at').isNumber()"
+        }
+      }
+    },
+
+    "versus": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
     }
   }
 }

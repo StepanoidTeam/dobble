@@ -21,6 +21,7 @@ import {
   doc,
   setDoc,
   serverTimestamp,
+  increment,
 } from 'https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js';
 
 import { firebaseConfig } from './firebase.config.js';
@@ -47,4 +48,5 @@ export {
   doc,
   setDoc,
   serverTimestamp,
+  increment,
 };
