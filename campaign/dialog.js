@@ -4,6 +4,8 @@
 import { t } from '../helpers/i18n.js';
 import { renderEmojiHtml } from '../helpers/ui-utils.js';
 
+const CLOSE_MS = 130; // the pressed button springs back first
+
 // The same light as in chest.css
 const RAYS_HTML = '<span class="chest-glow"></span><span class="chest-rays"></span>';
 
@@ -17,20 +19,32 @@ export function renderRewards(rewards) {
   const $rewards = document.createElement('div');
   $rewards.className = 'campaign-rewards';
   $rewards.innerHTML = rewards
-    .map(({ icon, text }) => `<span>${renderEmojiHtml(icon, 'classicSet')}${text}</span>`)
+    .map(({ icon, text }) => `<span>${renderEmojiHtml(icon, 'classicSet')}<b>${text}</b></span>`)
     .join('');
   return $rewards;
 }
 
-// options: [{ value, label, text, icon, image, isMain, isDisabled, tag }]
+// options: [{ value, label, text, icon, image, isMain, tag }]. An option with
+// onClick($btn, $dialog) does not close the window, canClose() may forbid it,
+// onRender($btn) is called when the button is ready.
 // tag: what the option costs, { icon, text }
 // skills: icons of what the rival can do
 // rewards: what the player has got or lost, with isWin the picture shines like
 // the prize of a chest. isGrid: many short options
 // Resolves with the value of the chosen option.
-export function showDialog({ picture, title, text, rewards, skills, options, isGrid = false, isWin = false }) {
+export function showDialog({
+  picture,
+  title,
+  text,
+  rewards,
+  skills,
+  options,
+  className = '',
+  isGrid = false,
+  isWin = false,
+}) {
   const $dialog = document.createElement('div');
-  $dialog.className = 'campaign-dialog';
+  $dialog.className = `campaign-dialog ${className}`.trim();
   $dialog.setAttribute('role', 'dialog');
   $dialog.setAttribute('aria-modal', 'true');
   $dialog.setAttribute('aria-label', title);
@@ -65,13 +79,13 @@ export function showDialog({ picture, title, text, rewards, skills, options, isG
   $dialog.append($options);
 
   return new Promise((resolve) => {
+    let isClosing = false;
     for (const option of options) {
       const $btn = document.createElement('button');
       const hasPicture = option.icon || option.image;
       $btn.className = hasPicture ? 'campaign-card' : 'campaign-btn';
       $btn.classList.toggle('campaign-btn--main', !!option.isMain);
       $btn.dataset.value = String(option.value);
-      $btn.disabled = !!option.isDisabled;
       if (hasPicture) {
         const $icon = document.createElement('span');
         $icon.className = 'campaign-card-icon';
@@ -95,12 +109,22 @@ export function showDialog({ picture, title, text, rewards, skills, options, isG
         $btn.append($tag);
       }
       $btn.addEventListener('click', () => {
-        $dialog.remove();
-        resolve(option.value);
+        if (isClosing) return;
+        if (option.onClick) {
+          option.onClick($btn, $dialog);
+          return;
+        }
+        if (option.canClose?.() === false) return;
+        isClosing = true;
+        setTimeout(() => {
+          $dialog.remove();
+          resolve(option.value);
+        }, CLOSE_MS);
       });
       $options.append($btn);
+      option.onRender?.($btn);
     }
     document.body.append($dialog);
-    $options.querySelector('button:enabled')?.focus({ preventScroll: true });
+    $options.querySelector('button:not([aria-disabled="true"])')?.focus({ preventScroll: true });
   });
 }

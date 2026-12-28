@@ -1,7 +1,7 @@
 @import './utils.css';
 @import './components/input-range.css?v=flat1';
 @import './components/select.css';
-@import './screens.css?v=menu2';
+@import './screens.css?v=press1';
 @import './logo.css';
 @import './components/cards.css?v=layout3';
 @import './game-screen.css?v=debuff1';
@@ -10,12 +10,12 @@
 @import './components/avatar-editor.css?v=photo1';
 @import './game-over.css?v=place1';
 @import './leaderboard.css?v=podium1';
-@import './lobby.css?v=menu2';
+@import './lobby.css?v=press1';
 @import './friends.css?v=friends1';
 @import './abilities.css?v=photo1';
 @import './abilities/effects.css?v=soot1';
-@import './components/ability-btn.css?v=guard2';
-@import './components/buttons.css';
+@import './components/ability-btn.css?v=press1';
+@import './components/buttons.css?v=press1';
 @import './background.css';
 @import './fonts.css';
 @import './debug.css';

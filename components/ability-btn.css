@@ -11,12 +11,12 @@ button-ability {
   align-items: center;
   justify-content: center;
   transition:
-    transform 150ms,
+    scale 150ms,
     border-color 150ms,
     box-shadow 150ms;
 
   &:active {
-    transform: scale(0.9);
+    scale: 0.9;
   }
 
   &.selected {

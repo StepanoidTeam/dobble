@@ -163,7 +163,7 @@
     }
   }
 
-  &:active:not(:disabled, :has(:disabled)) { transform: scale(.96); }
+  &:active:not(:disabled, :has(:disabled)) { scale: .96; }
 
   .mode-card-icon {
     display: flex;

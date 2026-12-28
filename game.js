@@ -7,6 +7,7 @@ import {
   totalSymbolsForOrder,
 } from './helpers/dobble-math.js';
 import { AudioManager } from './audio-manager.js';
+import { initPress } from './helpers/press.js';
 import { buildDeck, findCommonSymbol } from './helpers/deck.js';
 import { Random, stringToSeed, cardToSeed } from './helpers/seeded-random.js';
 import {
@@ -181,6 +182,7 @@ const Game = {
     this.syncSettingsControls();
     this.bindEvents();
     AudioManager.init();
+    initPress();
     this.initFriends();
     this.createFlashOverlay();
     Tutorial.init({

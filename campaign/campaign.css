@@ -202,12 +202,17 @@
   font-weight: 800;
 
   > span {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 6px;
   }
 
-  > span > span {
+  b {
+    font-weight: inherit;
+  }
+
+  > span > span:not(.shop-spent) {
     font-size: 34px;
     line-height: 1;
   }
@@ -307,10 +312,6 @@
   }
 }
 
-.campaign-btn:disabled,
-.campaign-card:disabled {
-  opacity: 0.5;
-}
 
 .campaign-options--grid {
   display: grid;
@@ -327,6 +328,162 @@
 
   .campaign-btn {
     grid-column: 1 / -1;
+  }
+}
+
+/* ===== Shop ===== */
+.campaign-shop {
+  /* The purse stays in sight on a low screen */
+  .campaign-rewards {
+    position: sticky;
+    top: -8px;
+    z-index: 1;
+    padding: 4px 18px;
+    border-radius: 24px;
+    background: #2a1048e6;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .campaign-card[aria-disabled='true'] {
+    border-color: #ffffff40;
+    background: #2c1546;
+    color: #ffffff9c;
+
+    .campaign-card-icon {
+      filter: grayscale(0.7) opacity(0.6);
+    }
+
+    .campaign-tag {
+      color: #ffffff9c;
+    }
+  }
+
+  .campaign-card.shop-sold {
+    border-color: #6fd36b;
+
+    .campaign-card-icon {
+      filter: none;
+    }
+
+    .campaign-tag {
+      color: #8df08a;
+      font-size: 26px;
+    }
+  }
+}
+
+.shop-spent {
+  position: absolute;
+  top: 6px;
+  left: calc(100% + 26px);
+  color: #ff8a78;
+  font-size: 26px;
+  font-weight: 900;
+  white-space: nowrap;
+  text-shadow: 0 0 5px #2a1048, 0 0 5px #2a1048;
+}
+
+.shop-coin {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  font-size: 32px;
+  line-height: 1;
+  pointer-events: none;
+
+  img {
+    display: block;
+    width: 1em;
+    height: 1em;
+  }
+}
+
+.shop-purchase {
+  --prize-size: min(42vw, 24vh, 190px);
+
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  overflow: hidden;
+  background: #1c0a30d9;
+  text-align: center;
+  animation: shop-purchase 160ms ease-out;
+
+  h2,
+  p {
+    position: relative; /* above the rays */
+    padding: 6px 20px;
+    border-radius: 20px;
+    background: #2a1048d9;
+  }
+
+  h2 {
+    color: var(--accent);
+    font-size: 30px;
+    font-weight: 900;
+  }
+}
+
+@keyframes shop-purchase {
+  from {
+    opacity: 0;
+  }
+}
+
+.shop-purchase-light {
+  display: grid;
+  grid-template: 100% / 100%; /* the rays are wider, they must not stretch it */
+  width: var(--prize-size);
+  height: var(--prize-size);
+  place-items: center;
+
+  .chest-glow,
+  .chest-rays {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+.shop-purchase-icon {
+  position: relative;
+  grid-area: 1 / 1;
+  font-size: var(--prize-size);
+  line-height: 1;
+  filter: drop-shadow(0 8px 14px #0009);
+  animation: shop-purchase-icon 520ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
+
+  img {
+    display: block;
+    width: 1em;
+    height: 1em;
+    object-fit: contain;
+  }
+}
+
+@keyframes shop-purchase-icon {
+  from {
+    transform: scale(0) rotate(-50deg);
+  }
+}
+
+.shop-purchase-price {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #ff9d8a;
+  font-size: 28px;
+  font-weight: 900;
+
+  img {
+    display: block;
+    width: 1.2em;
+    height: 1.2em;
   }
 }
 
@@ -523,6 +680,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .unlock-item,
+  .shop-purchase-icon,
   .campaign-dialog {
     animation: none;
   }

@@ -10,8 +10,8 @@
   transition: all 0.15s;
 
   &:active {
-    transform: scale(0.95);
-    opacity: 0.8;
+    scale: 0.95;
+    filter: brightness(0.92);
   }
 }
 
@@ -81,6 +81,7 @@
   transition: background 0.15s;
 
   &:active {
+    scale: 0.9;
     background: rgba(255, 255, 255, 0.3);
   }
 }

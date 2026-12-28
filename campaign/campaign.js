@@ -27,6 +27,7 @@ import { showDialog } from './dialog.js';
 import { showItems } from './items.js';
 import { BIOMES, LEVELS, MY_HEALTH, getRival } from './journey.js';
 import { Progress } from './progress.js';
+import { showShop } from './shop.js';
 import { showUnlock } from './unlock.js';
 
 const SAVE_KEY = 'dobble_campaign';
@@ -317,33 +318,18 @@ export class Campaign {
           text: t(`run.bonusText.${key}`, BONUS_NUMBERS[key]),
         })),
     ];
-    while (true) {
-      const { coins } = this.progress;
-      const key = await showDialog({
-        picture: level,
-        title: t('map.shop'),
-        rewards: [{ icon: '🪙', text: coins }],
-        options: [
-          ...goods.map((item) => ({
-            value: item.key,
-            icon: item.icon,
-            label: item.label,
-            text: item.text,
-            tag: item.isSold ? { text: '✓' } : { icon: '🪙', text: item.price },
-            isDisabled: item.isSold || item.price > coins,
-          })),
-          { value: 'leave', label: t('run.leave'), isMain: true },
-        ],
-      });
-      if (key === 'leave') return;
-      const item = goods.find((good) => good.key === key);
-      item.isSold = true;
-      this.progress.addCoins(-item.price);
-      if (key === 'key') this.run.keys++;
-      else this.takeBonus(key);
-      this.renderRun();
-      this.save();
-    }
+    await showShop({
+      picture: level,
+      goods,
+      getCoins: () => this.progress.coins,
+      buy: ({ key, price }) => {
+        this.progress.addCoins(-price);
+        if (key === 'key') this.run.keys++;
+        else this.takeBonus(key);
+        this.renderRun();
+        this.save();
+      },
+    });
   }
 
   // ===== Fights =====

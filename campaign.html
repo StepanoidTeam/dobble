@@ -5,21 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover" />
     <title data-i18n="map.title">Карта кампании</title>
     <link rel="icon" href="./images/favicon.png" />
-    <link rel="stylesheet" href="./style.css?v=again1" />
+    <link rel="stylesheet" href="./style.css?v=press1" />
     <link rel="stylesheet" href="./campaign/campaign-map.css?v=tohero1" />
     <link rel="stylesheet" href="./duel/duel.css?v=taps1" />
     <link rel="stylesheet" href="./campaign/chest.css?v=run2" />
-    <link rel="stylesheet" href="./campaign/campaign.css?v=run2" />
+    <link rel="stylesheet" href="./campaign/campaign.css?v=press1" />
     <script type="importmap">
       {
         "imports": {
+          "./audio-manager.js": "./audio-manager.js?v=press1",
           "./campaign/bonuses.js": "./campaign/bonuses.js?v=run2",
-          "./campaign/campaign.js": "./campaign/campaign.js?v=hero1",
+          "./campaign/campaign.js": "./campaign/campaign.js?v=press1",
           "./campaign/campaign-map.js": "./campaign/campaign-map.js?v=tohero1",
           "./campaign/chest.js": "./campaign/chest.js?v=run2",
           "./campaign/chest-burst.js": "./campaign/chest-burst.js?v=run2",
           "./campaign/chest-lock.js": "./campaign/chest-lock.js?v=run2",
-          "./campaign/dialog.js": "./campaign/dialog.js?v=run2",
+          "./campaign/dialog.js": "./campaign/dialog.js?v=press1",
           "./campaign/items.js": "./campaign/items.js?v=run2",
           "./campaign/journey.js": "./campaign/journey.js?v=run2",
           "./campaign/progress.js": "./campaign/progress.js?v=run2",
@@ -67,7 +68,7 @@
         }
       }
     </script>
-    <script type="module" src="./campaign-page.js?v=run2"></script>
+    <script type="module" src="./campaign-page.js?v=press1"></script>
   </head>
   <body>
     <main id="$map" class="campaign-map"></main>

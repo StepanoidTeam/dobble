@@ -82,6 +82,21 @@ export const AudioManager = {
       gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.2);
       osc.start(this.ctx.currentTime);
       osc.stop(this.ctx.currentTime + 0.22);
+    } else if (type === 'coin') {
+      [988, 1319].forEach((freq, i) => {
+        const startsAt = this.ctx.currentTime + i * 0.08;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.frequency.setValueAtTime(freq, startsAt);
+        gain.gain.setValueAtTime(0.001, startsAt);
+        gain.gain.exponentialRampToValueAtTime(0.16, startsAt + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.001, startsAt + 0.28);
+        osc.start(startsAt);
+        osc.stop(startsAt + 0.3);
+      });
     } else if (type === 'gameover') {
       const notes = [523, 659, 784, 1047];
       notes.forEach((freq, i) => {
