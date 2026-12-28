@@ -194,6 +194,7 @@
   "duel.lose": "Defeat",
   "duel.times": "You find a match in {me} s, the rival in {bot} s",
   "map.title": "Campaign map",
+  "map.toHero": "Back to my hero",
   "map.start": "Start",
   "map.duel": "Duel",
   "map.elite": "Elite",

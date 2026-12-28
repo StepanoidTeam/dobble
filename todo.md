@@ -1,5 +1,7 @@
 # todo
 
+**❗ Важное: [TODO-IMPORTANT.md](./TODO-IMPORTANT.md)** — обновить правила базы, без них не работают друзья
+
 ## feat
 
 [] add tutorial with samples and hints

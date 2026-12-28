@@ -27,6 +27,7 @@ import {
 import { loadMyAvatar } from '../helpers/my-avatar.js';
 import { t } from '../helpers/i18n.js';
 import { Random } from '../helpers/seeded-random.js';
+import { listenTaps } from '../helpers/taps.js';
 import { renderEmojiHtml } from '../helpers/ui-utils.js';
 import { DuelBot } from './duel-bot.js';
 import { DuelRival } from './duel-rival.js';
@@ -113,6 +114,7 @@ export class Duel {
   }
 
   bindEvents() {
+    listenTaps(this.$area);
     this.$quit.setAttribute('aria-label', t('btn.exit'));
     this.$quit.addEventListener('click', () => this.onQuit());
     this.$supportPanel.addEventListener('click', (event) => {

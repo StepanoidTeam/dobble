@@ -119,6 +119,15 @@
   }
 }
 
+/* No zoom by quick taps, no scrolling by a finger that has slid on a card */
+.screen:has(.duel-rival) {
+  touch-action: manipulation;
+
+  dobble-card {
+    touch-action: none;
+  }
+}
+
 /* ===== Health ===== */
 .duel-health {
   position: relative;
@@ -155,6 +164,7 @@
     flex: none;
     background: none;
     color: #ff6a5c;
+    pointer-events: none;
     font-size: 28px;
     font-weight: 900;
     line-height: 1;

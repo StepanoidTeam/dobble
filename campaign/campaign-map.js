@@ -21,6 +21,8 @@ const HERO_VIEW = 0.62; // where the hero stands on the screen, from the top
 const SKY_SHARE = 0.45; // the sky moves slower than the islands
 const CLOUDS = 25;
 const FALLING_COUNT = 7; // leaves, snowflakes or sparks in every biome
+const HERO_MARGINS = { top: 70, bottom: 100 }; // the hero is not seen well outside, px
+const BACK_TO_HERO_MS = 700;
 const BIOME_BLEND = 0.7; // rows on which one sky turns into another
 
 // Smoothly speeds up, then lands softly. Both parts have the same speed where
@@ -122,7 +124,15 @@ export class CampaignMap {
     this.$world.append(this.$hero);
 
     this.$scroll.append(this.$world);
-    this.$map.append(this.$sky, this.$scroll);
+    this.$toHero = document.createElement('button');
+    this.$toHero.className = 'map-to-hero';
+    this.$toHero.hidden = true;
+    this.$toHero.setAttribute('aria-label', t('map.toHero'));
+    this.$toHero.innerHTML = `
+      <span class="map-to-hero-face">${renderAvatarHtml(hero.avatar, true, hero.avatarImage)}</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M5 12l7 7 7-7" /></svg>`;
+
+    this.$map.append(this.$sky, this.$scroll, this.$toHero);
     this.watchVisible();
   }
 
@@ -212,7 +222,15 @@ export class CampaignMap {
     this.$scroll.addEventListener('pointerdown', () => {
       if (this.intro) this.intro.skipped = true;
     });
-    this.$scroll.addEventListener('scroll', () => this.moveSky(), { passive: true });
+    this.$scroll.addEventListener(
+      'scroll',
+      () => {
+        this.moveSky();
+        this.updateToHero();
+      },
+      { passive: true },
+    );
+    this.$toHero.addEventListener('click', () => this.backToHero());
     new ResizeObserver(() => this.layout()).observe(this.$map);
   }
 
@@ -264,6 +282,7 @@ export class CampaignMap {
       if (isTurned || lookAtHero) this.lookAt(this.points.get(this.currentId).y);
     }
     this.moveSky();
+    this.updateToHero();
   }
 
   moveSky() {
@@ -273,6 +292,37 @@ export class CampaignMap {
 
   lookAt(y) {
     this.$scroll.scrollTop = y - this.viewHeight * HERO_VIEW;
+  }
+
+  // ===== Back to the hero =====
+
+  // The button is here only while the hero is out of sight
+  updateToHero() {
+    const point = this.points?.get(this.currentId);
+    if (!point) return;
+    const y = point.y - this.$scroll.scrollTop;
+    const isAbove = y < HERO_MARGINS.top;
+    const isBelow = y > this.viewHeight - HERO_MARGINS.bottom;
+    this.$toHero.hidden = this.isBusy || (!isAbove && !isBelow);
+    this.$toHero.classList.toggle('map-to-hero--up', isAbove);
+  }
+
+  async backToHero() {
+    if (this.isBusy) return;
+    this.isBusy = true;
+    this.updateToHero();
+    // Also stops the map if it is still rolling after a swipe
+    this.$map.classList.add('map--walking');
+    const from = this.$scroll.scrollTop;
+    const { y } = this.points.get(this.currentId);
+    const to = Math.min(this.maxScroll, Math.max(0, y - this.viewHeight * HERO_VIEW));
+    const isCalm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    await this.animate(isCalm ? 0 : BACK_TO_HERO_MS, (share) => {
+      this.$scroll.scrollTop = from + (to - from) * smooth(share);
+    });
+    this.$map.classList.remove('map--walking');
+    this.isBusy = false;
+    this.layout();
   }
 
   placeHero({ x, y }, hop = 0) {
@@ -335,7 +385,7 @@ export class CampaignMap {
     return new Promise((resolve) => {
       const startedAt = performance.now();
       const frame = (now) => {
-        const share = isSkipped() ? 1 : Math.min(1, Math.max(0, (now - startedAt) / ms));
+        const share = isSkipped() || !ms ? 1 : Math.min(1, Math.max(0, (now - startedAt) / ms));
         step(share);
         if (share < 1) requestAnimationFrame(frame);
         else resolve();
