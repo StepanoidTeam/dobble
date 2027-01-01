@@ -146,7 +146,6 @@ export async function openChest(options) {
   $screen.classList.replace('is-unlocking', 'is-squeezed');
   await pause(SQUEEZE_MS);
   $screen.classList.replace('is-squeezed', 'is-open');
-  AudioManager.play('open');
   const stopBurst = playChestBurst(options.burst ?? 'none', {
     $screen,
     rewards,
@@ -197,7 +196,6 @@ export async function openChest(options) {
   $screen.removeEventListener('pointerdown', skip);
 
   $screen.classList.add('is-revealed');
-  AudioManager.play('prize');
   $title.textContent = prize.label;
   find('text').textContent = prize.text ?? '';
   $btn.textContent = t('chest.take');
