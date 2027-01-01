@@ -335,37 +335,59 @@ body:has(
   }
 }
 
+.campaign-health-reason {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: -2px;
+  color: #ffe9a8;
+  font-size: 15px;
+  font-weight: 700;
+
+  img {
+    display: block;
+    width: 1.4em;
+    height: 1.4em;
+    object-fit: contain;
+  }
+}
+
 /* What the rival can do and what works on him */
 .campaign-skills {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px 16px;
+  flex-direction: column;
+  gap: 7px;
   width: min(100%, 350px);
-  padding: 10px 12px 4px;
+  padding: 9px 9px 3px;
   border: 2px solid #ff9d8a;
   border-radius: 22px;
   background: #7a1f3ecc;
 }
 
 .campaign-skill-row {
+  display: grid;
+  grid-template-columns: 78px 1fr;
+  align-items: center;
+  gap: 6px;
+  text-align: left;
+}
+
+.campaign-skill-icons {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
+  gap: 5px;
 }
 
 .campaign-skill {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   padding: 0;
   border: 2px solid #ffffff3d;
   border-radius: 50%;
   background: #2a104899;
-  font-size: 27px;
+  font-size: 25px;
   line-height: 1;
 
   /* The player has it in his hand */

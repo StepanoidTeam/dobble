@@ -354,6 +354,12 @@ export class Campaign {
         left: Math.max(1, cardsToWin - duelBonuses.headStart),
         total: cardsToWin,
         danger: level.type === 'event' ? 'duel' : level.type,
+        reason: duelBonuses.headStart
+          ? {
+              icon: BONUSES.headStart.icon,
+              text: `${t('run.bonus.headStart')}: −${Math.min(duelBonuses.headStart, cardsToWin - 1)}`,
+            }
+          : null,
       },
       options: [
         { value: 'fight', label: t('run.fight'), isMain: true },

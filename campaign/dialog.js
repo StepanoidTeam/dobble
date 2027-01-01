@@ -24,7 +24,7 @@ export function renderRewards(rewards) {
   return $rewards;
 }
 
-function renderHealth({ left, total, danger }) {
+function renderHealth({ left, total, danger, reason }) {
   const $health = document.createElement('div');
   $health.className = 'campaign-health';
   const hearts = Array.from(
@@ -33,7 +33,8 @@ function renderHealth({ left, total, danger }) {
   ).join('');
   $health.innerHTML = `
     <b class="campaign-danger">${t(`run.danger.${danger}`)}</b>
-    <div class="campaign-hearts" role="img" aria-label="${t('run.health')}: ${left}">${hearts}</div>`;
+    <div class="campaign-hearts" role="img" aria-label="${t('run.health')}: ${left}">${hearts}</div>
+    ${reason ? `<span class="campaign-health-reason">${renderEmojiHtml(reason.icon, 'classicSet')}${reason.text}</span>` : ''}`;
   return $health;
 }
 
@@ -51,7 +52,9 @@ function renderSkills(rows) {
     $row.className = 'campaign-skill-row';
     const $title = document.createElement('b');
     $title.textContent = title;
-    $row.append($title);
+    const $icons = document.createElement('div');
+    $icons.className = 'campaign-skill-icons';
+    $row.append($title, $icons);
     for (const { icon, label, text, isMine } of items) {
       const $btn = document.createElement('button');
       $btn.className = 'campaign-skill';
@@ -65,7 +68,7 @@ function renderSkills(rows) {
         $text.textContent = text;
       });
       $$btns.push($btn);
-      $row.append($btn);
+      $icons.append($btn);
     }
     $skills.append($row);
   }
@@ -79,8 +82,9 @@ function renderSkills(rows) {
 // tag: what the option costs, { icon, text }
 // skills: rows of icons about the rival, [{ title, items: [{ icon, label, text,
 // isMine }] }], isMine: the player has this debuff in his hand
-// health: { left, total, danger } — hearts under the picture, danger is how
-// strong the rival is: duel, elite or boss
+// health: { left, total, danger, reason } — hearts under the picture, danger is
+// how strong the rival is: duel, elite or boss. reason: { icon, text }, why some
+// of the hearts are already gone
 // rewards: what the player has got or lost, with isWin the picture shines like
 // the prize of a chest. isGrid: many short options
 // Resolves with the value of the chosen option.
