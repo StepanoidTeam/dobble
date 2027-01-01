@@ -365,6 +365,7 @@ export class Duel {
     if (isMine) this.myScore++;
     else this.botScore++;
     this.renderScores();
+    AudioManager.play(isMine ? 'hit' : 'hurt');
     this.showDamage(isMine ? this.$health : this.$myHealth);
     const isLastBlow = isMine && this.myScore >= this.cardsToWin;
     const defeat = isLastBlow ? this.rival.defeat() : null;
@@ -591,6 +592,7 @@ export class Duel {
   // Returns false if the duel has ended during the flight
   async throwIcon(type, $from, $to) {
     const { session } = this;
+    AudioManager.play('throw');
     const [from, to] = [$from, $to].map(($el) => {
       const rect = $el.getBoundingClientRect();
       return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };

@@ -26,6 +26,28 @@ export const AudioManager = {
     }
   },
 
+  // A short burst of noise through a filter that slides between two frequencies
+  playNoise({ from, to, duration, volume, startsAt = this.ctx.currentTime }) {
+    const { sampleRate } = this.ctx;
+    const buffer = this.ctx.createBuffer(1, Math.ceil(sampleRate * duration), sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    const source = this.ctx.createBufferSource();
+    const filter = this.ctx.createBiquadFilter();
+    const gain = this.ctx.createGain();
+    source.buffer = buffer;
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(from, startsAt);
+    filter.frequency.exponentialRampToValueAtTime(to, startsAt + duration);
+    gain.gain.setValueAtTime(0.001, startsAt);
+    gain.gain.exponentialRampToValueAtTime(volume, startsAt + duration * 0.25);
+    gain.gain.exponentialRampToValueAtTime(0.001, startsAt + duration);
+    source.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.ctx.destination);
+    source.start(startsAt);
+  },
+
   play(type) {
     if (!this.enabled || !this.ctx) return;
     this.resume();
@@ -107,6 +129,48 @@ export const AudioManager = {
         osc.start(startsAt);
         osc.stop(startsAt + 0.3);
       });
+    } else if (type === 'hit' || type === 'hurt') {
+      // hit: my blow at the rival, a smack. hurt: his blow at me, lower and longer
+      const isHit = type === 'hit';
+      const startsAt = this.ctx.currentTime + (isHit ? 0.07 : 0); // after the pop of the pair
+      const duration = isHit ? 0.14 : 0.26;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = isHit ? 'triangle' : 'sawtooth';
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.frequency.setValueAtTime(isHit ? 340 : 210, startsAt);
+      osc.frequency.exponentialRampToValueAtTime(isHit ? 90 : 70, startsAt + duration);
+      gain.gain.setValueAtTime(0.001, startsAt);
+      gain.gain.exponentialRampToValueAtTime(isHit ? 0.32 : 0.16, startsAt + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.001, startsAt + duration);
+      osc.start(startsAt);
+      osc.stop(startsAt + duration + 0.02);
+      this.playNoise({
+        from: isHit ? 2400 : 900,
+        to: isHit ? 500 : 250,
+        duration: isHit ? 0.09 : 0.18,
+        volume: isHit ? 0.35 : 0.3,
+        startsAt,
+      });
+    } else if (type === 'throw') {
+      this.playNoise({ from: 500, to: 2600, duration: 0.34, volume: 0.5 });
+    } else if (type === 'step') {
+      // A soft thud of a landing, every one is a little different
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      const freq = 230 + Math.random() * 50;
+      osc.type = 'triangle';
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(freq * 0.4, this.ctx.currentTime + 0.08);
+      gain.gain.setValueAtTime(0.001, this.ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.18, this.ctx.currentTime + 0.006);
+      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.1);
+      osc.start(this.ctx.currentTime);
+      osc.stop(this.ctx.currentTime + 0.11);
+      this.playNoise({ from: 900, to: 400, duration: 0.05, volume: 0.15 });
     } else if (type === 'click') {
       // Hardly heard: it only answers the finger
       const osc = this.ctx.createOscillator();

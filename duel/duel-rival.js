@@ -12,9 +12,10 @@ const FOLLOW = 7; // per second, how fast he comes to his place
 const EDGE = 0.3; // share of the body that may leave the screen
 const BACK_SWING = 0.28; // share of the dive
 // The last blow: he falls to the middle of the card, trembles and dissolves
-const FALL_MS = 420;
-const TREMBLE_MS = 480;
-const DISSOLVE_MS = 650;
+const FALL_MS = 800;
+const TREMBLE_MS = 1000;
+const TREMBLES = 18;
+const DISSOLVE_MS = 1250;
 const PUFFS = 14;
 
 // How many icons of the debuff are around him, one without a number
@@ -229,9 +230,9 @@ export class DuelRival {
           'ease-out',
         );
         await play(
-          Array.from({ length: 9 }, (_, i) => ({
+          Array.from({ length: TREMBLES + 1 }, (_, i) => ({
             transform: `translateX(${i % 2 ? 6 : -6}px) rotate(${i % 2 ? 10 : -4}deg) scale(1.55)`,
-            filter: `grayscale(${i / 8}) brightness(${1 + i / 11})`,
+            filter: `grayscale(${i / TREMBLES}) brightness(${1 + (i / TREMBLES) * 0.8})`,
           })),
           TREMBLE_MS,
           'linear',

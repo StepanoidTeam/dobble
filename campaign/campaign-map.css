@@ -46,7 +46,7 @@
   position: absolute;
   inset: 0;
   overflow: hidden auto;
-  overscroll-behavior: contain;
+  overscroll-behavior: none; /* no bounce at the ends of the map */
   scrollbar-width: none;
 
   .map--intro &,

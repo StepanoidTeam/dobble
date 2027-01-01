@@ -129,7 +129,7 @@
     }
 
     .duel-health:not(.duel-health--mine) {
-      animation: duel-empty 260ms ease-in-out 4 alternate;
+      animation: duel-empty 300ms ease-in-out 10 alternate;
     }
   }
 }

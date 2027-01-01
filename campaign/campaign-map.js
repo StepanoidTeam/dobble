@@ -3,6 +3,7 @@
 // other, the final boss is at the top.
 
 import { ABILITIES } from '../abilities/index.js';
+import { AudioManager } from '../audio-manager.js';
 import { t } from '../helpers/i18n.js';
 import { renderAvatarHtml, renderEmojiHtml } from '../helpers/ui-utils.js';
 import { renderPicture } from './dialog.js';
@@ -237,19 +238,25 @@ export class CampaignMap {
 
   layout(lookAtHero = false) {
     const width = this.$world.clientWidth;
-    this.viewHeight = this.$map.clientHeight;
-    if (!width || !this.viewHeight) return;
+    this.visibleHeight = this.$map.clientHeight;
+    if (!width || !this.visibleHeight) return;
     // The address bar of the browser comes and goes while the player scrolls.
-    // Then the map must stay where he has left it.
+    // Then the map must stay where he has left it. The scrolled area keeps its
+    // biggest height: if it changed with the bar, the end of the map would move,
+    // the browser would scroll back, show the bar again, and so on in a circle.
     const isTurned = width !== this.lastWidth;
     this.lastWidth = width;
+    this.viewHeight = isTurned
+      ? this.visibleHeight
+      : Math.max(this.viewHeight, this.visibleHeight);
+    this.$scroll.style.height = `${this.viewHeight}px`;
     if (isTurned) this.baseHeight = this.viewHeight;
     const { baseHeight } = this;
     const rowGap = Math.min(420, Math.max(230, baseHeight * 0.44));
     const bottomGap = baseHeight * (1 - HERO_VIEW);
     const topGap = Math.max(210, baseHeight * 0.34);
     const topRow = Math.max(...[...this.levels.values()].map(({ row }) => row));
-    const height = topGap + topRow * rowGap + bottomGap;
+    const height = Math.round(topGap + topRow * rowGap + bottomGap);
     const rowToY = (row) => height - bottomGap - row * rowGap;
 
     this.points = new Map();
@@ -303,7 +310,7 @@ export class CampaignMap {
     if (!point) return;
     const y = point.y - this.$scroll.scrollTop;
     const isAbove = y < HERO_MARGINS.top;
-    const isBelow = y > this.viewHeight - HERO_MARGINS.bottom;
+    const isBelow = y > this.visibleHeight - HERO_MARGINS.bottom;
     this.$toHero.hidden = this.isBusy || (!isAbove && !isBelow);
     this.$toHero.classList.toggle('map-to-hero--up', isAbove);
   }
@@ -491,8 +498,13 @@ export class CampaignMap {
     const scrollFrom = this.$scroll.scrollTop;
     const part = Math.abs(endShare - startShare);
     const hops = Math.max(1, Math.round(HOPS * part));
+    let landings = 0;
     this.$map.classList.add('map--walking');
     await this.animate(STEP_MS * part, (time) => {
+      if (Math.floor(time * hops) > landings) {
+        landings = Math.floor(time * hops);
+        AudioManager.play('step');
+      }
       const share = smooth(time);
       const point = $road.getPointAtLength(length * (startShare + (endShare - startShare) * share));
       this.placeHero(point, Math.abs(Math.sin(time * Math.PI * hops)) * HOP_HEIGHT);
