@@ -326,7 +326,7 @@ const Game = {
   // Modes that are not ready yet are chained like the chest of the campaign
   lockModes() {
     for (const $card of document.querySelectorAll('.mode-card:is(:disabled, :has(:disabled))')) {
-      $card.querySelector('.mode-card-icon').append(createChestLock());
+      $card.append(createChestLock({ angle: 43 }));
     }
   },
 

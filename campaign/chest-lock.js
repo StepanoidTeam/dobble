@@ -20,12 +20,15 @@ const KEYHOLE = { x: 0.5, y: 0.63 };
 const KEY_TIP = { x: 0.17, y: 0.88 };
 const KEY_SIZE = 0.95; // of the padlock
 
-export function createChestLock() {
+// angle: how steep the chains are, for things of another shape
+export function createChestLock({ angle = CHAINS[0].angle } = {}) {
   const $lock = document.createElement('span');
   $lock.className = 'chest-lock';
   const $svg = document.createElementNS(SVG_NS, 'svg');
   $svg.setAttribute('viewBox', '0 0 100 100');
-  $svg.append(...CHAINS.map((chain) => drawChain(chain)));
+  $svg.append(
+    ...CHAINS.map((chain) => drawChain({ ...chain, angle: angle * Math.sign(chain.angle) })),
+  );
   $lock.append($svg, createImage('🔒', 'chest-padlock'));
   return $lock;
 }
