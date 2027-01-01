@@ -8,6 +8,7 @@ import {
 } from './helpers/dobble-math.js';
 import { AudioManager } from './audio-manager.js';
 import { initPress } from './helpers/press.js';
+import { createChestLock } from './campaign/chest-lock.js';
 import { initTapLog } from './helpers/tap-log.js';
 import { initTaps } from './helpers/taps.js';
 import { buildDeck, findCommonSymbol } from './helpers/deck.js';
@@ -182,6 +183,7 @@ const Game = {
     SettingsOptionsManager.init(this);
     this.populateLangOptions();
     AudioManager.init();
+    this.lockModes();
     this.syncSettingsControls();
     this.bindEvents();
     initPress();
@@ -319,6 +321,13 @@ const Game = {
       symbols: symbolsPerCardForOrder(n),
       cards: totalCardsForOrder(n),
     });
+  },
+
+  // Modes that are not ready yet are chained like the chest of the campaign
+  lockModes() {
+    for (const $card of document.querySelectorAll('.mode-card:is(:disabled, :has(:disabled))')) {
+      $card.querySelector('.mode-card-icon').append(createChestLock());
+    }
   },
 
   syncSettingsControls() {

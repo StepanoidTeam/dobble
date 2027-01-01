@@ -149,21 +149,58 @@
   &:is(:disabled, :has(:disabled)) {
     opacity: 1;
     cursor: not-allowed;
-    &::after {
-      content: '';
-      position: absolute;
-      right: 0;
-      top: 0;
-      width: clamp(34px, 10vw, 44px);
-      aspect-ratio: 1;
-      border-radius: 50%;
-      border: 2px solid #ffdf72;
-      background: #452076 url('./images/emojis/classic/🔒.png') center / 80% no-repeat;
-      box-shadow: 0 3px 6px #24094e88;
+
+    .mode-card-icon img {
+      filter: grayscale(0.55) brightness(0.9);
     }
   }
 
   &:active:not(:disabled, :has(:disabled)) { scale: .96; }
+
+  /* Chains and a padlock on a mode that is not ready, see lockModes() */
+  .mode-card-icon:has(.chest-lock) {
+    position: relative;
+  }
+
+  .chest-lock {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+
+    /* The chains are wider than the picture and end at the edges of the card */
+    svg {
+      position: absolute;
+      top: 50%;
+      left: -3%;
+      width: 106%;
+      aspect-ratio: 1;
+      translate: 0 -50%;
+      overflow: visible;
+      fill: none;
+      stroke: #8a92ac;
+      stroke-width: 3;
+      filter: drop-shadow(0 0 0.7px #120a20) drop-shadow(0 0 0.7px #120a20)
+        drop-shadow(0 2px 1.5px #120a20cc);
+    }
+
+    .fx-link-edge {
+      fill: #4d546b;
+      stroke: #4d546b;
+      stroke-width: 1.2;
+    }
+
+    .chest-padlock {
+      position: relative;
+      width: auto;
+      height: 46%;
+      aspect-ratio: 1;
+      filter: drop-shadow(0 3px 4px #120a20b0);
+      transform: none;
+      margin: 0;
+    }
+  }
 
   .mode-card-icon {
     display: flex;
