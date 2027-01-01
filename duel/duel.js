@@ -172,6 +172,8 @@ export class Duel {
       attack: (type) => this.botAttack(type),
       guard: () => this.botGuard.put(Random.sample(['shield', 'mirror'])),
       debuff: () => this.renderBotDebuff(),
+      weak: () => this.rival.say(t('duel.weak'), 'weak'),
+      immune: () => this.rival.say(t('duel.immune'), 'immune'),
     });
     this.isPlaying = true;
     this.isPaused = false;
@@ -217,8 +219,13 @@ export class Duel {
       this.brain.tick(ms);
     }
     if (this.isPlaying && !this.isPaused) {
-      const { speed, aimShare, penaltyLeft } = this.brain;
-      this.rival.tick(ms, { speed, aimShare, isStunned: penaltyLeft > 0 });
+      const { speed, aimShare, penaltyLeft, debuff } = this.brain;
+      this.rival.tick(ms, {
+        speed,
+        aimShare,
+        isStunned: penaltyLeft > 0,
+        debuffLeft: debuff?.left ?? 0,
+      });
     }
     if (this.isPlaying) this.frame = requestAnimationFrame((next) => this.tick(next));
   }
@@ -528,7 +535,7 @@ export class Duel {
     if (guard === 'mirror') {
       const botGuard = this.botGuard.intercept(true);
       if (botGuard) this.showGuardWork(botGuard, type, this.$bot);
-      else this.brain.takeDebuff(type);
+      else this.brain.takeDebuff(type, { isReflected: true });
     }
     return true;
   }
@@ -568,6 +575,7 @@ export class Duel {
 
   renderBotDebuff() {
     const { debuff, queue } = this.brain;
+    this.rival.showDebuff(debuff?.type, debuff && ABILITIES[debuff.type].ICON);
     if (debuff) debuff.id ??= performance.now();
     this.$bot.showDebuff(
       debuff && {

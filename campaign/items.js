@@ -11,8 +11,9 @@ import { BOSSES } from './journey.js';
 const icon = (emoji) => renderEmojiHtml(emoji, 'classicSet', 'items-icon');
 
 // run.trophies: debuffs won in this run, run.hand: those taken to the duel.
-// Resolves with 'restart' if the player wants a new game.
-export function showItems({ progress, run, onHandChange }) {
+// Resolves with 'restart' if the player wants a new game, canRestart: false
+// takes this button away.
+export function showItems({ progress, run, onHandChange, canRestart = true }) {
   const $page = document.createElement('div');
   $page.className = 'items-page';
   $page.setAttribute('role', 'dialog');
@@ -78,7 +79,7 @@ export function showItems({ progress, run, onHandChange }) {
           .join('') || `<p>${t('items.noBonuses')}</p>`
       }</div>
       <div class="items-actions">
-        <button class="btn-secondary" data-action="restart">${t('map.newGame')}</button>
+        ${canRestart ? `<button class="btn-secondary" data-action="restart">${t('map.newGame')}</button>` : ''}
         <button class="btn-primary" data-action="close">${t('btn.done')}</button>
       </div>`;
     $page.scrollTop = scroll;

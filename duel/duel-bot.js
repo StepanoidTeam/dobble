@@ -28,6 +28,10 @@ const DEBUFF_EFFECTS = {
   cookie: { speed: 0.65 },
 };
 
+// The weak spot of the rival
+const WEAK_SPEED = 0.5;
+const WEAK_TIME = 1.5;
+
 const ANGRY_PAUSE = 0.65; // the boss with little health throws more often
 
 // null means never
@@ -39,7 +43,8 @@ function randomBetween(range) {
 }
 
 export class DuelBot {
-  // on: { aim(isMistake), find(ms), mistake(), canAttack(), windup(type), attack(type), guard(), debuff() }
+  // on: { aim(isMistake), find(ms), mistake(), canAttack(), windup(type), attack(type), guard(),
+  // debuff(), weak(type), immune(type) }. bot.weak and bot.immune: keys of debuffs
   constructor(bot, level, on) {
     this.bot = bot;
     this.level = level;
@@ -138,7 +143,12 @@ export class DuelBot {
 
   // ===== Debuffs on the bot: the same rules as for the player =====
 
-  takeDebuff(type) {
+  // His own debuff that has come back from the mirror always works
+  takeDebuff(type, { isReflected = false } = {}) {
+    if (!isReflected && this.bot.immune?.includes(type)) {
+      this.on.immune(type);
+      return;
+    }
     if (this.immuneLeft > 0) return;
     this.queue.push(type);
     if (!this.debuff) this.nextDebuff();
@@ -148,8 +158,11 @@ export class DuelBot {
   nextDebuff() {
     const type = this.queue.shift();
     if (type) {
+      const isWeak = !!this.bot.weak?.includes(type);
       const { speed, ms = ABILITIES[type].DURATION_MS } = DEBUFF_EFFECTS[type];
-      this.debuff = { type, speed, ms, left: ms };
+      const time = ms * (isWeak ? WEAK_TIME : 1);
+      this.debuff = { type, speed: speed * (isWeak ? WEAK_SPEED : 1), ms: time, left: time };
+      if (isWeak) this.on.weak(type);
     }
     this.on.debuff();
   }

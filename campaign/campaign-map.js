@@ -314,6 +314,8 @@ export class CampaignMap {
     this.updateToHero();
     // Also stops the map if it is still rolling after a swipe
     this.$map.classList.add('map--walking');
+    // The roll ends only with the next frame, until then it overwrites scrollTop
+    await this.animate(50, () => {});
     const from = this.$scroll.scrollTop;
     const { y } = this.points.get(this.currentId);
     const to = Math.min(this.maxScroll, Math.max(0, y - this.viewHeight * HERO_VIEW));
@@ -322,6 +324,7 @@ export class CampaignMap {
       this.$scroll.scrollTop = from + (to - from) * smooth(share);
     });
     this.$map.classList.remove('map--walking');
+    this.$scroll.scrollTop = to;
     this.isBusy = false;
     this.layout();
     this.goToWanted();

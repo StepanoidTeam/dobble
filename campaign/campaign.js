@@ -255,7 +255,7 @@ export class Campaign {
     const rival = Random.sample(
       LEVELS.filter(({ biome, type }) => biome === level.biome && type === 'duel'),
     );
-    return this.fight({ ...level, icon: rival.icon, image: null, name: rival.id });
+    return this.fight({ ...level, icon: rival.icon, image: null, rival: rival.id });
   }
 
   // With all the hearts full the player gets coins
@@ -336,22 +336,38 @@ export class Campaign {
 
   async fight(level) {
     const { bot, level: skill, cardsToWin } = getRival(level);
-    bot.name = t(bot.isBoss ? `map.boss.${level.id}` : `run.rival.${level.name ?? level.id}`);
+    bot.name = t(bot.isBoss ? `map.boss.${level.id}` : `run.rival.${level.rival ?? level.id}`);
     const duelBonuses = getDuelBonuses(this.run.bonuses);
-    const rules = [t('run.rules')];
-    if (level.type === 'event') rules.unshift(t('run.eventAmbush'));
-    await showDialog({
+    // The rule is told once, before the first fight
+    const text =
+      level.type === 'event'
+        ? t('run.eventAmbush')
+        : this.run.route.length === 1
+          ? t('run.rules')
+          : '';
+    const showRival = () => showDialog({
       picture: level,
       title: bot.name,
-      text: rules.join(' '),
+      text,
       skills: this.getSkills(bot, skill),
       health: {
         left: Math.max(1, cardsToWin - duelBonuses.headStart),
         total: cardsToWin,
         danger: level.type === 'event' ? 'duel' : level.type,
       },
-      options: [{ value: true, label: t('run.fight'), isMain: true }],
+      options: [
+        { value: 'fight', label: t('run.fight'), isMain: true },
+        ...(this.run.trophies.length > 1 ? [{ value: 'hand', label: t('run.changeHand') }] : []),
+      ],
     });
+    while ((await showRival()) === 'hand') {
+      await showItems({
+        progress: this.progress,
+        run: this.run,
+        onHandChange: () => this.save(),
+        canRestart: false,
+      });
+    }
 
     this.$duel.hidden = false;
     this.isFighting = true;
@@ -379,14 +395,28 @@ export class Campaign {
     return false;
   }
 
-  // Everything the rival can throw or put on
-  getSkills({ debuffs }, { attackMs, guardMs }) {
-    const keys = [...(attackMs ? debuffs : []), ...(guardMs ? ['shield', 'mirror'] : [])];
-    return keys.map((key) => ({
-      icon: (ABILITIES[key] ?? SUPPORT[key]).ICON,
-      label: t(`ability.${key}`),
-      text: t(`run.tip.${key}`),
-    }));
+  // Everything the rival can throw or put on, and what works on him
+  getSkills({ name, debuffs, weak, immune }, { attackMs, guardMs }) {
+    const { hand } = this.run;
+    const toRow = (title, keys, getText, isMine = () => false) => ({
+      title: t(title),
+      items: keys.map((key) => ({
+        icon: (ABILITIES[key] ?? SUPPORT[key]).ICON,
+        label: t(`ability.${key}`),
+        text: getText(key),
+        isMine: isMine(key),
+      })),
+    });
+    const isMine = (key) => hand.includes(key);
+    return [
+      toRow(
+        'run.skills',
+        [...(attackMs ? debuffs : []), ...(guardMs ? ['shield', 'mirror'] : [])],
+        (key) => t(`run.tip.${key}`),
+      ),
+      toRow('run.weak', weak, (key) => t('run.weakText', { name, debuff: t(`ability.${key}`) }), isMine),
+      toRow('run.immune', immune, (key) => t('run.immuneText', { name, debuff: t(`ability.${key}`) }), isMine),
+    ].filter(({ items }) => items.length);
   }
 
   async askToSurrender() {

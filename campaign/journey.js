@@ -30,7 +30,7 @@ const JOURNEY = [
     // The first rival is alone and has a key: the first chest can be opened
     duel: ['ladybug', '🐞'],
     camps: [rest, chest, shop],
-    boss: { id: 'knight', icon: '♟️', image: 'knight', attack: 'knight' },
+    boss: { id: 'knight', icon: '♟️', image: 'knight', attack: 'knight', weak: ['spider', 'freeze'] },
   },
   {
     id: 'autumn',
@@ -40,7 +40,7 @@ const JOURNEY = [
     duel: ['owl', '🦉'],
     elite: ['parrot', '🦜'],
     camps: [rest, chest, shop],
-    boss: { id: 'maple', icon: '🍁', image: 'maple', attack: 'tornado' },
+    boss: { id: 'maple', icon: '🍁', image: 'maple', attack: 'tornado', weak: ['knight', 'fire'] },
   },
   {
     id: 'sweets',
@@ -50,7 +50,7 @@ const JOURNEY = [
     duel: ['donut', '🍩'],
     elite: ['unicorn', '🦄'],
     camps: [chest, rest, event],
-    boss: { id: 'cookie', icon: '🍪', image: 'cookie-king', attack: 'cookie' },
+    boss: { id: 'cookie', icon: '🍪', image: 'cookie-king', attack: 'cookie', weak: ['tornado', 'rain'] },
   },
   {
     id: 'pond',
@@ -60,7 +60,7 @@ const JOURNEY = [
     duel: ['frog', '🐸'],
     elite: ['turtle', '🐢'],
     camps: [shop, chest, rest],
-    boss: { id: 'rain', icon: '💧', image: 'rain-lord', attack: 'rain' },
+    boss: { id: 'rain', icon: '💧', image: 'rain-lord', attack: 'rain', weak: ['cookie', 'freeze'] },
   },
   {
     id: 'dark',
@@ -70,7 +70,7 @@ const JOURNEY = [
     duel: ['cat', '🐱'],
     elite: ['ghost', '👻'],
     camps: [rest, event, chest],
-    boss: { id: 'spider', icon: '🕷️', image: 'spider-queen', attack: 'spider' },
+    boss: { id: 'spider', icon: '🕷️', image: 'spider-queen', attack: 'spider', weak: ['rain', 'fire'] },
   },
   {
     id: 'hearts',
@@ -80,7 +80,7 @@ const JOURNEY = [
     duel: ['flamingo', '🦩'],
     elite: ['peacock', '🦚'],
     camps: [chest, shop, rest],
-    boss: { id: 'heart', icon: '❤️', image: 'heart-queen', attack: 'kiss' },
+    boss: { id: 'heart', icon: '❤️', image: 'heart-queen', attack: 'kiss', weak: ['spider', 'scissors'] },
   },
   {
     id: 'winter',
@@ -90,7 +90,7 @@ const JOURNEY = [
     duel: ['penguin', '🐧'],
     elite: ['whale', '🐳'],
     camps: [rest, chest, event],
-    boss: { id: 'snowman', icon: '⛄', image: 'snowman', attack: 'freeze' },
+    boss: { id: 'snowman', icon: '⛄', image: 'snowman', attack: 'freeze', weak: ['tornado', 'fire'] },
   },
   {
     id: 'circus',
@@ -100,7 +100,7 @@ const JOURNEY = [
     duel: ['dog', '🐶'],
     elite: ['octopus', '🐙'],
     camps: [shop, rest, chest],
-    boss: { id: 'jester', icon: '🤡', image: 'jester', attack: 'question' },
+    boss: { id: 'jester', icon: '🤡', image: 'jester', attack: 'question', weak: ['kiss', 'lock'] },
   },
   {
     id: 'atelier',
@@ -110,7 +110,7 @@ const JOURNEY = [
     duel: ['bird', '🐦'],
     elite: ['robot', '🤖'],
     camps: [rest, chest, shop],
-    boss: { id: 'tailor', icon: '✂️', image: 'tailor', attack: 'scissors' },
+    boss: { id: 'tailor', icon: '✂️', image: 'tailor', attack: 'scissors', weak: ['rain', 'acid'] },
   },
   {
     id: 'swamp',
@@ -120,7 +120,7 @@ const JOURNEY = [
     duel: ['crab', '🦀'],
     elite: ['puffer', '🐡'],
     camps: [chest, event, rest],
-    boss: { id: 'blob', icon: '🦠', image: 'acid-blob', attack: 'acid' },
+    boss: { id: 'blob', icon: '🦠', image: 'acid-blob', attack: 'acid', weak: ['freeze', 'cookie'] },
   },
   {
     id: 'dungeon',
@@ -130,7 +130,7 @@ const JOURNEY = [
     duel: ['candle', '🕯️'],
     elite: ['skull', '☠️'],
     camps: [shop, chest, rest],
-    boss: { id: 'jailer', icon: '🔒', image: 'jailer', attack: 'lock' },
+    boss: { id: 'jailer', icon: '🔒', image: 'jailer', attack: 'lock', weak: ['acid', 'question'] },
   },
   {
     id: 'volcano',
@@ -140,9 +140,40 @@ const JOURNEY = [
     duel: ['dinosaur', '🦖'],
     elite: ['dragon', '🐉'],
     camps: [rest, chest, shop],
-    boss: { id: 'flame', icon: '🔥', image: 'flame-lord', attack: 'fire' },
+    boss: { id: 'flame', icon: '🔥', image: 'flame-lord', attack: 'fire', weak: ['rain', 'freeze'] },
   },
 ];
+
+// What ordinary rivals throw and what works on them. Everybody has a theme and
+// few debuffs: those the player has met and the one of the boss of the biome.
+// weak: works stronger and longer. immune: does not work at all. At least one
+// weakness is a trophy the player could already have got in this run. Bosses
+// throw and do not feel only their own debuff.
+const RIVALS = {
+  ladybug: { debuffs: [], weak: ['rain', 'spider'], immune: [] },
+  owl: { debuffs: ['knight'], weak: ['knight', 'kiss'], immune: ['question'] },
+  parrot: { debuffs: ['knight', 'tornado'], weak: ['knight', 'lock'], immune: ['tornado'] },
+  donut: { debuffs: ['tornado', 'cookie'], weak: ['knight', 'rain'], immune: ['cookie'] },
+  unicorn: { debuffs: ['knight', 'tornado', 'cookie'], weak: ['tornado', 'spider'], immune: ['knight'] },
+  frog: { debuffs: ['rain', 'tornado'], weak: ['cookie', 'freeze'], immune: ['rain'] },
+  turtle: { debuffs: ['rain', 'knight', 'cookie'], weak: ['tornado', 'acid'], immune: ['knight'] },
+  cat: { debuffs: ['spider', 'knight'], weak: ['rain', 'question'], immune: ['spider'] },
+  ghost: { debuffs: ['spider', 'rain', 'tornado'], weak: ['cookie', 'fire'], immune: ['knight'] },
+  flamingo: { debuffs: ['kiss', 'rain'], weak: ['spider', 'freeze'], immune: ['rain'] },
+  peacock: { debuffs: ['kiss', 'tornado', 'cookie'], weak: ['rain', 'scissors'], immune: ['kiss'] },
+  penguin: { debuffs: ['freeze', 'rain'], weak: ['cookie', 'fire'], immune: ['freeze'] },
+  whale: { debuffs: ['freeze', 'rain', 'tornado'], weak: ['spider', 'acid'], immune: ['rain'] },
+  dog: { debuffs: ['question', 'kiss'], weak: ['kiss', 'knight'], immune: ['question'] },
+  octopus: { debuffs: ['question', 'rain', 'kiss', 'spider'], weak: ['cookie', 'lock'], immune: ['rain'] },
+  bird: { debuffs: ['scissors', 'tornado'], weak: ['tornado', 'spider'], immune: ['knight'] },
+  robot: { debuffs: ['scissors', 'freeze', 'question'], weak: ['rain', 'acid'], immune: ['kiss'] },
+  crab: { debuffs: ['scissors', 'acid'], weak: ['cookie', 'tornado'], immune: ['scissors'] },
+  puffer: { debuffs: ['acid', 'rain', 'question'], weak: ['scissors', 'cookie'], immune: ['acid'] },
+  candle: { debuffs: ['lock', 'cookie'], weak: ['rain', 'tornado'], immune: ['cookie'] },
+  skull: { debuffs: ['lock', 'spider', 'acid', 'question'], weak: ['acid', 'knight'], immune: ['spider'] },
+  dinosaur: { debuffs: ['fire', 'knight', 'tornado'], weak: ['freeze', 'spider'], immune: ['scissors'] },
+  dragon: { debuffs: ['fire', 'tornado', 'cookie', 'acid'], weak: ['freeze', 'rain'], immune: ['fire'] },
+};
 
 const FIGHTS_X = [27, 73];
 const CAMPS_X = [18, 50, 82];
@@ -211,8 +242,7 @@ export const BOSSES = LEVELS.filter(({ type }) => type === 'boss');
 
 // ===== Rivals =====
 // Times are in ms, see duel/duel-bot.js. The skill grows from the first biome
-// to the last one. Rivals do not attack until the player has met the
-// first boss, then they throw what he already knows.
+// to the last one. Nobody but the bosses attacks before the first boss is beaten.
 
 const FIRST = { findMs: [3700, 8400], mistakeChance: 0.18, attackMs: [15000, 21000], guardMs: [34000, 50000] };
 const LAST = { findMs: [1700, 3900], mistakeChance: 0.1, attackMs: [9000, 14000], guardMs: [22000, 34000] };
@@ -227,7 +257,8 @@ export const MY_HEALTH = 7;
 const mix = (from, to, share) => from + (to - from) * share;
 
 // Everything the duel needs to know about the rival of the level
-export function getRival({ id, type, biome, icon, image, attack }) {
+// rival: who jumps out of an ambush instead of the level itself
+export function getRival({ id, rival = id, type, biome, icon, image, attack, weak }) {
   const index = JOURNEY.findIndex((item) => item.id === biome);
   const share = (index / (JOURNEY.length - 1)) ** GROWTH;
   const mixTimes = (key) => FIRST[key].map((ms, i) => mix(ms, LAST[key][i], share));
@@ -249,7 +280,7 @@ export function getRival({ id, type, biome, icon, image, attack }) {
       portrait: isBoss ? `./images/campaign/${image}.png` : null,
       favourite: attack ?? null,
       favouriteChance: 1,
-      debuffs: isBoss ? [attack] : JOURNEY.slice(0, index).map(({ boss }) => boss.attack),
+      ...(isBoss ? { debuffs: [attack], weak, immune: [attack] } : RIVALS[rival]),
     },
     level,
     cardsToWin: HEALTH[type],

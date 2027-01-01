@@ -271,7 +271,21 @@ body:has(
 .campaign-rival {
   --danger: #6fd36b;
 
+  gap: 10px;
+
+  .campaign-options {
+    flex-direction: row-reverse;
+    width: min(100%, 350px);
+
+    .campaign-btn {
+      flex: 1;
+      padding-inline: 8px;
+    }
+  }
+
   .campaign-dialog-picture {
+    width: min(34vw, 17vh, 150px);
+    font-size: min(34vw, 17vh, 150px);
     filter: drop-shadow(0 0 4px var(--danger)) drop-shadow(0 0 18px var(--danger));
   }
 }
@@ -321,31 +335,43 @@ body:has(
   }
 }
 
-/* What the rival can do */
+/* What the rival can do and what works on him */
 .campaign-skills {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
   justify-content: center;
-  gap: 8px;
-  width: min(100%, 340px);
-  padding: 10px 14px;
+  gap: 8px 16px;
+  width: min(100%, 350px);
+  padding: 10px 12px 4px;
   border: 2px solid #ff9d8a;
   border-radius: 22px;
   background: #7a1f3ecc;
 }
 
+.campaign-skill-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
 .campaign-skill {
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: 2px solid #ffffff3d;
   border-radius: 50%;
   background: #2a104899;
-  font-size: 30px;
+  font-size: 27px;
   line-height: 1;
+
+  /* The player has it in his hand */
+  &.is-mine {
+    border-color: #6fd36b;
+  }
 
   &[aria-pressed='true'] {
     border-color: var(--accent);
@@ -367,6 +393,7 @@ body:has(
   display: grid;
   place-items: center;
   flex-basis: 100%;
+  max-width: none;
   min-height: 2.7em;
   font-size: 15px;
   opacity: 0.8;

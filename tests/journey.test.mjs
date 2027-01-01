@@ -45,16 +45,33 @@ test('every road goes to the last boss through all the others', () => {
   assert.ok(visit(BOSSES.at(-3).id, 0).every((count) => count === 3));
 });
 
-test('rivals get stronger and throw only what the player has met', () => {
+test('rivals get stronger and throw a few debuffs the player has met', () => {
   const fights = LEVELS.filter(isFight);
   for (const level of fights) {
     const { bot, level: skill } = getRival(level);
     const seen = BOSSES.slice(0, BIOMES.findIndex(({ id }) => id === level.biome));
-    if (!bot.isBoss) assert.deepEqual(bot.debuffs, seen.map(({ attack }) => attack));
+    const known = BOSSES.slice(0, seen.length + 1).map(({ attack }) => attack);
+    // A theme of a few debuffs: those already met and the one of this biome
+    assert.ok(bot.debuffs.every((key) => known.includes(key)), level.id);
+    assert.ok(bot.debuffs.length <= 4, level.id);
     if (skill.attackMs) assert.ok(bot.debuffs.length, level.id);
   }
   const speeds = fights.filter(({ type }) => type === 'duel').map((level) => getRival(level).level.findMs[0]);
   speeds.slice(1).forEach((ms, i) => assert.ok(ms < speeds[i]));
+});
+
+test('every rival has a weak spot, one of them can be hit with a trophy of this run', () => {
+  for (const level of LEVELS.filter(isFight)) {
+    const { bot } = getRival(level);
+    const index = BIOMES.findIndex(({ id }) => id === level.biome);
+    const trophies = BOSSES.slice(0, index).map(({ attack }) => attack);
+    assert.ok(bot.weak.every((key) => Object.hasOwn(ABILITIES, key)), level.id);
+    assert.ok(bot.immune.every((key) => Object.hasOwn(ABILITIES, key)), level.id);
+    assert.ok(!bot.weak.some((key) => bot.immune.includes(key)), level.id);
+    if (index) assert.ok(bot.weak.some((key) => trophies.includes(key)), level.id);
+    // There is always something to take instead
+    assert.ok(bot.immune.length <= 1, level.id);
+  }
 });
 
 test('all the pictures and texts are in place', () => {

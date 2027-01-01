@@ -1,0 +1,394 @@
+/* ===== Debuffs on the rival ===== */
+/* His card is not seen, so everything happens to him. See showDebuff() in
+   duel-rival.js: the icons of the debuff are in .duel-rival-effect, --i is the
+   number of the icon. The filter and transform of .duel-rival-body are used by
+   the animations of the blows, so here they are on the picture inside. */
+.duel-rival-effect {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+
+  > span {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: block;
+    font-size: calc(var(--size) * 0.5);
+    line-height: 1;
+    translate: -50% -50%;
+  }
+
+  img {
+    display: block;
+    width: 1em;
+    height: 1em;
+    object-fit: contain;
+  }
+}
+
+/* Seconds until he is free */
+.duel-rival-time {
+  position: absolute;
+  right: 50%;
+  bottom: -14%;
+  translate: 50% 50%;
+  color: #fff;
+  font-size: 19px;
+  font-weight: 900;
+  line-height: 1;
+  text-shadow: 0 0 4px #2b0f4b, 0 0 4px #2b0f4b, 0 2px 3px #2b0f4b;
+}
+
+/* ===== Freeze: a block of ice ===== */
+[data-debuff='freeze'] {
+  .duel-rival-body img {
+    filter: grayscale(0.7) brightness(1.25) sepia(0.4) hue-rotate(160deg) saturate(1.8);
+  }
+
+  .duel-rival-effect {
+    inset: -10%;
+    border: 2px solid #e8fbff;
+    border-radius: 24%;
+    background: linear-gradient(135deg, #ffffffb0, #7fdcff66 35%, #ffffff40 50%, #57bdf070);
+    box-shadow: 0 0 14px #7fdcff, inset 0 0 12px #fff;
+    animation: effect-pop 260ms ease-out;
+  }
+
+  .duel-rival-effect > span {
+    top: calc(12% + var(--i) * 38%);
+    left: calc(88% - var(--i) * 38%);
+    font-size: calc(var(--size) * 0.26);
+  }
+}
+
+/* ===== Tornado: spins around himself ===== */
+[data-debuff='tornado'] {
+  .duel-rival-body img {
+    animation: effect-spin 480ms linear infinite;
+  }
+
+  .duel-rival-effect > span {
+    top: 92%;
+    font-size: calc(var(--size) * 0.7);
+    opacity: 0.85;
+    animation: effect-sway 300ms ease-in-out infinite alternate;
+  }
+}
+
+/* ===== Cookie: he is baked ===== */
+[data-debuff='cookie'] {
+  .duel-rival-body {
+    z-index: 1;
+    position: relative;
+  }
+
+  .duel-rival-body img {
+    scale: 0.72;
+    filter: sepia(1) saturate(2.6) hue-rotate(-14deg) brightness(0.62) contrast(1.15);
+  }
+
+  .duel-rival-effect > span {
+    font-size: calc(var(--size) * 1.25);
+    animation: effect-pop 320ms ease-out;
+  }
+}
+
+/* ===== Kiss: kissed all over ===== */
+[data-debuff='kiss'] .duel-rival-effect > span {
+  top: calc(50% + 34% * sin(var(--i) * 72deg));
+  left: calc(50% + 34% * cos(var(--i) * 72deg));
+  font-size: calc(var(--size) * 0.4);
+  rotate: calc(var(--i) * 47deg - 60deg);
+  animation: effect-pop 300ms cubic-bezier(0.3, 1.8, 0.5, 1) calc(var(--i) * 150ms) backwards;
+}
+
+/* ===== Spider: wrapped in a web ===== */
+[data-debuff='spider'] {
+  .duel-rival-body img {
+    filter: brightness(0.75) saturate(0.6);
+  }
+
+  .duel-rival-effect {
+    inset: -12%;
+    border-radius: 50%;
+    background:
+      repeating-conic-gradient(#ffffffd9 0 2.5deg, #fff0 2.5deg 30deg),
+      repeating-radial-gradient(circle, #fff0 0 15%, #ffffffc7 15% 18%);
+    animation: effect-pop 300ms ease-out;
+  }
+
+  .duel-rival-effect > span {
+    top: 20%;
+    left: 78%;
+    font-size: calc(var(--size) * 0.42);
+  }
+}
+
+/* ===== Rain: wet and blurred ===== */
+[data-debuff='rain'] {
+  .duel-rival-body img {
+    filter: blur(2.5px) brightness(0.85) saturate(1.3);
+  }
+
+  .duel-rival-effect > span {
+    left: calc(6% + var(--i) * 22%);
+    font-size: calc(var(--size) * 0.28);
+    animation: effect-rain 620ms linear calc(var(--i) * -230ms) infinite;
+  }
+}
+
+/* ===== Fire: burns and gets black ===== */
+[data-debuff='fire'] {
+  .duel-rival-body img {
+    filter: brightness(0.35) sepia(0.6) saturate(1.6);
+  }
+
+  .duel-rival-effect > span {
+    top: calc(74% - (var(--i) - 1) * (var(--i) - 1) * -8%);
+    left: calc(14% + var(--i) * 36%);
+    font-size: calc(var(--size) * 0.52);
+    transform-origin: 50% 90%;
+    animation: effect-flame 260ms ease-in-out calc(var(--i) * -110ms) infinite alternate;
+  }
+}
+
+/* ===== Acid: melts and changes colours ===== */
+[data-debuff='acid'] {
+  .duel-rival-body {
+    animation: effect-melt 700ms ease-in-out infinite alternate;
+  }
+
+  .duel-rival-body img {
+    animation: effect-acid 1400ms linear infinite;
+  }
+
+  .duel-rival-effect > span {
+    left: calc(16% + var(--i) * 34%);
+    font-size: calc(var(--size) * 0.28);
+    animation: effect-rain 1100ms ease-in calc(var(--i) * -370ms) infinite;
+  }
+}
+
+/* ===== Knight: jumps on his head ===== */
+[data-debuff='knight'] {
+  .duel-rival-body {
+    transform-origin: 50% 100%;
+    animation: effect-squash 560ms ease-in-out infinite;
+  }
+
+  .duel-rival-effect > span {
+    top: -6%;
+    font-size: calc(var(--size) * 0.6);
+    animation: effect-jump 560ms ease-in-out infinite;
+  }
+}
+
+/* ===== Question: nobody knows who he is ===== */
+[data-debuff='question'] {
+  .duel-rival-body img {
+    filter: brightness(0) opacity(0.55);
+  }
+
+  .duel-rival-effect > span {
+    font-size: calc(var(--size) * 0.85);
+    animation: effect-sway 420ms ease-in-out infinite alternate;
+  }
+}
+
+/* ===== Scissors: cut in two halves ===== */
+[data-debuff='scissors'] {
+  .duel-rival-body > *,
+  .duel-rival-half > * {
+    animation: none;
+  }
+
+  .duel-rival-body {
+    clip-path: polygon(-20% -20%, 120% -20%, 120% 38%, -20% 62%);
+    animation: effect-half-top 700ms ease-in-out infinite alternate;
+  }
+
+  .duel-rival-half {
+    position: absolute;
+    inset: 0;
+    font-size: var(--size);
+    line-height: 1;
+    clip-path: polygon(120% 38%, 120% 120%, -20% 120%, -20% 62%);
+    filter: drop-shadow(0 0 2px #fff);
+    animation: effect-half-bottom 700ms ease-in-out infinite alternate;
+  }
+
+  .duel-rival-half img {
+    width: 100%;
+    height: 100%;
+  }
+
+  .duel-rival-effect > span {
+    left: 104%;
+    font-size: calc(var(--size) * 0.45);
+  }
+}
+
+/* ===== Lock: chained ===== */
+[data-debuff='lock'] {
+  .duel-rival-body img {
+    filter: brightness(0.6) saturate(0.5);
+  }
+
+  .duel-rival-effect::before,
+  .duel-rival-effect::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: -14%;
+    width: 128%;
+    height: 11px;
+    margin-top: -5px;
+    background: radial-gradient(ellipse 8px 5px, #0000 45%, #e6ebf5 50% 90%, #0000 95%) 0 0 / 14px 100%;
+    filter: drop-shadow(0 1px 1px #000a);
+    rotate: 32deg;
+    animation: effect-pop 260ms ease-out;
+  }
+
+  .duel-rival-effect::after {
+    rotate: -32deg;
+  }
+
+  .duel-rival-effect > span {
+    z-index: 1;
+    animation: effect-pop 380ms cubic-bezier(0.3, 1.8, 0.5, 1);
+  }
+}
+
+/* ===== Words over him ===== */
+.duel-say {
+  position: absolute;
+  z-index: 4;
+  padding: 4px 12px;
+  border-radius: 14px;
+  font-size: 18px;
+  font-weight: 900;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.duel-say--weak {
+  background: #6fd36b;
+  color: #10330f;
+}
+
+.duel-say--immune {
+  background: #e9e3f2;
+  color: #3a1a5c;
+}
+
+/* ===== Keyframes ===== */
+@keyframes effect-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+
+@keyframes effect-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes effect-sway {
+  from {
+    transform: rotate(-10deg) scaleX(0.9);
+  }
+  to {
+    transform: rotate(10deg) scaleX(1.1);
+  }
+}
+
+@keyframes effect-rain {
+  from {
+    top: -25%;
+    opacity: 0;
+  }
+  25%,
+  75% {
+    opacity: 1;
+  }
+  to {
+    top: 115%;
+    opacity: 0;
+  }
+}
+
+@keyframes effect-flame {
+  from {
+    transform: scale(0.9, 0.85) rotate(-5deg);
+  }
+  to {
+    transform: scale(1.05, 1.2) rotate(5deg);
+  }
+}
+
+@keyframes effect-acid {
+  from {
+    filter: hue-rotate(0) saturate(2.2);
+  }
+  to {
+    filter: hue-rotate(360deg) saturate(2.2);
+  }
+}
+
+@keyframes effect-melt {
+  from {
+    transform: skewX(-9deg) scale(1.08, 0.92);
+  }
+  to {
+    transform: skewX(9deg) scale(0.94, 1.08);
+  }
+}
+
+@keyframes effect-squash {
+  0%,
+  60% {
+    transform: none;
+  }
+  80% {
+    transform: scale(1.25, 0.62);
+  }
+}
+
+@keyframes effect-jump {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(-75%) rotate(-12deg);
+  }
+  80% {
+    transform: translateY(42%) rotate(6deg);
+  }
+}
+
+@keyframes effect-half-top {
+  from {
+    transform: translate(-3%, -3%);
+  }
+  to {
+    transform: translate(-13%, -7%) rotate(-5deg);
+  }
+}
+
+@keyframes effect-half-bottom {
+  from {
+    transform: translate(3%, 3%);
+  }
+  to {
+    transform: translate(13%, 7%) rotate(5deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .duel-rival[data-debuff] :is(img, span, .duel-rival-body, .duel-rival-half) {
+    animation: none;
+  }
+}

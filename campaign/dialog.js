@@ -37,29 +37,39 @@ function renderHealth({ left, total, danger }) {
   return $health;
 }
 
-function renderSkills(skills) {
+// A tap on any icon tells about it in the only line of text below
+function renderSkills(rows) {
   const $skills = document.createElement('div');
   $skills.className = 'campaign-skills';
-  const $title = document.createElement('b');
-  $title.textContent = t('run.skills');
   const $text = document.createElement('p');
   $text.className = 'campaign-skill-text';
   $text.setAttribute('aria-live', 'polite');
   $text.textContent = t('run.skillsHint');
-  const $$btns = skills.map(({ icon, label, text }) => {
-    const $btn = document.createElement('button');
-    $btn.className = 'campaign-skill';
-    $btn.setAttribute('aria-label', label);
-    $btn.setAttribute('aria-pressed', 'false');
-    $btn.innerHTML = renderEmojiHtml(icon, 'classicSet');
-    $btn.addEventListener('click', () => {
-      for (const $other of $$btns) $other.setAttribute('aria-pressed', String($other === $btn));
-      $text.classList.add('is-about');
-      $text.textContent = text;
-    });
-    return $btn;
-  });
-  $skills.append($title, ...$$btns, $text);
+  const $$btns = [];
+  for (const { title, items } of rows) {
+    const $row = document.createElement('div');
+    $row.className = 'campaign-skill-row';
+    const $title = document.createElement('b');
+    $title.textContent = title;
+    $row.append($title);
+    for (const { icon, label, text, isMine } of items) {
+      const $btn = document.createElement('button');
+      $btn.className = 'campaign-skill';
+      $btn.classList.toggle('is-mine', !!isMine);
+      $btn.setAttribute('aria-label', label);
+      $btn.setAttribute('aria-pressed', 'false');
+      $btn.innerHTML = renderEmojiHtml(icon, 'classicSet');
+      $btn.addEventListener('click', () => {
+        for (const $other of $$btns) $other.setAttribute('aria-pressed', String($other === $btn));
+        $text.classList.add('is-about');
+        $text.textContent = text;
+      });
+      $$btns.push($btn);
+      $row.append($btn);
+    }
+    $skills.append($row);
+  }
+  $skills.append($text);
   return $skills;
 }
 
@@ -67,8 +77,8 @@ function renderSkills(skills) {
 // onClick($btn, $dialog) does not close the window, canClose() may forbid it,
 // onRender($btn) is called when the button is ready.
 // tag: what the option costs, { icon, text }
-// skills: what the rival can do, [{ icon, label, text }], a tap on one of them
-// shows its text
+// skills: rows of icons about the rival, [{ title, items: [{ icon, label, text,
+// isMine }] }], isMine: the player has this debuff in his hand
 // health: { left, total, danger } — hearts under the picture, danger is how
 // strong the rival is: duel, elite or boss
 // rewards: what the player has got or lost, with isWin the picture shines like

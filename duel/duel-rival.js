@@ -17,6 +17,9 @@ const TREMBLE_MS = 480;
 const DISSOLVE_MS = 650;
 const PUFFS = 14;
 
+// How many icons of the debuff are around him, one without a number
+const EFFECT_ICONS = { kiss: 5, rain: 5, fire: 3, freeze: 3, acid: 3, question: 1 };
+
 const randomBetween = ([min, max]) => min + Math.random() * (max - min);
 
 export class DuelRival {
@@ -28,7 +31,12 @@ export class DuelRival {
     this.$el.className = 'duel-rival';
     this.$body = document.createElement('div');
     this.$body.className = 'duel-rival-body';
-    this.$el.append(this.$body);
+    // The debuff is seen on him, his card is not
+    this.$effect = document.createElement('div');
+    this.$effect.className = 'duel-rival-effect';
+    this.$time = document.createElement('b');
+    this.$time.className = 'duel-rival-time';
+    this.$el.append(this.$body, this.$effect, this.$time);
     $area.append(this.$el);
   }
 
@@ -42,6 +50,7 @@ export class DuelRival {
     this.turnLeft = randomBetween(TURN_BACK_MS);
     this.position = null;
     this.isDefeated = false;
+    this.showDebuff(null);
     for (const animation of this.$el.getAnimations({ subtree: true })) {
       if (!(animation instanceof CSSAnimation)) animation.cancel();
     }
@@ -59,9 +68,11 @@ export class DuelRival {
   }
 
   // speed: 0 — frozen, 1 — as usual. aimShare: from 0 to 1, how close the dive is
-  tick(ms, { speed, aimShare, isStunned }) {
+  tick(ms, { speed, aimShare, isStunned, debuffLeft = 0 }) {
     if (this.isDefeated) return;
-    this.$el.classList.toggle('is-frozen', speed === 0 && !isStunned);
+    const time = debuffLeft > 0 ? `−${Math.ceil(debuffLeft / 1000)}` : '';
+    if (this.$time.textContent !== time) this.$time.textContent = time;
+    this.$el.classList.toggle('is-still', speed === 0 && !isStunned);
     this.$el.classList.toggle('is-stunned', isStunned);
     const area = this.$area.getBoundingClientRect();
     const size = this.$el.offsetWidth;
@@ -114,6 +125,61 @@ export class DuelRival {
     return { x: from.x + (to.x - from.x) * way, y: from.y + (to.y - from.y) * way };
   }
 
+  // ===== Debuffs on him =====
+
+  // Every debuff has its own look, see duel-effects.css
+  showDebuff(type, icon) {
+    if (this.debuff === type) return;
+    this.debuff = type;
+    if (!type) {
+      delete this.$el.dataset.debuff;
+      this.$effect.replaceChildren();
+      this.$time.textContent = '';
+      return;
+    }
+    this.$el.dataset.debuff = type;
+    const count = EFFECT_ICONS[type] ?? 1;
+    this.$effect.innerHTML = Array.from(
+      { length: count },
+      (_, i) => `<span style="--i: ${i}">${renderEmojiHtml(icon, 'classicSet')}</span>`,
+    ).join('');
+    // Cut in two: the second half is a copy of him
+    if (type === 'scissors') {
+      const $half = document.createElement('div');
+      $half.className = 'duel-rival-half';
+      $half.innerHTML = this.$body.innerHTML;
+      this.$effect.append($half);
+    }
+  }
+
+  // kind: weak or immune
+  say(text, kind) {
+    const $text = document.createElement('span');
+    $text.className = `duel-say duel-say--${kind}`;
+    $text.textContent = text;
+    const { x, y } = this.position ?? { x: this.$area.clientWidth / 2, y: 60 };
+    const margin = 92; // the words must not leave the screen
+    $text.style.left = `${Math.min(this.$area.clientWidth - margin, Math.max(margin, x))}px`;
+    $text.style.top = `${Math.max(24, y)}px`;
+    this.$area.append($text);
+    $text
+      .animate(
+        [
+          { opacity: 0, transform: 'translate(-50%, -50%) scale(0.5)' },
+          { opacity: 1, transform: 'translate(-50%, -70%) scale(1.15)', offset: 0.15 },
+          { opacity: 1, transform: 'translate(-50%, -80%) scale(1)', offset: 0.75 },
+          { opacity: 0, transform: 'translate(-50%, -150%) scale(1)' },
+        ],
+        { duration: 1500, easing: 'ease-out' },
+      )
+      .finished.then(() => $text.remove());
+    if (kind !== 'immune') return;
+    this.$body.animate([{ scale: 1 }, { scale: 1.18, offset: 0.3 }, { scale: 1 }], {
+      duration: 350,
+      easing: 'ease-out',
+    });
+  }
+
   // My pair is a blow at him
   hurt() {
     this.$body.animate(
@@ -131,7 +197,8 @@ export class DuelRival {
   // Resolves when there is nothing left of him
   async defeat() {
     this.isDefeated = true;
-    this.$el.classList.remove('is-frozen', 'is-stunned');
+    this.showDebuff(null);
+    this.$el.classList.remove('is-still', 'is-stunned');
     this.$body.style.setProperty('--lean', '0deg');
     const isCalm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const play = (keyframes, duration, easing) =>

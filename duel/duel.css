@@ -1,3 +1,5 @@
+@import './duel-effects.css?v=effects1';
+
 /* ===== Bot attack: it winds up before the throw ===== */
 .duel-windup {
   position: absolute;
@@ -90,9 +92,8 @@
     animation: duel-stunned 700ms linear infinite;
   }
 
-  .is-frozen & img {
+  .is-still & img {
     animation: none;
-    filter: grayscale(0.8) brightness(1.2) drop-shadow(0 0 5px #5cd0ff) drop-shadow(0 0 5px #5cd0ff);
   }
 }
 

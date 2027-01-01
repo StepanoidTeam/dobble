@@ -16,6 +16,9 @@ const ROLLING_MS = 80;
 
 let isReady = false;
 
+// The journal of taps listens here, see tap-log.js
+export const tapReport = { write: null };
+
 function getParents($el) {
   const $$parents = [];
   for (let $node = $el; $node; $node = $node.parentElement) $$parents.push($node);
@@ -51,9 +54,15 @@ export function initTaps() {
     (event) => {
       for (const { identifier, clientX: x, clientY: y, target } of event.changedTouches) {
         const $target = target.closest?.(TAPPABLE);
-        if (!$target || $target.matches(':disabled')) continue;
+        if (!$target || $target.matches(':disabled')) {
+          tapReport.write?.($target ? 'disabled' : 'not a button', target);
+          continue;
+        }
         const $$parents = getParents($target);
-        if (isRolling($$parents, event.timeStamp)) continue;
+        if (isRolling($$parents, event.timeStamp)) {
+          tapReport.write?.('page is rolling', $target);
+          continue;
+        }
         const scrolls = $$parents.map(($el) => [$el, $el.scrollTop]);
         touches.set(identifier, { x, y, time: event.timeStamp, $target, scrolls });
       }
@@ -72,12 +81,17 @@ export function initTaps() {
         // The click of the browser would be the second one
         const isScroll = !event.cancelable;
         if (!isScroll) event.preventDefault();
-        if (!$target.isConnected) continue;
-        if (Math.hypot(clientX - x, clientY - y) > MAX_SLIDE) continue;
-        if (isScroll) {
-          if (event.timeStamp - time > MAX_SCROLL_MS) continue;
-          if (scrolls.some(([$el, top]) => Math.abs($el.scrollTop - top) > MAX_SCROLL)) continue;
-        }
+        const getRefusal = () => {
+          if (!$target.isConnected) return 'button has gone';
+          if (Math.hypot(clientX - x, clientY - y) > MAX_SLIDE) return 'swipe';
+          if (!isScroll) return null;
+          if (event.timeStamp - time > MAX_SCROLL_MS) return 'long scroll';
+          const isScrolled = scrolls.some(([$el, top]) => Math.abs($el.scrollTop - top) > MAX_SCROLL);
+          return isScrolled ? 'scroll' : null;
+        };
+        const refusal = getRefusal();
+        tapReport.write?.(refusal ?? 'TAP', $target);
+        if (refusal) continue;
 
         // A usual tap also takes the focus away from the text field
         const $field = document.activeElement;
