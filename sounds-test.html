@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Звуки · Dobble</title>
+    <link rel="icon" href="./images/favicon.png" />
+    <link rel="stylesheet" href="./fonts.css" />
+    <link rel="stylesheet" href="./lab-tools.css" />
+    <style>
+      .sound { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; padding: 8px 0; }
+      .sound + .sound { border-top: 1px solid var(--edge); }
+      .sound nav button { flex: none; min-width: 44px; padding-inline: 10px; }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "./audio-manager.js": "./audio-manager.js?v=kenney1",
+          "./helpers/sounds.js": "./helpers/sounds.js?v=kenney1"
+        }
+      }
+    </script>
+    <script type="module" src="./sounds-test.js?v=kenney1"></script>
+  </head>
+  <body>
+    <main>
+      <div class="heading">
+        <div><small>DOBBLE / ЗВУКИ</small><h1>Звуки</h1></div>
+        <img src="./images/favicon.png" width="46" height="46" alt="" />
+      </div>
+      <p>Нажми на номер, чтобы послушать. Выбранный вариант сразу играет в игре на этом телефоне. «Старый» — звук, который был раньше.</p>
+      <section id="$list"></section>
+      <div class="actions">
+        <button id="$reset">Сбросить</button>
+        <button id="$copy" class="primary">Скопировать выбор</button>
+      </div>
+    </main>
+  </body>
+</html>

@@ -1,3 +1,5 @@
+import { loadSounds, playFile } from './helpers/sounds.js';
+
 const STORAGE_KEY = 'dobble_sound';
 
 export const AudioManager = {
@@ -9,6 +11,7 @@ export const AudioManager = {
     this.enabled = localStorage.getItem(STORAGE_KEY) !== 'off';
     try {
       this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      loadSounds(this.ctx);
     } catch (e) {
       this.enabled = false;
     }
@@ -51,6 +54,11 @@ export const AudioManager = {
   play(type) {
     if (!this.enabled || !this.ctx) return;
     this.resume();
+    if (!playFile(this.ctx, type)) this.synthesize(type);
+  },
+
+  // The sounds from the time before the files: while they are loading
+  synthesize(type) {
 
     if (type === 'correct') {
       const popOsc = this.ctx.createOscillator();

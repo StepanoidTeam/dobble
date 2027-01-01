@@ -2,6 +2,7 @@
 // Chains and a padlock over the chest, the same as in the lock debuff, but the
 // only key fits at once.
 
+import { AudioManager } from '../audio-manager.js';
 import { createImage } from '../abilities/effect-utils.js';
 import { drawChain, unwindChain } from '../abilities/lock.js';
 
@@ -77,6 +78,7 @@ export async function unlockChest({ $lock, $buttonKey, $screen, pause }) {
     turn,
   );
   await pause(KEY_TURN_MS);
+  AudioManager.play('unlock');
 
   const fall = { duration: FALL_MS, easing: 'cubic-bezier(0.5, 0, 0.9, 0.6)', fill: 'forwards' };
   const animations = [
