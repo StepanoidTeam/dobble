@@ -16,6 +16,33 @@
   }
 }
 
+/* Coins, keys and lives stay in sight while the player chooses or gets something.
+   At the top, because the buttons are at the bottom. */
+body:has(
+    .chest-screen:not(.unlock-screen),
+    .campaign-dialog:not(.campaign-shop) > .campaign-rewards
+  )
+  .campaign-bar {
+  inset: 0 0 auto;
+  z-index: 4;
+  justify-content: center;
+  padding: max(10px, env(safe-area-inset-top)) 12px 0;
+  background: none;
+
+  .campaign-home,
+  .campaign-items {
+    display: none;
+  }
+
+  .campaign-things {
+    flex: none;
+    padding: 6px 18px;
+    border: 2px solid #b375e5;
+    border-radius: 24px;
+    background: #2a1048;
+  }
+}
+
 .campaign-home,
 .campaign-items {
   display: grid;
@@ -75,6 +102,21 @@
 
   &[hidden] {
     display: none;
+  }
+
+  /* The same moving pattern as in the menu, see background.css */
+  &::before {
+    --bg-width: 640px;
+    --bg-height: 961px;
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: url('../images/bg-pattern-bob-640.png') 0 0 / var(--bg-width) var(--bg-height);
+    mix-blend-mode: soft-light;
+    opacity: 0.6;
+    animation: bgPatternDrift 240s linear infinite;
+    pointer-events: none;
   }
 }
 
@@ -225,6 +267,60 @@
   }
 }
 
+/* How strong the rival is */
+.campaign-rival {
+  --danger: #6fd36b;
+
+  .campaign-dialog-picture {
+    filter: drop-shadow(0 0 4px var(--danger)) drop-shadow(0 0 18px var(--danger));
+  }
+}
+
+.campaign-rival--elite {
+  --danger: #ffab2e;
+}
+
+.campaign-rival--boss {
+  --danger: #ff4d5e;
+
+  background: radial-gradient(circle at 50% 30%, #a02a5af2, #2a1048f2 70%);
+}
+
+.campaign-health {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.campaign-danger {
+  padding: 3px 14px;
+  border-radius: 14px;
+  background: var(--danger);
+  color: #2a1048;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.campaign-hearts {
+  display: flex;
+  gap: 4px;
+  font-size: clamp(24px, 8.5vw, 34px);
+  line-height: 1;
+
+  img {
+    display: block;
+    width: 1em;
+    height: 1em;
+    object-fit: contain;
+  }
+
+  .is-empty {
+    filter: grayscale(1);
+    opacity: 0.35;
+  }
+}
+
 /* What the rival can do */
 .campaign-skills {
   display: flex;
@@ -232,16 +328,29 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  max-width: 340px;
-  padding: 8px 16px;
+  width: min(100%, 340px);
+  padding: 10px 14px;
   border: 2px solid #ff9d8a;
   border-radius: 22px;
   background: #7a1f3ecc;
+}
 
-  > span {
-    font-size: 32px;
-    line-height: 1;
-    filter: drop-shadow(0 0 1.5px #fff);
+.campaign-skill {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 2px solid #ffffff3d;
+  border-radius: 50%;
+  background: #2a104899;
+  font-size: 30px;
+  line-height: 1;
+
+  &[aria-pressed='true'] {
+    border-color: var(--accent);
+    background: #5b2f86;
+    box-shadow: 0 0 10px #f5c51880;
   }
 
   img {
@@ -249,6 +358,22 @@
     width: 1em;
     height: 1em;
     object-fit: contain;
+    filter: drop-shadow(0 0 1.5px #fff);
+  }
+}
+
+/* Two lines are always here, so the buttons do not jump */
+.campaign-dialog .campaign-skill-text {
+  display: grid;
+  place-items: center;
+  flex-basis: 100%;
+  min-height: 2.7em;
+  font-size: 15px;
+  opacity: 0.8;
+
+  &.is-about {
+    font-weight: 700;
+    opacity: 1;
   }
 }
 

@@ -27,7 +27,7 @@ import {
 import { loadMyAvatar } from '../helpers/my-avatar.js';
 import { t } from '../helpers/i18n.js';
 import { Random } from '../helpers/seeded-random.js';
-import { listenTaps } from '../helpers/taps.js';
+import { initTaps } from '../helpers/taps.js';
 import { renderEmojiHtml } from '../helpers/ui-utils.js';
 import { DuelBot } from './duel-bot.js';
 import { DuelRival } from './duel-rival.js';
@@ -114,7 +114,7 @@ export class Duel {
   }
 
   bindEvents() {
-    listenTaps(this.$area);
+    initTaps();
     this.$quit.setAttribute('aria-label', t('btn.exit'));
     this.$quit.addEventListener('click', () => this.onQuit());
     this.$supportPanel.addEventListener('click', (event) => {
@@ -161,7 +161,7 @@ export class Duel {
     AudioManager.resume();
     console.log('🤖 duel started', this.bot.name);
     this.brain = new DuelBot(this.bot, this.level, {
-      aim: () => this.rival.aimAt(this.pickRivalSymbol()),
+      aim: (isMistake) => this.rival.aimAt(this.pickRivalSymbol(isMistake)),
       find: (ms) => {
         this.botTimes.push(ms);
         this.winRound(false);
@@ -187,6 +187,7 @@ export class Duel {
   stop() {
     this.session++;
     this.isPlaying = false;
+    this.setOver(false);
     this.resolve = null;
     cancelAnimationFrame(this.frame);
     clearTimeout(this.noticeTimer);
@@ -199,6 +200,12 @@ export class Duel {
     this.$bot.showDebuff(null);
     this.$supportNotice.hidden = true;
     for (const $btn of this.$screen.querySelectorAll('button-ability')) $btn.reset();
+  }
+
+  // The rival has got the last blow and is dissolving, nothing works any more
+  setOver(isOver) {
+    this.isOver = isOver;
+    this.$screen.classList.toggle('duel-over', isOver);
   }
 
   tick(now) {
@@ -246,11 +253,12 @@ export class Duel {
     }
   }
 
-  // The rival has his own card, so his pair is not mine
-  pickRivalSymbol() {
-    const mine = findCommonSymbol(this.centralCard, this.myCard);
+  // We race on the same two cards: the rival dives at the pair that I am
+  // looking for, or at any other symbol when he is wrong
+  pickRivalSymbol(isMistake) {
+    const pair = findCommonSymbol(this.centralCard, this.myCard);
     const $$symbols = [...this.$deck.querySelectorAll('.emoji-item')];
-    return Random.sample($$symbols.filter(($el) => $el.dataset.symbol !== mine));
+    return Random.sample($$symbols.filter(($el) => ($el.dataset.symbol !== pair) === isMistake));
   }
 
   // A number flies off the one who has got the blow
@@ -351,7 +359,10 @@ export class Duel {
     else this.botScore++;
     this.renderScores();
     this.showDamage(isMine ? this.$health : this.$myHealth);
-    if (isMine) this.rival.hurt();
+    const isLastBlow = isMine && this.myScore >= this.cardsToWin;
+    const defeat = isLastBlow ? this.rival.defeat() : null;
+    if (isLastBlow) this.setOver(true);
+    else if (isMine) this.rival.hurt();
     else this.hurtMe();
     this.rival.release();
 
@@ -364,7 +375,8 @@ export class Duel {
     }
     this.clearHint();
     revealBufferOverDeck(this.$buffer, this.$deck);
-    if (isMine) this.effects.endCurrent();
+    if (isLastBlow) this.effects.reset();
+    else if (isMine) this.effects.endCurrent();
     else this.brain.endDebuff();
     const flight = isMine
       ? flyCardDown(this.$deck, this.$player)
@@ -389,9 +401,11 @@ export class Duel {
     flight.cancel();
 
     if (this.myScore >= this.cardsToWin || this.botScore >= this.myHealth) {
+      await defeat;
+      if (session !== this.session) return;
       const { resolve, myScore, botScore, myTimes, botTimes } = this;
       this.stop();
-      AudioManager.play('gameover');
+      AudioManager.play(isMine ? 'gameover' : 'defeat');
       resolve({ isWin: isMine, myScore, botScore, myTimes, botTimes });
       return;
     }
@@ -435,7 +449,7 @@ export class Duel {
   }
 
   useSupport($btn) {
-    if (!$btn || !this.isPlaying || this.isPaused || $btn.onCooldown) return;
+    if (!$btn || !this.isPlaying || this.isPaused || this.isOver || $btn.onCooldown) return;
     const { key } = $btn;
     if (key === 'hint') {
       if (this.isTurnOver) return;
@@ -456,7 +470,7 @@ export class Duel {
 
   // There is only one rival, so no need to choose the target
   async throwAtBot($btn) {
-    if (!$btn || !this.isPlaying || this.isPaused || $btn.onCooldown) return;
+    if (!$btn || !this.isPlaying || this.isPaused || this.isOver || $btn.onCooldown) return;
     const { key } = $btn;
     $btn.startCooldown(ABILITIES[key].COOLDOWN_MS * this.cooldownFactor, () => {
       if (this.hasRandomAbilities) this.dealAbility($btn);
@@ -591,6 +605,6 @@ export class Duel {
       { duration: THROW_MS, easing: 'ease-in' },
     ).finished;
     $icon.remove();
-    return session === this.session && this.isPlaying;
+    return session === this.session && this.isPlaying && !this.isOver;
   }
 }

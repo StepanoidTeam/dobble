@@ -337,14 +337,19 @@ export class Campaign {
   async fight(level) {
     const { bot, level: skill, cardsToWin } = getRival(level);
     bot.name = t(bot.isBoss ? `map.boss.${level.id}` : `run.rival.${level.name ?? level.id}`);
-    const rules = [t('run.rules', { count: cardsToWin })];
-    if (bot.isBoss) rules.push(t(`run.tip.${level.attack}`));
-    else if (level.type === 'event') rules.unshift(t('run.eventAmbush'));
+    const duelBonuses = getDuelBonuses(this.run.bonuses);
+    const rules = [t('run.rules')];
+    if (level.type === 'event') rules.unshift(t('run.eventAmbush'));
     await showDialog({
       picture: level,
       title: bot.name,
       text: rules.join(' '),
       skills: this.getSkills(bot, skill),
+      health: {
+        left: Math.max(1, cardsToWin - duelBonuses.headStart),
+        total: cardsToWin,
+        danger: level.type === 'event' ? 'duel' : level.type,
+      },
       options: [{ value: true, label: t('run.fight'), isMain: true }],
     });
 
@@ -357,7 +362,7 @@ export class Campaign {
         cardsToWin,
         myHealth: MY_HEALTH,
         abilities: this.run.hand,
-        ...getDuelBonuses(this.run.bonuses),
+        ...duelBonuses,
       }),
       new Promise((resolve) => {
         this.surrender = () => resolve({ isWin: false, isSurrender: true });
@@ -374,16 +379,19 @@ export class Campaign {
     return false;
   }
 
-  // Icons of everything the rival can throw or put on
+  // Everything the rival can throw or put on
   getSkills({ debuffs }, { attackMs, guardMs }) {
-    return [
-      ...(attackMs ? debuffs.map((key) => ABILITIES[key].ICON) : []),
-      ...(guardMs ? [SUPPORT.shield.ICON, SUPPORT.mirror.ICON] : []),
-    ];
+    const keys = [...(attackMs ? debuffs : []), ...(guardMs ? ['shield', 'mirror'] : [])];
+    return keys.map((key) => ({
+      icon: (ABILITIES[key] ?? SUPPORT[key]).ICON,
+      label: t(`ability.${key}`),
+      text: t(`run.tip.${key}`),
+    }));
   }
 
   async askToSurrender() {
-    if (!this.isFighting || this.duel.isPaused || !this.duel.isPlaying) return;
+    const { isPaused, isPlaying, isOver } = this.duel;
+    if (!this.isFighting || isPaused || !isPlaying || isOver) return;
     this.duel.isPaused = true;
     const isSure = await showDialog({
       title: t('run.surrenderTitle'),

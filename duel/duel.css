@@ -111,6 +111,47 @@
   }
 }
 
+/* The last blow: only the rival matters */
+.screen {
+  .game-area dobble-card,
+  .abilities-panel {
+    transition: opacity 300ms;
+  }
+
+  &.duel-over {
+    .game-area dobble-card {
+      opacity: 0.35;
+    }
+
+    .abilities-panel {
+      opacity: 0;
+    }
+
+    .duel-health:not(.duel-health--mine) {
+      animation: duel-empty 260ms ease-in-out 4 alternate;
+    }
+  }
+}
+
+@keyframes duel-empty {
+  to {
+    scale: 1.12;
+    border-color: #fff;
+    box-shadow: 0 0 14px 3px #ff5a3c;
+  }
+}
+
+.duel-puff {
+  position: absolute;
+  z-index: 3;
+  width: 26px;
+  height: 26px;
+  margin: -13px;
+  border-radius: 50%;
+  background: radial-gradient(#fff, #e3ccff 60%, #b78cf0);
+  pointer-events: none;
+}
+
 /* The rival flies under everything that can be pressed */
 .screen:has(.duel-rival) {
   .abilities-panel,

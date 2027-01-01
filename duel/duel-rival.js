@@ -11,6 +11,11 @@ const ARC = [-Math.PI * 1.06, Math.PI * 0.06];
 const FOLLOW = 7; // per second, how fast he comes to his place
 const EDGE = 0.3; // share of the body that may leave the screen
 const BACK_SWING = 0.28; // share of the dive
+// The last blow: he falls to the middle of the card, trembles and dissolves
+const FALL_MS = 420;
+const TREMBLE_MS = 480;
+const DISSOLVE_MS = 650;
+const PUFFS = 14;
 
 const randomBetween = ([min, max]) => min + Math.random() * (max - min);
 
@@ -36,6 +41,10 @@ export class DuelRival {
     this.direction = 1;
     this.turnLeft = randomBetween(TURN_BACK_MS);
     this.position = null;
+    this.isDefeated = false;
+    for (const animation of this.$el.getAnimations({ subtree: true })) {
+      if (!(animation instanceof CSSAnimation)) animation.cancel();
+    }
     this.release();
   }
 
@@ -51,6 +60,7 @@ export class DuelRival {
 
   // speed: 0 — frozen, 1 — as usual. aimShare: from 0 to 1, how close the dive is
   tick(ms, { speed, aimShare, isStunned }) {
+    if (this.isDefeated) return;
     this.$el.classList.toggle('is-frozen', speed === 0 && !isStunned);
     this.$el.classList.toggle('is-stunned', isStunned);
     const area = this.$area.getBoundingClientRect();
@@ -116,5 +126,90 @@ export class DuelRival {
       ],
       { duration: 460, easing: 'ease-out' },
     );
+  }
+
+  // Resolves when there is nothing left of him
+  async defeat() {
+    this.isDefeated = true;
+    this.$el.classList.remove('is-frozen', 'is-stunned');
+    this.$body.style.setProperty('--lean', '0deg');
+    const isCalm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const play = (keyframes, duration, easing) =>
+      this.$body.animate(keyframes, { duration, easing, fill: 'forwards' }).finished;
+
+    const area = this.$area.getBoundingClientRect();
+    const card = this.getCard().getBoundingClientRect();
+    const x = card.left + card.width / 2 - area.left;
+    const y = card.top + card.height / 2 - area.top;
+    const from = this.position ?? { x, y };
+    this.position = { x, y };
+    this.$el.animate(
+      [from, { x: (from.x + x) / 2, y: Math.min(from.y, y) - 40 }, { x, y }].map((point) => ({
+        transform: `translate(${point.x}px, ${point.y}px)`,
+      })),
+      { duration: isCalm ? 1 : FALL_MS, easing: 'ease-in', fill: 'forwards' },
+    );
+
+    try {
+      if (!isCalm) {
+        await play(
+          [
+            { transform: 'none', filter: 'brightness(1)' },
+            { transform: 'rotate(-30deg) scale(1.1)', filter: 'brightness(2.2)', offset: 0.25 },
+            { transform: 'rotate(14deg) scale(1.55)', filter: 'brightness(1)' },
+          ],
+          FALL_MS,
+          'ease-out',
+        );
+        await play(
+          Array.from({ length: 9 }, (_, i) => ({
+            transform: `translateX(${i % 2 ? 6 : -6}px) rotate(${i % 2 ? 10 : -4}deg) scale(1.55)`,
+            filter: `grayscale(${i / 8}) brightness(${1 + i / 11})`,
+          })),
+          TREMBLE_MS,
+          'linear',
+        );
+        this.puff(x, y);
+      }
+      await play(
+        [
+          { opacity: 1, transform: 'scale(1.55)', filter: 'grayscale(1) brightness(1.8) blur(0)' },
+          {
+            opacity: 0,
+            transform: `scale(${isCalm ? 1.55 : 2.1}) translateY(-14%)`,
+            filter: 'grayscale(1) brightness(2.4) blur(9px)',
+          },
+        ],
+        DISSOLVE_MS,
+        'ease-out',
+      );
+    } catch {
+      // The duel has been stopped, the animations are cancelled
+    }
+  }
+
+  puff(x, y) {
+    const size = this.$el.offsetWidth;
+    for (let i = 0; i < PUFFS; i++) {
+      const $puff = document.createElement('span');
+      $puff.className = 'duel-puff';
+      $puff.style.left = `${x}px`;
+      $puff.style.top = `${y}px`;
+      const angle = (i / PUFFS) * Math.PI * 2;
+      const way = size * randomBetween([0.9, 1.7]);
+      this.$area.append($puff);
+      $puff
+        .animate(
+          [
+            { transform: 'translate(0, 0) scale(0.4)', opacity: 1 },
+            {
+              transform: `translate(${Math.cos(angle) * way}px, ${Math.sin(angle) * way}px) scale(${randomBetween([0.7, 1.5])})`,
+              opacity: 0,
+            },
+          ],
+          { duration: DISSOLVE_MS * randomBetween([0.8, 1.2]), easing: 'cubic-bezier(0.1, 0.7, 0.4, 1)' },
+        )
+        .finished.then(() => $puff.remove());
+    }
   }
 }

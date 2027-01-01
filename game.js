@@ -8,6 +8,7 @@ import {
 } from './helpers/dobble-math.js';
 import { AudioManager } from './audio-manager.js';
 import { initPress } from './helpers/press.js';
+import { initTaps } from './helpers/taps.js';
 import { buildDeck, findCommonSymbol } from './helpers/deck.js';
 import { Random, stringToSeed, cardToSeed } from './helpers/seeded-random.js';
 import {
@@ -183,6 +184,7 @@ const Game = {
     this.bindEvents();
     AudioManager.init();
     initPress();
+    initTaps();
     this.initFriends();
     this.createFlashOverlay();
     Tutorial.init({

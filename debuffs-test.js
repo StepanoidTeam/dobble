@@ -4,6 +4,7 @@ import { AbilityPlayback, IMMUNITY_MS, renderAbilityNotice } from './abilities/p
 import { ABILITIES } from './abilities/index.js';
 import { Guard, SUPPORT, showGuardPop, showHint } from './abilities/support.js';
 import { initI18n, t } from './helpers/i18n.js';
+import { initTaps } from './helpers/taps.js';
 import { flyCardDown } from './helpers/card-animations.js';
 import { buildDeck, findCommonSymbol } from './helpers/deck.js';
 import { Random } from './helpers/seeded-random.js';
@@ -164,6 +165,7 @@ function renderEffectButtons() {
 }
 
 await initI18n();
+initTaps();
 renderEffectButtons();
 $lab.addEventListener('click', (event) => {
   const $btn = event.target.closest('button-ability');

@@ -53,6 +53,7 @@ export class CampaignMap {
     this.onArrive = onArrive;
     this.onRoute = onRoute;
     this.isBusy = false;
+    this.wantedId = null; // tapped while the hero or the camera was on the way back
     this.render(hero);
     this.bindEvents();
     this.setRoute();
@@ -323,6 +324,7 @@ export class CampaignMap {
     this.$map.classList.remove('map--walking');
     this.isBusy = false;
     this.layout();
+    this.goToWanted();
   }
 
   placeHero({ x, y }, hop = 0) {
@@ -430,11 +432,22 @@ export class CampaignMap {
       this.placeHero(start, Math.sin(share * Math.PI) * HOP_HEIGHT * 2);
     });
     this.isBusy = false;
+    this.wantedId = null; // this tap was for skipping the flight
     this.layout(); // the screen could have been turned during the flight
   }
 
+  goToWanted() {
+    const id = this.wantedId;
+    this.wantedId = null;
+    if (id) this.goTo(id);
+  }
+
   async goTo(id) {
-    if (this.isBusy || !this.levels.get(this.currentId).next.includes(id)) return;
+    if (this.isBusy) {
+      this.wantedId = id;
+      return;
+    }
+    if (!this.levels.get(this.currentId).next.includes(id)) return;
     const from = this.currentId;
     const level = this.levels.get(id);
     if (!this.canEnter(level)) return;
@@ -443,6 +456,7 @@ export class CampaignMap {
     const stop = isFight ? FIGHT_STOP : 1;
     await this.walk(from, id, 0, stop);
     const isWin = await this.onArrive(level);
+    this.wantedId = null; // only taps after the level count
     // The run could have ended while the level was played
     if (this.returnRoute) {
       this.setRoute(this.returnRoute);
@@ -459,6 +473,7 @@ export class CampaignMap {
     this.isBusy = false;
     this.layout();
     this.onRoute?.(this.route);
+    this.goToWanted();
   }
 
   // The end of the run: after the level the hero stands where this route ends

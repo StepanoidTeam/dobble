@@ -24,11 +24,53 @@ export function renderRewards(rewards) {
   return $rewards;
 }
 
+function renderHealth({ left, total, danger }) {
+  const $health = document.createElement('div');
+  $health.className = 'campaign-health';
+  const hearts = Array.from(
+    { length: total },
+    (_, i) => `<span class="${i < left ? '' : 'is-empty'}">${renderEmojiHtml('❤️', 'classicSet')}</span>`,
+  ).join('');
+  $health.innerHTML = `
+    <b class="campaign-danger">${t(`run.danger.${danger}`)}</b>
+    <div class="campaign-hearts" role="img" aria-label="${t('run.health')}: ${left}">${hearts}</div>`;
+  return $health;
+}
+
+function renderSkills(skills) {
+  const $skills = document.createElement('div');
+  $skills.className = 'campaign-skills';
+  const $title = document.createElement('b');
+  $title.textContent = t('run.skills');
+  const $text = document.createElement('p');
+  $text.className = 'campaign-skill-text';
+  $text.setAttribute('aria-live', 'polite');
+  $text.textContent = t('run.skillsHint');
+  const $$btns = skills.map(({ icon, label, text }) => {
+    const $btn = document.createElement('button');
+    $btn.className = 'campaign-skill';
+    $btn.setAttribute('aria-label', label);
+    $btn.setAttribute('aria-pressed', 'false');
+    $btn.innerHTML = renderEmojiHtml(icon, 'classicSet');
+    $btn.addEventListener('click', () => {
+      for (const $other of $$btns) $other.setAttribute('aria-pressed', String($other === $btn));
+      $text.classList.add('is-about');
+      $text.textContent = text;
+    });
+    return $btn;
+  });
+  $skills.append($title, ...$$btns, $text);
+  return $skills;
+}
+
 // options: [{ value, label, text, icon, image, isMain, tag }]. An option with
 // onClick($btn, $dialog) does not close the window, canClose() may forbid it,
 // onRender($btn) is called when the button is ready.
 // tag: what the option costs, { icon, text }
-// skills: icons of what the rival can do
+// skills: what the rival can do, [{ icon, label, text }], a tap on one of them
+// shows its text
+// health: { left, total, danger } — hearts under the picture, danger is how
+// strong the rival is: duel, elite or boss
 // rewards: what the player has got or lost, with isWin the picture shines like
 // the prize of a chest. isGrid: many short options
 // Resolves with the value of the chosen option.
@@ -38,6 +80,7 @@ export function showDialog({
   text,
   rewards,
   skills,
+  health,
   options,
   className = '',
   isGrid = false,
@@ -55,6 +98,10 @@ export function showDialog({
     $picture.innerHTML = `${rewards?.length && isWin ? RAYS_HTML : ''}<span>${renderPicture(picture)}</span>`;
     $dialog.append($picture);
   }
+  if (health) {
+    $dialog.classList.add('campaign-rival', `campaign-rival--${health.danger}`);
+    $dialog.append(renderHealth(health));
+  }
   const $title = document.createElement('h2');
   $title.textContent = title;
   $dialog.append($title);
@@ -66,12 +113,7 @@ export function showDialog({
 
   if (rewards?.length) $dialog.append(renderRewards(rewards));
 
-  if (skills?.length) {
-    const $skills = document.createElement('div');
-    $skills.className = 'campaign-skills';
-    $skills.innerHTML = `<b>${t('run.skills')}</b>${skills.map((icon) => renderEmojiHtml(icon, 'classicSet')).join('')}`;
-    $dialog.append($skills);
-  }
+  if (skills?.length) $dialog.append(renderSkills(skills));
 
   const $options = document.createElement('div');
   $options.className = 'campaign-options';

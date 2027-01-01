@@ -146,8 +146,8 @@ export function showShop({ picture, goods, getCoins, buy }) {
 
   function refuse(item, $card, $wallet) {
     shake($card);
-    if (sold.has(item)) return;
     AudioManager.play('wrong');
+    if (sold.has(item)) return;
     // What is the matter: the price is higher than what you have
     shake($wallet, 5);
     for (const $el of [$card.querySelector('.campaign-tag'), $wallet]) {

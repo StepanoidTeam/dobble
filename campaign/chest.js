@@ -2,6 +2,7 @@
 // A full screen chest: a symbol rises out of it and keeps changing, like in a
 // slot machine. The last one is the prize. Test page: chest-test.html
 
+import { AudioManager } from '../audio-manager.js';
 import { t } from '../helpers/i18n.js';
 import { launchConfetti } from '../helpers/confetti.js';
 import { Random } from '../helpers/seeded-random.js';
@@ -15,10 +16,10 @@ const CHAINS_MS = 350; // the chains are still flying away when it squeezes
 const SQUEEZE_MS = 750;
 const POP_MS = 450;
 // The symbol changes fast at first and slows down before the prize
-const ROLL_COUNT = 22;
-const GAP_FIRST_MS = 65;
-const GAP_LAST_MS = 480;
-const PAUSE_MS = 250;
+const ROLL_COUNT = 19;
+const GAP_FIRST_MS = 55;
+const GAP_LAST_MS = 370;
+const PAUSE_MS = 200;
 const ROLL_SCALE = 0.62; // the prize grows to the full size
 
 const CHEST_IMAGE = './images/campaign/chest.png';
@@ -158,7 +159,7 @@ export async function openChest(options) {
   await pause(POP_MS);
 
   const isChoice = !prize;
-  if (isChoice) prize = await choosePrize({ $sky, $title, rewards, height });
+  if (isChoice) prize = await choosePrize({ $sky, rewards, height });
 
   let $shown = null;
   const show = (reward) => {
@@ -184,6 +185,7 @@ export async function openChest(options) {
   for (const [i, reward] of roll.entries()) {
     if (isSkipped) break;
     show(reward);
+    if (!isChoice) AudioManager.play('tick');
     if (i < gaps.length) await pause(gaps[i]);
   }
   if (!isChoice) await pause(PAUSE_MS);
@@ -210,10 +212,12 @@ export async function openChest(options) {
   return prize;
 }
 
-// The rewards rise from the chest side by side
-function choosePrize({ $sky, $title, rewards, height }) {
-  $title.textContent = t('run.choose');
-  $title.classList.add('is-visible');
+// The rewards rise from the chest side by side, what to do is written above them
+function choosePrize({ $sky, rewards, height }) {
+  const $choose = document.createElement('h2');
+  $choose.className = 'chest-choose';
+  $choose.textContent = t('run.choose');
+  $sky.append($choose);
   $sky.classList.add('chest-choices');
   return new Promise((resolve) => {
     rewards.forEach((reward, i) => {
@@ -227,7 +231,6 @@ function choosePrize({ $sky, $title, rewards, height }) {
       $choice.append($label, $text);
       $choice.addEventListener('click', () => {
         $sky.replaceChildren();
-        $title.classList.remove('is-visible');
         resolve(reward);
       });
       $sky.append($choice);
