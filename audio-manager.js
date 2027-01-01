@@ -1,8 +1,12 @@
+const STORAGE_KEY = 'dobble_sound';
+
 export const AudioManager = {
   enabled: true,
   ctx: null,
 
   init() {
+    // The campaign is a page of its own and must be silent too
+    this.enabled = localStorage.getItem(STORAGE_KEY) !== 'off';
     try {
       this.ctx = new (window.AudioContext || window.webkitAudioContext)();
     } catch (e) {
@@ -10,8 +14,14 @@ export const AudioManager = {
     }
   },
 
+  setEnabled(isEnabled) {
+    this.enabled = isEnabled;
+    localStorage.setItem(STORAGE_KEY, isEnabled ? 'on' : 'off');
+  },
+
   resume() {
-    if (this.ctx && this.ctx.state === 'suspended') {
+    // On an iPhone it may also be 'interrupted', for example by a call
+    if (this.ctx && this.ctx.state !== 'running') {
       this.ctx.resume();
     }
   },
@@ -97,6 +107,20 @@ export const AudioManager = {
         osc.start(startsAt);
         osc.stop(startsAt + 0.3);
       });
+    } else if (type === 'click') {
+      // Hardly heard: it only answers the finger
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.frequency.setValueAtTime(680, this.ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(380, this.ctx.currentTime + 0.035);
+      gain.gain.setValueAtTime(0.001, this.ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.07, this.ctx.currentTime + 0.004);
+      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.045);
+      osc.start(this.ctx.currentTime);
+      osc.stop(this.ctx.currentTime + 0.05);
     } else if (type === 'tick') {
       // A quiet wooden knock: the roulette of the chest changes the symbol
       const osc = this.ctx.createOscillator();
@@ -150,7 +174,7 @@ export const AudioManager = {
   },
 
   toggle() {
-    this.enabled = !this.enabled;
+    this.setEnabled(!this.enabled);
     return this.enabled;
   },
 };

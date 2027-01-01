@@ -1,7 +1,9 @@
-// ===== Press Animation =====
+// ===== Press Animation and Sound =====
 // Every button sinks under the finger and springs back when it is released.
 // :active alone is not enough: a quick tap ends before its transition starts.
 // Uses the scale property, so transforms of the buttons are left alone.
+
+import { AudioManager } from '../audio-manager.js';
 
 const BUTTONS = 'button, button-ability, .campaign-home';
 const BLOCKED = ':disabled, [aria-disabled="true"], .cooldown';
@@ -12,6 +14,17 @@ const PRESS_MS = 70;
 const RELEASE_MS = 320;
 
 export function initPress() {
+  // On the click and not on the touch: the sound means that the button has
+  // worked. What is blocked has its own sound or none.
+  document.addEventListener(
+    'click',
+    ({ target }) => {
+      const $btn = target.closest?.(BUTTONS);
+      if ($btn && !$btn.matches(BLOCKED)) AudioManager.play('click');
+    },
+    { capture: true },
+  );
+
   const pressed = new Map(); // pointerId → { $btn, scale, animation }
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
 

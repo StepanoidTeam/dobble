@@ -181,9 +181,9 @@ const Game = {
     this.loadTimerPreference();
     SettingsOptionsManager.init(this);
     this.populateLangOptions();
+    AudioManager.init();
     this.syncSettingsControls();
     this.bindEvents();
-    AudioManager.init();
     initPress();
     initTaps();
     initTapLog();
@@ -525,7 +525,7 @@ const Game = {
     });
 
     $toggleSound.addEventListener('change', (e) => {
-      AudioManager.enabled = e.target.checked;
+      AudioManager.setEnabled(e.target.checked);
     });
 
     if ($playerNameInput) {
