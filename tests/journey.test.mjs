@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { BIOMES, BOSSES, LEVELS, getRival } from '../campaign/journey.js';
 import { getEmojiImageUrl } from '../emojis/emoji-images.js';
+import { renderAvatarHtml } from '../helpers/ui-utils.js';
+import { renderPicture } from '../campaign/dialog.js';
 
 // The abilities load some pictures at once
 globalThis.document ??= { createElement: () => ({}) };
@@ -16,6 +18,23 @@ const isFight = ({ type }) => ['duel', 'elite', 'boss'].includes(type);
 test('every debuff of the game has its boss', () => {
   assert.deepEqual(BOSSES.map(({ attack }) => attack).sort(), Object.keys(ABILITIES).sort());
   assert.equal(BIOMES.length, BOSSES.length);
+});
+
+test('bosses have distinct portraits on the map, in dialogs, duels and notices', () => {
+  assert.equal(new Set(BOSSES.map((boss) => boss.image)).size, BOSSES.length);
+  for (const boss of BOSSES) {
+    const { bot } = getRival(boss);
+    assert.equal(bot.portrait.split('?')[0], `./images/campaign/${boss.image}.png`);
+    const src = `src="${bot.portrait}"`;
+    assert.ok(renderPicture(boss).includes(src), boss.id);
+    for (const useImages of [true, false]) {
+      assert.ok(renderAvatarHtml(bot.avatar, useImages, bot.portrait).includes(src), boss.id);
+    }
+  }
+  assert.equal(getRival(byId.get('ladybug')).bot.portrait, null);
+  for (const invalid of ['https://example.org/x.png', './images/campaign/bosses/../x.png?v=1']) {
+    assert.doesNotMatch(renderAvatarHtml('🐞', false, invalid), /<img/);
+  }
 });
 
 test('the roads of a fork are of the same kind', () => {

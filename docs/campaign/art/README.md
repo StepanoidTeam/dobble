@@ -1,18 +1,23 @@
 # Графические ресурсы кампании
 
-Статус: портреты подключены к карте и диалогам отдельного [прототипа кампании](../map.md); основная игра не изменена.
-
 ## Боссы
 
 | Образ | Файл | Дебафф |
 | --- | --- | --- |
 | Конь | [knight.png](../../../images/campaign/bosses/knight.png) | `knight` |
 | Клён | [maple.png](../../../images/campaign/bosses/maple.png) | `tornado` |
+| Король печенья | [cookie-king.png](../../../images/campaign/bosses/cookie-king.png) | `cookie` |
+| Грозовая капля | [rain-lord.png](../../../images/campaign/bosses/rain-lord.png) | `rain` |
 | Королева пауков | [spider-queen.png](../../../images/campaign/bosses/spider-queen.png) | `spider` |
+| Королева сердец | [heart-queen.png](../../../images/campaign/bosses/heart-queen.png) | `kiss` |
 | Снеговик | [snowman.png](../../../images/campaign/bosses/snowman.png) | `freeze` |
-| Огненный дух | [flame-lord.png](../../../images/campaign/bosses/flame-lord.png) | `fire` |
+| Шут | [jester.png](../../../images/campaign/bosses/jester.png) | `question` |
+| Портной | [tailor.png](../../../images/campaign/bosses/tailor.png) | `scissors` |
+| Клякса | [acid-blob.png](../../../images/campaign/bosses/acid-blob.png) | `acid` |
+| Тюремщик | [jailer.png](../../../images/campaign/bosses/jailer.png) | `lock` |
+| Огонь | [flame-lord.png](../../../images/campaign/bosses/flame-lord.png) | `fire` |
 
-Все пять PNG 768×768 с альфа-каналом; изображения изолированы от фона, рамки и эффектов. Они используются на узлах карты и в диалогах перед боем; в самой дуэли пока остаются эмодзи соперников.
+Все 12 портретов имеют размер 768 × 768 пикселей и прозрачный фон. Игра показывает их на карте, в диалогах, в дуэли и в уведомлениях об атаках. Обычные и элитные соперники сохраняют свои эмодзи.
 
 Промпты для Коня, Клёна и Снеговика — в [boss-prompts.md](boss-prompts.md).
 

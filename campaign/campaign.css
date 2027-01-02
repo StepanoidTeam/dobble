@@ -112,7 +112,7 @@ body:has(
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: url('../images/bg-pattern-bob-640.png') 0 0 / var(--bg-width) var(--bg-height);
+    background: url('../images/bg-pattern-clean.png') 0 0 / var(--bg-width) var(--bg-height);
     mix-blend-mode: soft-light;
     opacity: 0.6;
     animation: bgPatternDrift 240s linear infinite;

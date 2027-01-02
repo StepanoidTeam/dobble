@@ -143,6 +143,7 @@ export class Duel {
   }) {
     this.stop();
     Object.assign(this, { bot, level, cardsToWin, myHealth, cooldownFactor });
+    this.botFace = { avatar: bot.avatar, avatarImage: bot.portrait };
     this.hasRandomAbilities = !abilities;
     this.myScore = Math.min(headStart, cardsToWin - 1);
     this.botScore = 0;
@@ -235,7 +236,7 @@ export class Duel {
 
   renderScores() {
     this.$bot.update({
-      avatar: this.bot.avatar,
+      ...this.botFace,
       name: this.bot.name,
       score: '',
       useCustomImages: true,
@@ -578,7 +579,7 @@ export class Duel {
     if (this.effects.immune || this.tryMyGuard(type, reflected)) return;
     this.effects.enqueue(type, {
       name: (reflected ? '↩ ' : '') + this.bot.name,
-      avatar: this.bot.avatar,
+      ...this.botFace,
       reflected,
     });
   }
@@ -602,7 +603,7 @@ export class Duel {
     renderAbilityNotice(this.$supportNotice, {
       ability: ABILITIES[type],
       guard: SUPPORT[guard],
-      sender: { name: this.bot.name, avatar: this.bot.avatar },
+      sender: { name: this.bot.name, ...this.botFace },
     });
     clearTimeout(this.noticeTimer);
     this.noticeTimer = setTimeout(() => (this.$supportNotice.hidden = true), NOTICE_MS);

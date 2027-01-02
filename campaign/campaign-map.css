@@ -19,7 +19,7 @@
     content: '';
     position: absolute;
     inset: 0;
-    background: url('../images/bg-pattern-bob-640.png') 50% 0 / 480px;
+    background: url('../images/bg-pattern-clean.png') 50% 0 / 480px;
     opacity: 0.13; /* no blending: this layer is several screens tall */
   }
 }

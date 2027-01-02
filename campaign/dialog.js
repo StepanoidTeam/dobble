@@ -12,7 +12,8 @@ const CLOSE_MS = 130; // the pressed button springs back first
 // The same light as in chest.css
 const RAYS_HTML = '<span class="chest-glow"></span><span class="chest-rays"></span>';
 
-export function renderPicture({ image, icon }) {
+export function renderPicture({ image, icon, portrait }) {
+  if (portrait) return `<img src="${portrait}" alt="" draggable="false">`;
   if (!image) return renderEmojiHtml(icon, 'classicSet');
   return `<img src="./images/campaign/${image}.png" alt="" draggable="false">`;
 }

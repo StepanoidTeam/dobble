@@ -7,8 +7,7 @@
 // So the roads of a fork are always of the same kind: a risk against a bigger
 // risk, or one reward against another.
 //
-// Pictures: image is a file from images/campaign, icon is an emoji. In the duel
-// the rival always has the face of the emoji.
+// Bosses share a portrait across the map, dialogs and duel. Other rivals use an emoji.
 
 const BIOME_ROWS = 3.3;
 const BOSS_ROW = 3.15; // of the first biome, counted from the start
@@ -229,6 +228,7 @@ export const LEVELS = [
       {
         ...boss,
         image: `bosses/${boss.image}`,
+        portrait: `./images/campaign/bosses/${boss.image}.png?v=portraits2`,
         biome,
         type: 'boss',
         row: bossRow,
@@ -263,7 +263,7 @@ const mix = (from, to, share) => from + (to - from) * share;
 
 // Everything the duel needs to know about the rival of the level
 // rival: who jumps out of an ambush instead of the level itself
-export function getRival({ id, rival = id, type, biome, icon, image, attack, weak, lovesOwn }) {
+export function getRival({ id, rival = id, type, biome, icon, portrait, attack, weak, lovesOwn }) {
   const index = JOURNEY.findIndex((item) => item.id === biome);
   const share = (index / (JOURNEY.length - 1)) ** GROWTH;
   const mixTimes = (key) => FIRST[key].map((ms, i) => mix(ms, LAST[key][i], share));
@@ -283,7 +283,7 @@ export function getRival({ id, rival = id, type, biome, icon, image, attack, wea
       id,
       isBoss,
       avatar: icon,
-      portrait: isBoss ? `./images/campaign/${image}.png` : null,
+      portrait: isBoss ? portrait : null,
       favourite: attack ?? null,
       favouriteChance: 1,
       ...(isBoss

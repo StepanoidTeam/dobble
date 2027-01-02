@@ -6,8 +6,13 @@ import { isAvatarImage } from './avatar-image.js';
 import { escapeHtml } from './safe-html.js';
 
 // ===== Avatar Rendering =====
-// image: the picture uploaded by the player, goes before the emoji
+// Local campaign portraits are transparent PNGs. Player uploads stay JPEG-only.
+const BOSS_PORTRAIT = /^\.\/images\/campaign\/bosses\/[a-z-]+\.png\?v=[a-z0-9]+$/;
+
 export function renderAvatarHtml(emoji, useCustomImages = false, image = null) {
+  if (typeof image === 'string' && BOSS_PORTRAIT.test(image)) {
+    return `<img class="avatar-img" src="${escapeHtml(image)}" alt="" draggable="false">`;
+  }
   if (isAvatarImage(image)) {
     return `<img class="avatar-img avatar-img--photo" src="${image}" alt="" draggable="false">`;
   }

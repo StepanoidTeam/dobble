@@ -16,7 +16,7 @@
 @import './abilities/effects.css?v=soot1';
 @import './components/ability-btn.css?v=press1';
 @import './components/buttons.css?v=press1';
-@import './background.css';
+@import './background.css?v=pattern1';
 @import './fonts.css';
 @import './debug.css';
 
