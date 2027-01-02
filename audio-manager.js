@@ -170,6 +170,23 @@ export const AudioManager = {
         osc.start(startsAt);
         osc.stop(startsAt + 0.22);
       });
+    } else if (type === 'break') {
+      // A life is lost: two soft pops, the second one is lower
+      [520, 300].forEach((freq, i) => {
+        const startsAt = this.ctx.currentTime + i * 0.1;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.frequency.setValueAtTime(freq, startsAt);
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.45, startsAt + 0.16);
+        gain.gain.setValueAtTime(0.001, startsAt);
+        gain.gain.exponentialRampToValueAtTime(0.22, startsAt + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.001, startsAt + 0.2);
+        osc.start(startsAt);
+        osc.stop(startsAt + 0.22);
+      });
     } else if (type === 'throw') {
       this.playNoise({ from: 500, to: 2600, duration: 0.34, volume: 0.5 });
     } else if (type === 'step') {

@@ -1,10 +1,12 @@
 // ===== Campaign Dialog =====
 // One window for everything the campaign says or asks.
 
+import { AudioManager } from '../audio-manager.js';
 import { t } from '../helpers/i18n.js';
 import { renderEmojiHtml } from '../helpers/ui-utils.js';
 
 const HEARTS_IN_ROW = 10;
+const LIFE_BREAK_MS = 900; // the same as in campaign.css
 const CLOSE_MS = 130; // the pressed button springs back first
 
 // The same light as in chest.css
@@ -80,6 +82,28 @@ function renderSkills(rows) {
   return $skills;
 }
 
+// All the hearts of the player, the last one breaks and stays empty
+function renderLostLife(livesBefore) {
+  const $lives = document.createElement('div');
+  $lives.className = 'campaign-lives';
+  $lives.setAttribute('role', 'img');
+  $lives.setAttribute('aria-label', `${t('run.bonus.life')}: ${livesBefore - 1}`);
+  const heart = renderEmojiHtml('❤️', 'classicSet');
+  $lives.innerHTML = Array.from({ length: livesBefore }, (_, i) =>
+    i < livesBefore - 1
+      ? `<span class="campaign-life">${heart}</span>`
+      : `<span class="campaign-life is-lost">
+          <i class="life-empty">${heart}</i>
+          <i class="life-half life-half--left">${heart}</i>
+          <i class="life-half life-half--right">${heart}</i>
+        </span>`,
+  ).join('');
+  setTimeout(() => {
+    if ($lives.isConnected) AudioManager.play('break');
+  }, LIFE_BREAK_MS);
+  return $lives;
+}
+
 // options: [{ value, label, text, icon, image, isMain, tag }]. An option with
 // onClick($btn, $dialog) does not close the window, canClose() may forbid it,
 // onRender($btn) is called when the button is ready.
@@ -90,6 +114,7 @@ function renderSkills(rows) {
 // health: { left, total, danger, reason } — hearts under the picture, danger is
 // how strong the rival is: duel, elite or boss. reason: { icon, text }, why some
 // of the hearts are already gone
+// livesBefore: how many lives there were, one of them breaks in front of the eyes
 // rewards: what the player has got or lost, with isWin the picture shines like
 // the prize of a chest. isGrid: many short options
 // Resolves with the value of the chosen option.
@@ -100,6 +125,7 @@ export function showDialog({
   rewards,
   skills,
   health,
+  livesBefore,
   options,
   className = '',
   isGrid = false,
@@ -130,6 +156,7 @@ export function showDialog({
     $dialog.append($text);
   }
 
+  if (livesBefore) $dialog.append(renderLostLife(livesBefore));
   if (rewards?.length) $dialog.append(renderRewards(rewards));
 
   if (skills?.length) $dialog.append(renderSkills(skills));

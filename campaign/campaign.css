@@ -354,6 +354,115 @@ body:has(
   }
 }
 
+/* One life is lost: the heart trembles, cracks and its halves fall down */
+.campaign-lives {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  max-width: 340px;
+  padding: 6px 0 14px;
+  font-size: clamp(38px, 12vw, 52px);
+  line-height: 1;
+
+  img {
+    display: block;
+    width: 1em;
+    height: 1em;
+    object-fit: contain;
+  }
+}
+
+.campaign-life {
+  position: relative;
+  display: block;
+  animation: life-in 300ms ease-out backwards;
+
+  i {
+    display: block;
+    font-style: normal;
+  }
+
+  .life-empty {
+    filter: grayscale(1) brightness(0.6);
+    opacity: 0.45;
+  }
+
+  &.is-lost {
+    animation:
+      life-in 300ms ease-out backwards,
+      life-tremble 110ms linear 400ms 5 alternate;
+  }
+}
+
+/* The crack goes in a zigzag, both halves have the same edge */
+.life-half {
+  position: absolute;
+  inset: 0;
+  animation: 1000ms cubic-bezier(0.4, 0, 0.9, 0.6) 900ms forwards;
+}
+
+.life-half--left {
+  clip-path: polygon(-20% -20%, 50% -20%, 50% 18%, 40% 34%, 58% 50%, 43% 66%, 50% 120%, -20% 120%);
+  animation-name: life-left;
+}
+
+.life-half--right {
+  clip-path: polygon(120% -20%, 50% -20%, 50% 18%, 40% 34%, 58% 50%, 43% 66%, 50% 120%, 120% 120%);
+  animation-name: life-right;
+}
+
+@keyframes life-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+@keyframes life-tremble {
+  from {
+    rotate: -7deg;
+    scale: 1.08;
+  }
+  to {
+    rotate: 7deg;
+    scale: 1.16;
+  }
+}
+
+@keyframes life-left {
+  25% {
+    opacity: 1;
+    transform: translate(-16%, -6%) rotate(-12deg);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-46%, 120%) rotate(-50deg);
+  }
+}
+
+@keyframes life-right {
+  25% {
+    opacity: 1;
+    transform: translate(16%, -6%) rotate(12deg);
+  }
+  to {
+    opacity: 0;
+    transform: translate(46%, 120%) rotate(50deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .campaign-life,
+  .campaign-life.is-lost {
+    animation: none;
+  }
+
+  .life-half {
+    display: none;
+  }
+}
+
 /* What the rival can do and what works on him */
 .campaign-skills {
   display: flex;

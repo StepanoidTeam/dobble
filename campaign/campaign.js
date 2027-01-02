@@ -507,7 +507,7 @@ export class Campaign {
         picture: level,
         title: t('duel.lose'),
         text: t('run.livesLeft', { count: this.run.lives }),
-        rewards: [{ icon: '❤️', text: '−1' }],
+        livesBefore: this.run.lives + 1,
         options: [{ value: true, label: t('btn.continue'), isMain: true }],
       });
       return;
@@ -532,8 +532,8 @@ export class Campaign {
       picture: level,
       title: t('run.overTitle'),
       text: t(lastBoss > 0 ? 'run.overText' : 'run.overStart'),
+      livesBefore: 1,
       rewards: [
-        { icon: '❤️', text: '−1' },
         ...(lostCoins ? [{ icon: '🪙', text: `−${lostCoins}` }] : []),
         ...lost,
       ],
