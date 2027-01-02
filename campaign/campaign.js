@@ -402,7 +402,7 @@ export class Campaign {
   }
 
   // Everything the rival can throw or put on, and what works on him
-  getSkills({ name, debuffs, weak, immune }, { attackMs, guardMs }) {
+  getSkills({ name, debuffs, weak, immune, boost }, { attackMs, guardMs }) {
     const { hand } = this.run;
     const toRow = (title, keys, getText, isMine = () => false) => ({
       title: t(title),
@@ -422,6 +422,10 @@ export class Campaign {
       ),
       toRow('run.weak', weak, (key) => t('run.weakText', { name, debuff: t(`ability.${key}`) }), isMine),
       toRow('run.immune', immune, (key) => t('run.immuneText', { name, debuff: t(`ability.${key}`) }), isMine),
+      {
+        ...toRow('run.boost', boost, (key) => t('run.boostText', { name, debuff: t(`ability.${key}`) }), isMine),
+        isDanger: true,
+      },
     ].filter(({ items }) => items.length);
   }
 

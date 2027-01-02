@@ -4,6 +4,7 @@
 import { t } from '../helpers/i18n.js';
 import { renderEmojiHtml } from '../helpers/ui-utils.js';
 
+const HEARTS_IN_ROW = 10;
 const CLOSE_MS = 130; // the pressed button springs back first
 
 // The same light as in chest.css
@@ -27,6 +28,8 @@ export function renderRewards(rewards) {
 function renderHealth({ left, total, danger, reason }) {
   const $health = document.createElement('div');
   $health.className = 'campaign-health';
+  // Many hearts go in two equal rows
+  $health.style.setProperty('--hearts', total > HEARTS_IN_ROW ? Math.ceil(total / 2) : total);
   const hearts = Array.from(
     { length: total },
     (_, i) => `<span class="${i < left ? '' : 'is-empty'}">${renderEmojiHtml('❤️', 'classicSet')}</span>`,
@@ -47,9 +50,10 @@ function renderSkills(rows) {
   $text.setAttribute('aria-live', 'polite');
   $text.textContent = t('run.skillsHint');
   const $$btns = [];
-  for (const { title, items } of rows) {
+  for (const { title, items, isDanger } of rows) {
     const $row = document.createElement('div');
     $row.className = 'campaign-skill-row';
+    $row.classList.toggle('is-danger', !!isDanger);
     const $title = document.createElement('b');
     $title.textContent = title;
     const $icons = document.createElement('div');
@@ -81,7 +85,8 @@ function renderSkills(rows) {
 // onRender($btn) is called when the button is ready.
 // tag: what the option costs, { icon, text }
 // skills: rows of icons about the rival, [{ title, items: [{ icon, label, text,
-// isMine }] }], isMine: the player has this debuff in his hand
+// isMine }], isDanger }], isMine: the player has this debuff in his hand,
+// isDanger: and should better not
 // health: { left, total, danger, reason } — hearts under the picture, danger is
 // how strong the rival is: duel, elite or boss. reason: { icon, text }, why some
 // of the hearts are already gone

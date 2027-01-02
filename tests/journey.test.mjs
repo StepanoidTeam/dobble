@@ -70,7 +70,10 @@ test('every rival has a weak spot, one of them can be hit with a trophy of this 
     assert.ok(!bot.weak.some((key) => bot.immune.includes(key)), level.id);
     if (index) assert.ok(bot.weak.some((key) => trophies.includes(key)), level.id);
     // There is always something to take instead
-    assert.ok(bot.immune.length <= 1, level.id);
+    assert.ok(bot.immune.length <= 1 && bot.boost.length <= 1, level.id);
+    const keys = [...bot.weak, ...bot.immune, ...bot.boost];
+    assert.equal(new Set(keys).size, keys.length, level.id);
+    assert.ok(bot.boost.every((key) => Object.hasOwn(ABILITIES, key)), level.id);
   }
 });
 

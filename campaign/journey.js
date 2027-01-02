@@ -40,7 +40,7 @@ const JOURNEY = [
     duel: ['owl', '🦉'],
     elite: ['parrot', '🦜'],
     camps: [rest, chest, shop],
-    boss: { id: 'maple', icon: '🍁', image: 'maple', attack: 'tornado', weak: ['knight', 'fire'] },
+    boss: { id: 'maple', icon: '🍁', image: 'maple', attack: 'tornado', weak: ['knight', 'fire'], lovesOwn: true },
   },
   {
     id: 'sweets',
@@ -60,7 +60,7 @@ const JOURNEY = [
     duel: ['frog', '🐸'],
     elite: ['turtle', '🐢'],
     camps: [shop, chest, rest],
-    boss: { id: 'rain', icon: '💧', image: 'rain-lord', attack: 'rain', weak: ['cookie', 'freeze'] },
+    boss: { id: 'rain', icon: '💧', image: 'rain-lord', attack: 'rain', weak: ['cookie', 'freeze'], lovesOwn: true },
   },
   {
     id: 'dark',
@@ -80,7 +80,7 @@ const JOURNEY = [
     duel: ['flamingo', '🦩'],
     elite: ['peacock', '🦚'],
     camps: [chest, shop, rest],
-    boss: { id: 'heart', icon: '❤️', image: 'heart-queen', attack: 'kiss', weak: ['spider', 'scissors'] },
+    boss: { id: 'heart', icon: '❤️', image: 'heart-queen', attack: 'kiss', weak: ['spider', 'scissors'], lovesOwn: true },
   },
   {
     id: 'winter',
@@ -90,7 +90,7 @@ const JOURNEY = [
     duel: ['penguin', '🐧'],
     elite: ['whale', '🐳'],
     camps: [rest, chest, event],
-    boss: { id: 'snowman', icon: '⛄', image: 'snowman', attack: 'freeze', weak: ['tornado', 'fire'] },
+    boss: { id: 'snowman', icon: '⛄', image: 'snowman', attack: 'freeze', weak: ['tornado', 'fire'], lovesOwn: true },
   },
   {
     id: 'circus',
@@ -120,7 +120,7 @@ const JOURNEY = [
     duel: ['crab', '🦀'],
     elite: ['puffer', '🐡'],
     camps: [chest, event, rest],
-    boss: { id: 'blob', icon: '🦠', image: 'acid-blob', attack: 'acid', weak: ['freeze', 'cookie'] },
+    boss: { id: 'blob', icon: '🦠', image: 'acid-blob', attack: 'acid', weak: ['freeze', 'cookie'], lovesOwn: true },
   },
   {
     id: 'dungeon',
@@ -140,39 +140,40 @@ const JOURNEY = [
     duel: ['dinosaur', '🦖'],
     elite: ['dragon', '🐉'],
     camps: [rest, chest, shop],
-    boss: { id: 'flame', icon: '🔥', image: 'flame-lord', attack: 'fire', weak: ['rain', 'freeze'] },
+    boss: { id: 'flame', icon: '🔥', image: 'flame-lord', attack: 'fire', weak: ['rain', 'freeze'], lovesOwn: true },
   },
 ];
 
 // What ordinary rivals throw and what works on them. Everybody has a theme and
 // few debuffs: those the player has met and the one of the boss of the biome.
-// weak: works stronger and longer. immune: does not work at all. At least one
+// weak: takes a heart and works longer. immune: does not work at all. boost: the
+// other way round, gives him a heart and makes him faster for a while. At least one
 // weakness is a trophy the player could already have got in this run. Bosses
-// throw and do not feel only their own debuff.
+// throw only their own debuff, it does not work on them or even helps (lovesOwn).
 const RIVALS = {
-  ladybug: { debuffs: [], weak: ['rain', 'spider'], immune: [] },
-  owl: { debuffs: ['knight'], weak: ['knight', 'kiss'], immune: ['question'] },
-  parrot: { debuffs: ['knight', 'tornado'], weak: ['knight', 'lock'], immune: ['tornado'] },
-  donut: { debuffs: ['tornado', 'cookie'], weak: ['knight', 'rain'], immune: ['cookie'] },
-  unicorn: { debuffs: ['knight', 'tornado', 'cookie'], weak: ['tornado', 'spider'], immune: ['knight'] },
-  frog: { debuffs: ['rain', 'tornado'], weak: ['cookie', 'freeze'], immune: ['rain'] },
-  turtle: { debuffs: ['rain', 'knight', 'cookie'], weak: ['tornado', 'acid'], immune: ['knight'] },
-  cat: { debuffs: ['spider', 'knight'], weak: ['rain', 'question'], immune: ['spider'] },
-  ghost: { debuffs: ['spider', 'rain', 'tornado'], weak: ['cookie', 'fire'], immune: ['knight'] },
-  flamingo: { debuffs: ['kiss', 'rain'], weak: ['spider', 'freeze'], immune: ['rain'] },
-  peacock: { debuffs: ['kiss', 'tornado', 'cookie'], weak: ['rain', 'scissors'], immune: ['kiss'] },
-  penguin: { debuffs: ['freeze', 'rain'], weak: ['cookie', 'fire'], immune: ['freeze'] },
-  whale: { debuffs: ['freeze', 'rain', 'tornado'], weak: ['spider', 'acid'], immune: ['rain'] },
-  dog: { debuffs: ['question', 'kiss'], weak: ['kiss', 'knight'], immune: ['question'] },
-  octopus: { debuffs: ['question', 'rain', 'kiss', 'spider'], weak: ['cookie', 'lock'], immune: ['rain'] },
-  bird: { debuffs: ['scissors', 'tornado'], weak: ['tornado', 'spider'], immune: ['knight'] },
-  robot: { debuffs: ['scissors', 'freeze', 'question'], weak: ['rain', 'acid'], immune: ['kiss'] },
-  crab: { debuffs: ['scissors', 'acid'], weak: ['cookie', 'tornado'], immune: ['scissors'] },
-  puffer: { debuffs: ['acid', 'rain', 'question'], weak: ['scissors', 'cookie'], immune: ['acid'] },
-  candle: { debuffs: ['lock', 'cookie'], weak: ['rain', 'tornado'], immune: ['cookie'] },
-  skull: { debuffs: ['lock', 'spider', 'acid', 'question'], weak: ['acid', 'knight'], immune: ['spider'] },
-  dinosaur: { debuffs: ['fire', 'knight', 'tornado'], weak: ['freeze', 'spider'], immune: ['scissors'] },
-  dragon: { debuffs: ['fire', 'tornado', 'cookie', 'acid'], weak: ['freeze', 'rain'], immune: ['fire'] },
+  ladybug: { debuffs: [], weak: ['rain', 'spider'], immune: [], boost: [] },
+  owl: { debuffs: ['knight'], weak: ['knight', 'kiss'], immune: ['question'], boost: [] },
+  parrot: { debuffs: ['knight', 'tornado'], weak: ['knight', 'lock'], immune: ['tornado'], boost: [] },
+  donut: { debuffs: ['tornado', 'cookie'], weak: ['knight', 'rain'], immune: ['cookie'], boost: [] },
+  unicorn: { debuffs: ['knight', 'tornado', 'cookie'], weak: ['tornado', 'spider'], immune: ['knight'], boost: [] },
+  frog: { debuffs: ['rain', 'tornado'], weak: ['cookie', 'freeze'], immune: [], boost: ['rain'] },
+  turtle: { debuffs: ['rain', 'knight', 'cookie'], weak: ['tornado', 'acid'], immune: ['knight'], boost: [] },
+  cat: { debuffs: ['spider', 'knight'], weak: ['rain', 'question'], immune: ['spider'], boost: [] },
+  ghost: { debuffs: ['spider', 'rain', 'tornado'], weak: ['cookie', 'fire'], immune: ['knight'], boost: [] },
+  flamingo: { debuffs: ['kiss', 'rain'], weak: ['spider', 'freeze'], immune: ['rain'], boost: [] },
+  peacock: { debuffs: ['kiss', 'tornado', 'cookie'], weak: ['rain', 'scissors'], immune: [], boost: ['kiss'] },
+  penguin: { debuffs: ['freeze', 'rain'], weak: ['cookie', 'fire'], immune: [], boost: ['freeze'] },
+  whale: { debuffs: ['freeze', 'rain', 'tornado'], weak: ['spider', 'acid'], immune: [], boost: ['rain'] },
+  dog: { debuffs: ['question', 'kiss'], weak: ['kiss', 'knight'], immune: ['question'], boost: [] },
+  octopus: { debuffs: ['question', 'rain', 'kiss', 'spider'], weak: ['cookie', 'lock'], immune: [], boost: ['rain'] },
+  bird: { debuffs: ['scissors', 'tornado'], weak: ['tornado', 'spider'], immune: ['knight'], boost: [] },
+  robot: { debuffs: ['scissors', 'freeze', 'question'], weak: ['rain', 'acid'], immune: ['kiss'], boost: [] },
+  crab: { debuffs: ['scissors', 'acid'], weak: ['cookie', 'tornado'], immune: ['scissors'], boost: [] },
+  puffer: { debuffs: ['acid', 'rain', 'question'], weak: ['scissors', 'cookie'], immune: [], boost: ['acid'] },
+  candle: { debuffs: ['lock', 'cookie'], weak: ['rain', 'tornado'], immune: ['cookie'], boost: ['fire'] },
+  skull: { debuffs: ['lock', 'spider', 'acid', 'question'], weak: ['acid', 'knight'], immune: ['spider'], boost: [] },
+  dinosaur: { debuffs: ['fire', 'knight', 'tornado'], weak: ['freeze', 'spider'], immune: ['scissors'], boost: [] },
+  dragon: { debuffs: ['fire', 'tornado', 'cookie', 'acid'], weak: ['freeze', 'rain'], immune: [], boost: ['fire'] },
 };
 
 const FIGHTS_X = [27, 73];
@@ -250,15 +251,19 @@ const FIRST_GUARD_BIOME = 3;
 const GROWTH = 0.65; // below 1: the skill grows faster at the beginning
 const ELITE_SPEED = 0.85; // share of the usual search time
 const BOSS_ATTACK_MS = [7000, 11000];
+const FIRST_ATTACK_MS = [5500, 8000]; // the skills are seen in every fight
 // Every pair found is a blow
-const HEALTH = { duel: 5, elite: 6, event: 5, boss: 7 };
-export const MY_HEALTH = 7;
+// Long enough for both sides to use their debuffs: an ordinary fight takes
+// about half a minute, a boss about a minute.
+// From the first biome to the last one.
+const HEALTH = { duel: [8, 11], elite: [10, 13], event: [8, 11], boss: [14, 18] };
+export const MY_HEALTH = 10;
 
 const mix = (from, to, share) => from + (to - from) * share;
 
 // Everything the duel needs to know about the rival of the level
 // rival: who jumps out of an ambush instead of the level itself
-export function getRival({ id, rival = id, type, biome, icon, image, attack, weak }) {
+export function getRival({ id, rival = id, type, biome, icon, image, attack, weak, lovesOwn }) {
   const index = JOURNEY.findIndex((item) => item.id === biome);
   const share = (index / (JOURNEY.length - 1)) ** GROWTH;
   const mixTimes = (key) => FIRST[key].map((ms, i) => mix(ms, LAST[key][i], share));
@@ -270,6 +275,7 @@ export function getRival({ id, rival = id, type, biome, icon, image, attack, wea
   };
   const isBoss = type === 'boss';
   if (isBoss) level.attackMs = BOSS_ATTACK_MS;
+  if (level.attackMs) level.firstAttackMs = FIRST_ATTACK_MS;
   if (type === 'elite') level.findMs = level.findMs.map((ms) => ms * ELITE_SPEED);
   return {
     // Bosses use only their own debuff
@@ -280,9 +286,11 @@ export function getRival({ id, rival = id, type, biome, icon, image, attack, wea
       portrait: isBoss ? `./images/campaign/${image}.png` : null,
       favourite: attack ?? null,
       favouriteChance: 1,
-      ...(isBoss ? { debuffs: [attack], weak, immune: [attack] } : RIVALS[rival]),
+      ...(isBoss
+        ? { debuffs: [attack], weak, immune: lovesOwn ? [] : [attack], boost: lovesOwn ? [attack] : [] }
+        : RIVALS[rival]),
     },
     level,
-    cardsToWin: HEALTH[type],
+    cardsToWin: Math.round(mix(...HEALTH[type], index / (JOURNEY.length - 1))),
   };
 }

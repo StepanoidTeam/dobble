@@ -172,8 +172,9 @@ export class Duel {
       attack: (type) => this.botAttack(type),
       guard: () => this.botGuard.put(Random.sample(['shield', 'mirror'])),
       debuff: () => this.renderBotDebuff(),
-      weak: () => this.rival.say(t('duel.weak'), 'weak'),
+      weak: () => this.hitWeakSpot(),
       immune: () => this.rival.say(t('duel.immune'), 'immune'),
+      boost: () => this.healRival(),
     });
     this.isPlaying = true;
     this.isPaused = false;
@@ -191,6 +192,7 @@ export class Duel {
     this.isPlaying = false;
     this.setOver(false);
     this.resolve = null;
+    this.defeat = null;
     cancelAnimationFrame(this.frame);
     clearTimeout(this.noticeTimer);
     this.clearPenalty();
@@ -225,6 +227,7 @@ export class Duel {
         aimShare,
         isStunned: penaltyLeft > 0,
         debuffLeft: debuff?.left ?? 0,
+        isBoosted: this.brain.boostLeft > 0,
       });
     }
     if (this.isPlaying) this.frame = requestAnimationFrame((next) => this.tick(next));
@@ -253,6 +256,7 @@ export class Duel {
     ];
     for (const [$bar, total, left] of bars) {
       $bar.setAttribute('aria-label', `${left} / ${total}`);
+      $bar.style.setProperty('--gap', total > 10 ? '2px' : '3px');
       $bar.innerHTML = Array.from(
         { length: total },
         (_, i) => `<span class="${i < left ? 'full' : ''}"></span>`,
@@ -358,6 +362,64 @@ export class Duel {
     flashOverlay(this.$flash, FEEDBACK_WRONG);
   }
 
+  get isRivalBeaten() {
+    return this.myScore >= this.cardsToWin;
+  }
+
+  // The boss with little health throws more often
+  updateRage() {
+    if (!this.bot.isBoss) return;
+    this.brain.isAngry = this.myScore >= this.cardsToWin * (1 - RAGE_HEALTH);
+  }
+
+  // Nothing works any more, the rival dissolves
+  beatRival() {
+    this.setOver(true);
+    this.effects.reset();
+    this.defeat = this.rival.defeat();
+  }
+
+  async finish() {
+    const { session } = this;
+    await this.defeat;
+    if (session !== this.session) return;
+    const { resolve, myScore, botScore, myTimes, botTimes, isRivalBeaten: isWin } = this;
+    this.stop();
+    AudioManager.play(isWin ? 'gameover' : 'defeat');
+    resolve({ isWin, myScore, botScore, myTimes, botTimes });
+  }
+
+  // A debuff he is weak to is a blow too, without any pair
+  hitWeakSpot() {
+    if (this.isOver || this.botScore >= this.myHealth) return;
+    this.rival.say(`${t('duel.weak')} −1`, 'weak');
+    this.myScore++;
+    this.renderHealth();
+    this.showDamage(this.$health);
+    AudioManager.play('hit');
+    this.updateRage();
+    if (!this.isRivalBeaten) {
+      this.rival.hurt();
+      return;
+    }
+    this.rival.release();
+    this.beatRival();
+    if (this.isTurnOver) return; // winRound() is going to finish the duel itself
+    this.isTurnOver = true;
+    this.finish();
+  }
+
+  // He likes this debuff: it gives him a heart back
+  healRival() {
+    if (this.isOver) return;
+    const isHurt = this.myScore > 0;
+    this.rival.say(`${t('duel.boost')}${isHurt ? ' +1' : ''}`, 'boost');
+    if (isHurt) this.myScore--;
+    this.renderHealth();
+    AudioManager.play('boost');
+    this.updateRage();
+  }
+
   // The central card goes to the winner. His card changes, so his debuff ends.
   async winRound(isMine) {
     const { session } = this;
@@ -367,9 +429,8 @@ export class Duel {
     this.renderScores();
     AudioManager.play(isMine ? 'hit' : 'hurt');
     this.showDamage(isMine ? this.$health : this.$myHealth);
-    const isLastBlow = isMine && this.myScore >= this.cardsToWin;
-    const defeat = isLastBlow ? this.rival.defeat() : null;
-    if (isLastBlow) this.setOver(true);
+    const isLastBlow = this.isRivalBeaten;
+    if (isLastBlow) this.beatRival();
     else if (isMine) this.rival.hurt();
     else this.hurtMe();
     this.rival.release();
@@ -379,13 +440,12 @@ export class Duel {
         [{ translate: 0 }, { translate: '-7px' }, { translate: '7px' }, { translate: 0 }],
         { duration: 120, iterations: 3 },
       );
-      this.brain.isAngry = this.myScore >= this.cardsToWin * (1 - RAGE_HEALTH);
+      this.updateRage();
     }
     this.clearHint();
     revealBufferOverDeck(this.$buffer, this.$deck);
-    if (isLastBlow) this.effects.reset();
-    else if (isMine) this.effects.endCurrent();
-    else this.brain.endDebuff();
+    if (isMine && !isLastBlow) this.effects.endCurrent();
+    else if (!isMine) this.brain.endDebuff();
     const flight = isMine
       ? flyCardDown(this.$deck, this.$player)
       : flyCardOffScreen(this.$deck);
@@ -408,13 +468,9 @@ export class Duel {
     this.myGuard.attachRing();
     flight.cancel();
 
-    if (this.myScore >= this.cardsToWin || this.botScore >= this.myHealth) {
-      await defeat;
-      if (session !== this.session) return;
-      const { resolve, myScore, botScore, myTimes, botTimes } = this;
-      this.stop();
-      AudioManager.play(isMine ? 'gameover' : 'defeat');
-      resolve({ isWin: isMine, myScore, botScore, myTimes, botTimes });
+    // The rival could also have been beaten by a debuff while the card was flying
+    if (this.isRivalBeaten || this.botScore >= this.myHealth) {
+      await this.finish();
       return;
     }
     if (!isMine) this.effects.retarget();

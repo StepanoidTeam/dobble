@@ -31,6 +31,9 @@ const DEBUFF_EFFECTS = {
 // The weak spot of the rival
 const WEAK_SPEED = 0.5;
 const WEAK_TIME = 1.5;
+// A debuff he likes
+const BOOST_SPEED = 1.4;
+const BOOST_MS = 5000;
 
 const ANGRY_PAUSE = 0.65; // the boss with little health throws more often
 
@@ -44,7 +47,8 @@ function randomBetween(range) {
 
 export class DuelBot {
   // on: { aim(isMistake), find(ms), mistake(), canAttack(), windup(type), attack(type), guard(),
-  // debuff(), weak(type), immune(type) }. bot.weak and bot.immune: keys of debuffs
+  // debuff(), weak(type), immune(type), boost(type) }
+  // bot.weak, bot.immune and bot.boost: keys of debuffs
   constructor(bot, level, on) {
     this.bot = bot;
     this.level = level;
@@ -52,10 +56,11 @@ export class DuelBot {
     this.queue = [];
     this.debuff = null;
     this.immuneLeft = 0;
+    this.boostLeft = 0;
     this.penaltyLeft = 0;
     this.windup = null;
     this.isAngry = false;
-    this.attackLeft = randomBetween(level.attackMs);
+    this.attackLeft = randomBetween(level.firstAttackMs ?? level.attackMs);
     this.guardLeft = randomBetween(level.guardMs);
     this.startRound();
   }
@@ -69,7 +74,7 @@ export class DuelBot {
 
   get speed() {
     if (this.penaltyLeft > 0) return 0;
-    return this.debuff?.speed ?? 1;
+    return (this.debuff?.speed ?? 1) * (this.boostLeft > 0 ? BOOST_SPEED : 1);
   }
 
   // 0 — has just chosen a symbol, 1 — touches it
@@ -78,6 +83,7 @@ export class DuelBot {
   }
 
   tick(ms) {
+    this.boostLeft = Math.max(0, this.boostLeft - ms);
     this.tickDebuff(ms);
     this.tickGuard(ms);
     this.tickAttack(ms);
@@ -147,6 +153,11 @@ export class DuelBot {
   takeDebuff(type, { isReflected = false } = {}) {
     if (!isReflected && this.bot.immune?.includes(type)) {
       this.on.immune(type);
+      return;
+    }
+    if (!isReflected && this.bot.boost?.includes(type)) {
+      this.boostLeft = BOOST_MS;
+      this.on.boost(type);
       return;
     }
     if (this.immuneLeft > 0) return;

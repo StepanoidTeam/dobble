@@ -69,12 +69,13 @@ export class DuelRival {
   }
 
   // speed: 0 — frozen, 1 — as usual. aimShare: from 0 to 1, how close the dive is
-  tick(ms, { speed, aimShare, isStunned, debuffLeft = 0 }) {
+  tick(ms, { speed, aimShare, isStunned, debuffLeft = 0, isBoosted = false }) {
     if (this.isDefeated) return;
     const time = debuffLeft > 0 ? `−${Math.ceil(debuffLeft / 1000)}` : '';
     if (this.$time.textContent !== time) this.$time.textContent = time;
     this.$el.classList.toggle('is-still', speed === 0 && !isStunned);
     this.$el.classList.toggle('is-stunned', isStunned);
+    this.$el.classList.toggle('is-boosted', isBoosted);
     const area = this.$area.getBoundingClientRect();
     const size = this.$el.offsetWidth;
     const place = this.$target ? this.getDivePlace(area, size, aimShare) : this.getOrbitPlace(area, size, ms * speed);
@@ -153,7 +154,7 @@ export class DuelRival {
     }
   }
 
-  // kind: weak or immune
+  // kind: weak, immune or boost
   say(text, kind) {
     const $text = document.createElement('span');
     $text.className = `duel-say duel-say--${kind}`;
@@ -174,7 +175,7 @@ export class DuelRival {
         { duration: 1500, easing: 'ease-out' },
       )
       .finished.then(() => $text.remove());
-    if (kind !== 'immune') return;
+    if (kind === 'weak') return;
     this.$body.animate([{ scale: 1 }, { scale: 1.18, offset: 0.3 }, { scale: 1 }], {
       duration: 350,
       easing: 'ease-out',
@@ -199,7 +200,7 @@ export class DuelRival {
   async defeat() {
     this.isDefeated = true;
     this.showDebuff(null);
-    this.$el.classList.remove('is-still', 'is-stunned');
+    this.$el.classList.remove('is-still', 'is-stunned', 'is-boosted');
     this.$body.style.setProperty('--lean', '0deg');
     const isCalm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const play = (keyframes, duration, easing) =>

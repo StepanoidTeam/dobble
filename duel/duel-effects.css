@@ -276,6 +276,17 @@
   color: #10330f;
 }
 
+.duel-say--boost {
+  background: #ff4d5e;
+  color: #fff;
+}
+
+/* He has got what he likes: bigger and glowing for a while */
+.duel-rival.is-boosted .duel-rival-body {
+  scale: 1.25;
+  filter: drop-shadow(0 0 5px #ffdf57) drop-shadow(0 0 14px #ff4d5e);
+}
+
 .duel-say--immune {
   background: #e9e3f2;
   color: #3a1a5c;
